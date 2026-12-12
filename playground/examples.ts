@@ -82,21 +82,21 @@ export const EXAMPLES: Example[] = [
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
-    Unity runtime Label keeps runs: 64 vs 33 at 14px (r15-label-spaces).
-    Advanced, the 6.3 editor default, collapses them: 28 vs 28.
+    Unity 6.7 runtime uses Advanced. It collapses runs to 31px in both Labels.
+    Explicit Standard keeps runs. The Labels measure 62px and 31px at 14px.
     Standard keeps leading spaces and drops trailing ones (r8-trail).
     At a wrap spaces count only if the next glyph fits: "alpha     beta"
     in a 60px box is 39 wide in Unity (r8-wrap).
   -->
   <ui:VisualElement class="demo">
     <ui:Label text="Standard: spaces stay" class="title" />
-    <ui:Label name="runs" text="a     b     c" />
-    <ui:Label name="plain" text="a b c" />
-    <ui:Label text="    leading spaces" />
-    <ui:Label text="alpha     beta" class="wrap" />
+    <ui:Label name="runs" text="a     b     c" class="standard" />
+    <ui:Label name="plain" text="a b c" class="standard" />
+    <ui:Label text="    leading spaces" class="standard" />
+    <ui:Label text="alpha     beta" class="wrap standard" />
     <ui:Label text="Advanced: spaces collapse" class="title" />
-    <ui:Label name="adv-runs" text="a     b     c" class="advanced" />
-    <ui:Label name="adv-plain" text="a b c" class="advanced" />
+    <ui:Label name="adv-runs" text="a     b     c" />
+    <ui:Label name="adv-plain" text="a b c" />
   </ui:VisualElement>
 </ui:UXML>
 `,
@@ -104,7 +104,7 @@ export const EXAMPLES: Example[] = [
 Label { color: rgb(232, 235, 242); font-size: 14px; }
 .title { margin-top: 8px; color: rgb(130, 190, 245); -unity-font-style: bold; }
 .wrap { width: 60px; white-space: normal; }
-.advanced { -unity-text-generator: advanced; }
+.standard { -unity-text-generator: standard; }
 `,
   },
   {
@@ -206,8 +206,8 @@ Label { color: rgb(232, 235, 242); font-size: 20px; }
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
     Look at the first two Labels: at 20px with no padding, margin or font set,
-    Unity measured 25px for one line and 73px for three in the editor lines.json
-    probes (6000.0.40f1 and 6000.3.25f1).
+    Unity 6000.7.0f1 measured 23px for one line and 69px for three on the runtime panel.
+    The 6.3 editor measured 25px and 73px.
     USS letter-spacing is value × font size / 100, not CSS px: 10 at 20px is 2px.
     Unity's default font has no Hangul and draws it 1–4px taller with a fallback
     font, as measured in the text probes. A project font set with

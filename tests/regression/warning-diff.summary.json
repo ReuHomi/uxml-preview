@@ -2,8 +2,8 @@
  "total": 1394,
  "preserved": 423,
  "merged": 797,
- "reclassified": 11,
- "deleted": 163,
+ "reclassified": 9,
+ "deleted": 165,
  "deletedTargets": {
   "control-fallback:ProgressBar": 5,
   "control-fallback:RadioButton": 12,
@@ -35,14 +35,14 @@
   "property:column-gap": 2,
   "property:gap": 3,
   "property:row-gap": 2,
+  "property:z-index": 2,
   "theme": 31
  },
  "reclassifiedTargets": {
   "property:backdrop-filter (reason not-uss -> not-rendered)": 2,
   "property:filter (reason not-uss -> not-rendered)": 2,
   "property:overflow-wrap (kind version-dependent -> unsupported-property)": 2,
-  "property:word-break (kind version-dependent -> unsupported-property)": 3,
-  "property:z-index (reason not-uss -> not-rendered)": 2
+  "property:word-break (kind version-dependent -> unsupported-property)": 3
  },
  "mergedTargets": {
   "asset:/Assets/UI/Elements/ui_btn_menus.png": 2,

@@ -109,11 +109,24 @@ await page.evaluate(async (fonts) => {
       return { r, el: (name) => r.elements.get(named.get(name).id), box: (name) => r.boxes.get(named.get(name).id), face: f.face };
     },
     // Painted lines of the text under `el`: client rects of its text, grouped by their vertical centre.
-    lines(el) {
+    lines(el, inkOnly = false) {
       const range = document.createRange();
       range.selectNodeContents(el);
+      const rects = [];
+      if (inkOnly) {
+        // A pre-wrap selection includes hanging spaces. Measure visible characters
+        // individually so a space past the right edge cannot hide a glyph overflow.
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (const match of node.data.matchAll(/\S/gu)) {
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            rects.push(...range.getClientRects());
+          }
+        }
+      } else rects.push(...range.getClientRects());
       const rows = [];
-      for (const q of range.getClientRects()) {
+      for (const q of rects) {
         if (q.width === 0 || q.height === 0) continue;
         const c = (q.top + q.bottom) / 2;
         const row = rows.find((x) => Math.abs(x.c - c) < q.height / 2);
@@ -160,13 +173,13 @@ const T9_CASES = [
 for (const theme of ['runtime', 'editor']) {
   for (const font of ['jua', 'inter']) {
     for (const [label, body, uss, text, lines] of T9_CASES) {
-      for (const authorStandard of theme === 'editor' ? [false, true] : [false]) {
+      for (const authorStandard of [false, true]) {
         const row = await page.evaluate(({ body, uss, theme, font, text, authorStandard, lines }) => {
           const R = globalThis.R15;
           const d = R.draw(`<ui:VisualElement style="align-items: flex-start;">${body}</ui:VisualElement>`,
             `${uss} * { -unity-font-definition: url("project://database/Assets/Fonts/f.ttf"); }${authorStandard ? ' #t { -unity-text-generator: standard; }' : ''}`, { theme, font });
           const host = R.textHost(d.el('t'), text);
-          const standard = theme === 'runtime' || authorStandard;
+          const standard = authorStandard;
           const fs = 20, r = (d.face.ascentLine - d.face.descentLine) / d.face.pointSize, lh = (d.face.lineHeight ?? d.face.ascentLine - d.face.descentLine) / d.face.pointSize;
           const adv = standard ? fs * lh : fs * r;
           const top = R.contentTop(host);
@@ -288,15 +301,24 @@ for (const theme of ['runtime', 'editor']) {
     const d = R.draw(`<ui:VisualElement style="align-items: flex-start;"><ui:Label name="t" text="${text}" /></ui:VisualElement>`,
       '#t { padding: 0; margin: 0; font-size: 20px; width: 160px; white-space: pre-wrap; }', { theme });
     const host = R.textHost(d.el('t'), text);
-    const face = d.face, fs = 20, r = (face.ascentLine - face.descentLine) / face.pointSize;
-    const lines = R.lines(host);
-    const out = { painted: lines.length, measured: Math.max(1, Math.round(d.box('t').height / (fs * r))),
+    const advance = parseFloat(getComputedStyle(host).lineHeight);
+    const selection = R.lines(host);
+    const lines = R.lines(host, true);
+    const canvas = document.createElement('canvas').getContext('2d');
+    canvas.font = '20px ' + getComputedStyle(host).fontFamily;
+    const out = { painted: lines.length, selected: selection.length, spaces: canvas.measureText('    ').width,
+      measured: Math.round(d.box('t').height / advance),
+      selectionWidth: Math.max(...selection.map(l => l.right - l.left)),
       widest: Math.max(...lines.map((l) => l.right - l.left)), box: d.box('t').width };
     d.r.dispose();
     return out;
   }, { theme, text });
-  const ok = row.painted === row.measured && row.widest <= row.box + 1;
+  const ok = row.painted === 2 && row.painted === row.measured && row.widest <= row.box + 1;
   check('T1', `${theme} pre-wrap runs`, ok, `painted ${row.painted} lines, measured ${row.measured}; widest ${row.widest.toFixed(2)} in ${row.box}`);
+  check('T1', `${theme} pre-wrap selection`, row.selected === row.painted &&
+    row.selectionWidth >= row.widest && row.selectionWidth <= row.widest + row.spaces + 1 &&
+    (theme === 'runtime' || row.selectionWidth <= row.box + 1),
+    `selection ${row.selectionWidth.toFixed(2)} in ${row.box}`);
 }
 
 // ---------------------------------------------------------------- T7

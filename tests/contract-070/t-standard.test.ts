@@ -134,14 +134,15 @@ describe('the measurer follows the generator', () => {
   };
 
   it('the resolved -unity-text-generator decides, not the theme', () => {
-    expect(box('runtime', ''), 'runtime theme: Standard').toBe(11);
+    expect(box('runtime', ''), '6.7 runtime theme: Advanced').toBe(10);
+    expect(box('runtime', '-unity-text-generator: standard;'), '6.3 runtime: Standard').toBe(11);
     expect(box('editor', ''), 'editor theme: Advanced').toBe(10);
     expect(box('editor', '-unity-text-generator: standard;'), 'editor theme, author asks for Standard').toBe(11);
     expect(box('runtime', '-unity-text-generator: advanced;'), 'runtime theme, author asks for Advanced').toBe(10);
   });
 
   it('Standard text is painted without kerning, as it was measured', () => {
-    const doc = parse('<ui:UXML xmlns:ui="UnityEngine.UIElements"><ui:Label name="s" text="AV" /><ui:Label name="a" text="AV" style="-unity-text-generator: advanced;" /></ui:UXML>');
+    const doc = parse('<ui:UXML xmlns:ui="UnityEngine.UIElements"><ui:Label name="s" text="AV" style="-unity-text-generator: standard;" /><ui:Label name="a" text="AV" /></ui:UXML>');
     const r = render(doc, document.createElement('div'), { theme: 'runtime', size: { width: 400, height: 300 } });
     try {
       const [s, a] = ['s', 'a'].map((n) => r.elements.get(byName(r.document!.root, n).id)!);

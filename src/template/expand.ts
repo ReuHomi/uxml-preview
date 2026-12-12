@@ -545,7 +545,15 @@ function cloneTemplateChildren(
   context: ExpansionContext,
   depth: number,
 ): SourceMap {
-  ensureSource(record.document, context);
+  const offset = ensureSource(record.document, context);
+  // The template root disappears during expansion. Its children still use
+  // the namespace declarations from that file, including for Image sources.
+  container.attributes = container.attributes.filter(a => a.name !== 'xmlns' && !a.name.startsWith('xmlns:'));
+  for (const attr of record.document.root.attributes) {
+    if (attr.name === 'xmlns' || attr.name.startsWith('xmlns:')) {
+      container.attributes.unshift(cloneAttribute(attr, offset, record.url));
+    }
+  }
   const sourceMap: SourceMap = { nodes: new Map([[record.document.root.id, container.id]]) };
   for (const child of record.document.root.children) {
     if (child.name.local === 'Template' || child.name.local === 'Style') continue;

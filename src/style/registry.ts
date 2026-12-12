@@ -236,7 +236,7 @@ const ROWS: readonly Row[] = [
   ['white-space', '6000.0', true, 'layout', 'layout', 'measuredTextLayout'],
   ['width', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['word-spacing', '6000.0', true, 'layout', 'layout', 'measuredTextLayout'],
-  ['z-index', '6000.7', false, 'none', 'paint', 'visual67'],
+  ['z-index', '6000.7', false, 'paint', 'paint', 'visual67'],
 ];
 
 export const USS_PROPERTIES: readonly UssProperty[] = ROWS.map(
