@@ -26,7 +26,7 @@ import { uxmlBoolean, isVertical, numericControlValue, isNonVisual, partParentIn
 import type { Theme } from '../controls/theme';
 import { DEFAULT_THEME, verticalScrollbarWidth } from '../controls/theme';
 import type { ComputedValue, DeclarationLocator } from '../style/resolve';
-import { INITIAL, parseLength, parseNumber } from '../render/values';
+import { INITIAL, parseLength, parseNumber, resolveFontPx } from '../render/values';
 import type { Length } from '../render/values';
 import { textHeight, EDITOR_DEFAULT_FACE_INFO } from '../render/measure';
 import type { FaceInfo } from '../render/measure';
@@ -246,18 +246,9 @@ export function layoutDocument(
       if (hit !== undefined) return hit;
     }
     const own = style ?? styles.get(node.id) ?? new Map();
-    const declared = own.get('font-size');
     // A part's own style inherits from its element; an element's from its parent.
-    const parentPx = (): number => (style !== undefined ? fontPx(node) : fontPx(parentOf.get(node)));
-    let px = 12;
-    if (declared !== undefined) {
-      if (declared.origin.kind === 'inherited') px = parentPx();
-      else {
-        const { length: parsed } = parseLength(declared.value);
-        if (parsed?.kind === 'px') px = parsed.value;
-        else if (parsed?.kind === 'percent') px = parentPx() * parsed.value / 100;
-      }
-    }
+    const declared = own.get('font-size');
+    const px = resolveFontPx(declared, style !== undefined ? fontPx(node) : fontPx(parentOf.get(node)));
     if (style === undefined) fontPxMemo.set(node, px);
     return px;
   }
