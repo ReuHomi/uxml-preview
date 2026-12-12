@@ -2,9 +2,9 @@
 
 Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라이브러리.
 
-> **기준 Unity 버전: 6.3 LTS.** "USS에 없다"는 판정은 Unity 6.6까지의 공식 USS 속성 참조표 기준이다.
-> 좌표 정확도의 공개 수치는 6000.0.40f1 측정이다. 6.3 LTS 코호트는 합산하지 않고 별도 표로 둔다.
-> 6.7(베타)은 지원하지 않는다 — 6.7 LTS가 나오면 다시 판단한다(`docs/backlog.md`).
+> **기준 Unity 버전: 6.7 LTS (6000.7.0f1).** "USS에 없다"는 판정은 Unity 6.7의 공식 USS 속성 참조표(127개) 기준이다.
+> 6.3 LTS는 회귀 검사로만 둔다. 6.3 값은 지우지 않고 별도 표로 보존하며, 6.7 값과 합산하지 않는다(2026-12-12 사람 결정).
+> 좌표 정확도의 기존 공개 수치는 6000.0.40f1 측정이다. 6.7 수치는 `tests/layout/unity/6000.7.0f1/`에 따로 둔다.
 
 ## 절대 규칙
 
@@ -31,8 +31,9 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
   파서가 CSS 기본값을 가정하면 모든 레이아웃이 90도 틀어진다.
 - **박스 모델이 항상 `border-box` 동작이다.** width/height에 padding과 border 포함.
   선언 없이도 그렇게 동작하므로 페인팅 시 강제 지정한다.
-- **`z-index`가 없다** (Unity 6.6까지. 6.7 LTS 출시 시 재검토). 겹침 순서는 형제 순서로 결정되고, 뒤에 올수록 위다.
-  → 페인팅 시 z-index를 **절대 출력하지 않는다.** DOM 순서에 맡긴다.
+- **`z-index`는 6.7부터 있고 형제 사이의 쌓임만 바꾼다**(6.7 문서. 형제 밖 쌓임은 미측정). 6.6 이하에는 없다.
+  `z-index`가 없으면 겹침 순서는 형제 순서이고, 뒤에 올수록 위다.
+  → CSS `z-index`를 그대로 출력하지 않는다. X1이 측정 근거로 구현하기 전까지는 DOM 순서에 맡기고 `not-rendered`로 경고한다.
 - **맨몸 텍스트 노드가 없다.** 모든 텍스트는 `Label`의 `text` 속성이다.
   `<div>안녕</div>` → `<ui:Label text="안녕" />`
 - **`%` 크기는 부모에 명시적 크기가 없으면 계산되지 않는다.**
@@ -73,15 +74,19 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
 
 ### 미지원 속성 — 매핑하지 말고 경고 목록에 담는다
 
-아래는 Unity 6.6까지의 공식 표 기준이다. `display: grid`·`gap`·`z-index`는 6.6까지 없고
-6.7 베타에 추가됐다 — 6.7 LTS 출시 시 재검토한다.
+아래는 Unity 6.7의 공식 표 기준이다.
 
-`display: block/inline/inline-block`, `display: grid`, `position: fixed/sticky`,
-`float`, `clear`, `overflow: auto/scroll`(→ ScrollView 요소), `z-index`,
-`gap`/`row-gap`/`column-gap`, `overflow-wrap`, `word-break`(Unity 6.6까지의 공식 표에 없다),
-`box-shadow`, `mix-blend-mode`, `clip-path`, `mask`,
+`display: block/inline/inline-block`, `position: fixed/sticky`,
+`float`, `clear`, `overflow: auto/scroll`(→ ScrollView 요소),
+`overflow-wrap`, `word-break`(Unity 6.7까지의 공식 표에 없다),
+`mix-blend-mode`, `clip-path`, `mask`,
 `outline`, `border-style`(실선만), `line-height`, `text-transform`,
 `text-decoration`, 다중 배경, `transform: skew()`, 3D 트랜스폼, `@keyframes`
+
+**6.7에 있지만 이 미리보기가 아직 그리지 않는 것** — 에러가 아니라 `not-rendered`(버전 표기 `Unity 6.7+`)로 경고한다.
+`gap`/`row-gap`/`column-gap`(L), `z-index`(X1), `box-shadow`(X3), `display: grid`와 grid 속성(실험 기능,
+Unity 프로젝트 설정을 켜야 동작. 미리보기는 flex로 배치), `animation-*`(정지 화면), `-unity-curvature`(월드 공간 전용),
+`background-image`의 `linear-gradient()`(P)·`radial-gradient()`(X2).
 
 ### 단위
 
@@ -91,21 +96,23 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
 ### 버전 — 속성 목록은 등록표가 유일한 출처다
 
 속성의 존재·상속·도입 버전은 `src/style/registry.ts`(Unity 공식 USS 속성 참조표 전사,
-6000.0 95개 · 6.3 99개 · 6.6 102개, 2026-10-13 확인)에서만 읽는다. 손으로 목록을 다시 만들지 않는다.
+6000.0 95개 · 6.3 99개 · 6.6 102개 · 6.7 127개, 2026-12-12 확인)에서만 읽는다. 손으로 목록을 다시 만들지 않는다.
 
 - 6.3+: `aspect-ratio`, `filter`, `-unity-material`, `-unity-text-auto-size`
 - 6.6+: `backdrop-filter`, `animation-play-state`, `-unity-animation-clip`
+- 6.7+: `gap` 3개, grid 13개, `z-index`, `box-shadow`, `animation-*` 6개, `-unity-curvature` (새 이름 25개)
 - `background-size`/`position`/`repeat`는 6000.0에 이미 있다 — 버전 의존이 아니다
 - 값 수준 판정(0.6.0, 6000.0.40f1·6000.3.25f1 실측): `hsl()`(6.3)·`cubic-bezier()`·6.0의 `filter`는
   그 요소와 그 뒤 요소 전부의 스타일을 멈춘다 — 앞선 형제는 유지(`unityEffect: unstyled-from-here`). 인라인 값 하나의 단위 오류는 그 파일의
   인라인 스타일 전부를 버린다(`file-inline-dropped`). `opacity: 50%`는 50으로, `inherit`는 투명으로 읽힌다.
-  `linear-gradient()`는 경고 아이콘이 된다. `space-evenly`는 동작한다. `white-space` 값은 아직 미판정
+  `linear-gradient()`는 6.3에서 경고 아이콘이 된다(6.7에서는 유효한 값이다). `space-evenly`는 동작한다. `white-space` 값은 아직 미판정
 - 글자 높이·간격은 CSS가 아니다: 높이는 FaceInfo 공식(`textHeight`), 자간·어간은 값 × 글자 크기 / 100
 
 ### 애니메이션
 
-- **`@keyframes`가 없다. 트랜지션만 있다** (Unity 6.6까지. 6.7 LTS 출시 시 재검토).
-  "상태 A → B 전환"은 되고, "혼자 계속 움직이는 것"은 안 된다.
+- **USS에 `@keyframes`가 없다** (6.7 포함). 6.6까지는 트랜지션만 있다.
+  6.7의 `animation-*`는 키프레임을 USS가 아니라 UI Animation Clip 자산(`animation-name: url(...)`)에서 읽는다.
+  미리보기는 정지 화면이므로 움직이기 전 첫 모습만 그린다.
 - 시작값이 `auto`인 속성의 트랜지션은 작동하지 않는다. `0px`처럼 단위를 명시해야 한다.
 - `translate`의 기본값은 `0px`이라 `%`로 전환하려 하면 실패한다. 단위를 맞춘다.
 

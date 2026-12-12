@@ -2,9 +2,8 @@
 
 *English · [한국어](supported.md)*
 
-> **Reference Unity version: 6.3 LTS.** "Not in USS" means absent from Unity's official USS
-> property reference up to 6.6. Unity 6.7 (beta) is not supported; it will be reconsidered
-> when 6.7 reaches LTS.
+> **Unity 6.7 LTS** is the USS reference for 0.9.0. The registry checks all 127 names.
+> Earlier measurements retain their original version labels.
 > The public coordinate figure was measured on 6000.0.40f1; the 6.3 LTS re-measurement and the
 > text cohort are kept separately in [Accuracy](accuracy.en.md). The numbers live only there.
 
@@ -195,15 +194,17 @@ The text cohort's figures and failure classes are in [Accuracy](accuracy.en.md).
 
 ## Not supported (C)
 
-`display: block/inline/inline-block`, `display: grid`, `position: fixed/sticky`,
-`float`, `clear`, `z-index`, `box-shadow`, `gap`/`row-gap`/`column-gap`,
+`display: block/inline/inline-block`, `position: fixed/sticky`, `float`, `clear`,
 `overflow-wrap`, `word-break`, `mix-blend-mode`, `clip-path`, `mask`, `outline`,
 `line-height`, `text-transform`, `text-decoration`, multiple backgrounds, `transform: skew()`,
-3D transforms, `@keyframes`, `linear-gradient()`
+3D transforms, CSS `@keyframes`
 
-All are reported as `not-uss`. With no `z-index`, overlap follows sibling order — porting means
-reordering the markup (grade D from the porting point of view, [USS reference](uss-reference.md)).
-Unity draws a warning icon for `linear-gradient()` (measured).
+Unity 6.7 adds grid, gap, animation properties, `z-index`, `box-shadow` and
+`-unity-curvature`. The preview reports `not-rendered` and keeps the original USS.
+Grid uses flex layout in the preview. Grid and gap warnings have `affectsLayout: true`.
+The preview still uses sibling order and does not play clips.
+Unity 6.7 accepts linear and radial gradient backgrounds. The current value check
+still reports the older `not-uss` diagnostic for gradients.
 
 Units: `em`, `rem`, `vh`, `vw`, `vmin`, `vmax`, `pt`, `cm`, `in`, `calc()`
 
@@ -277,6 +278,7 @@ reference tables.
 
 - 6.3+: `aspect-ratio`, `filter`, `-unity-material`, `-unity-text-auto-size`
 - 6.6+: `backdrop-filter`, `animation-play-state`, `-unity-animation-clip`
+- 6.7+: `gap`, `grid-*`, `justify-items`, `justify-self`, `animation`, `animation-name`, `box-shadow`, `z-index`, `-unity-curvature`
 
 Of these only `aspect-ratio` is laid out; the rest are not drawn, and their warnings carry
 `subject.since` (e.g. `6000.3`).

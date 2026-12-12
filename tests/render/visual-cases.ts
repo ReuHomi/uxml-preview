@@ -136,7 +136,7 @@ export const VISUAL_CASES: VisualCase[] = [
   {
     name: 'visual-warnings-not-in-uss',
     question:
-      'Do CSS-only properties (box-shadow, outline, text-transform, border-style) warn ' +
+      'Do box-shadow and the CSS-only properties outline, text-transform and border-style warn ' +
       'instead of being emitted?',
     uxml: wrap('  <ui:VisualElement name="visual-warnings-not-in-uss-box" />'),
     uss:
@@ -149,14 +149,10 @@ export const VISUAL_CASES: VisualCase[] = [
   },
   {
     name: 'visual-warnings-version-dependent',
-    // Renamed in meaning, not in file: gap and word-break are in no Unity
-    // version's USS reference. aspect-ratio is a 6.3 property that 0.5.1 did
-    // not lay out and warned about; since 0.6.0 it is laid out (matched Unity
-    // 52/52, tests/contract-060/aspect-ratio.test.ts) and is silent here.
+    // Unity 6.7 adds gap. Word-break remains absent. The preview lays out aspect-ratio.
     // The case name stays so its history stays readable.
     question:
-      'Do gap and word-break warn as absent from the USS reference up to 6.6, while aspect-ratio, ' +
-      'laid out since 0.6.0, stays silent?',
+      'Does gap warn as unsupported and word-break as unknown while aspect-ratio stays silent?',
     uxml: wrap('  <ui:VisualElement name="visual-warnings-version-dependent-box" />'),
     uss:
       '#visual-warnings-version-dependent-box {\n' +

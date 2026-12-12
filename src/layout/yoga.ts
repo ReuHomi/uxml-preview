@@ -335,10 +335,12 @@ export function layoutDocument(
     const display = read(style, 'display');
     if (display === 'none') yg.setDisplay(Display.None);
     else if (display !== 'flex' && display !== 'initial') {
-      // USS has flex and none; anything else is laid out as flex, as before.
+      // Grid is valid in 6.7. Keep Yoga's flex fallback until grid layout is available.
+      const grid = display === 'grid';
       warn(`display: ${display} laid out as flex`, node, {
-        reason: 'invalid-value',
-        subject: { kind: 'property', property: 'display', value: display },
+        reason: grid ? 'not-rendered' : 'invalid-value',
+        subject: { kind: 'property', property: 'display', value: display,
+          ...(grid && { since: '6000.7', affectsLayout: true }) },
       }, style.get('display'));
     }
     const overflow = read(style, 'overflow');
