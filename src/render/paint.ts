@@ -204,7 +204,7 @@ export function paint(
     // would also move the start of a centered, overflowing Button to the right.
     const singleLine = (whiteSpace === 'nowrap' || whiteSpace === 'pre') && !text.includes('\n');
     const advance = singleLine && font === undefined ? glyphHeight
-      : fs * lineAdvance(face, isStandard(style)) / face.pointSize;
+      : fs * lineAdvance(face) / face.pointSize;
     el.style.fontFamily = fontList(font?.family, face);
     el.style.lineHeight = `${advance}px`;
     el.style.fontKerning = isStandard(style) ? 'none' : 'normal';
