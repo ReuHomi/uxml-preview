@@ -1027,3 +1027,11 @@ S1 전체(Step 1~6)를 한 세션에 끝냈다. 커밋 25개, 테스트 228 → 
 ## 2026-12-12 · S1 · Static SVG preparation
 
 Added the optional uxml-preview/svg entry. The host can check a local SVG and obtain an image URL, size information, or a refusal. The main entry has no XML parser. The existing 15 test files that mention image paths or controls need no changes. Type check, build, and 1,682 tests passed. One test was skipped. All three test mutations failed as expected. Chrome reproduced 120 source icons at 12, 24 and 48 pixels without a pixel change. This test compared two browser images. Unity 6000.7.0f1 could not connect to the license client. Unity measurements remain open.
+
+## 2026-12-12 · S2 · Image layout and paint
+
+Use the existing two-argument asset callback for Image sources. A host can return a URL, size data or a checked SVG result. The renderer measures image leaves before paint. A separate mask can tint a white icon. Chrome showed that CSS sizing alone did not stretch an SVG with a viewBox. The stretch variant fixes this without changing the fit and crop images. The type check and build passed. Vitest passed 1,714 tests and skipped one. Three independent mutations failed as expected. Chrome passed 15 pixel checks and the 360 source comparisons. No existing test changed. The Unity license client did not connect. Check the assumptions in docs/static-svg.md before release.
+
+### S2 · Unity 6000.7.0f1 verification
+
+Unity Hub opened the isolated measurement project. On a real runtime panel, 12 Image boxes matched all 48 coordinates. The new test exposed one incorrect warning for an Image with a child. Only leaves now need intrinsic dimensions. Type check, build, 1,715 tests and 15 Chrome pixel checks passed. One test was skipped. See docs/static-svg.md for the input and scope.

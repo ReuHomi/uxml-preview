@@ -55,3 +55,57 @@ import mode, path or tessellation result.
 
 See [Unity 6.7 vector graphics](https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-ui-renderer/work-with-vector-graphics)
 and [SVG coordinate systems](https://www.w3.org/TR/SVG11/coords.html).
+
+## Connect the host to the renderer
+
+Pass the result to the existing asset callback. The renderer does not read
+files. Resolve a path and a resource name separately. For example, the host
+can prepare the images before each render and keep a map for each form.
+
+```ts
+import { render } from 'uxml-preview';
+import { prepareSvg } from 'uxml-preview/svg';
+
+const icons = new Map([['Icons/Add', prepareSvg(svgText)]]);
+const result = render(doc, container, {
+  resolveAsset(path, form) {
+    return form === 'resource' ? icons.get(path) ?? null : null;
+  },
+});
+```
+
+The callback still accepts two arguments. It can return a trusted URL,
+`null`, an object with a URL and natural dimensions, or the full SVG result.
+If a host calls a callback that another component supplies, it must check the
+return type before it uses the value as a URL. Only the SVG entry checks XML.
+The renderer cannot check the contents of a URL.
+
+The Image foreground uses `source` or the winning `--unity-image` value.
+The renderer resolves it before Yoga positions adjacent elements. The
+background has a separate paint layer and does not supply an intrinsic size.
+The preview uses a separate stretch URL when the SVG viewport would preserve
+the aspect ratio. The fit and crop modes use the original prepared URL.
+
+The preview uses the alpha channel of white icons for tint. It keeps the
+original colors and a warning for other images. Elements with text keep their
+regular background. The preview does not clip children to a vector outline.
+
+### Unity 6000.7.0f1 runtime panel
+
+Use `tests/render/image-6000.7.0f1.uxml` on an 800 by 600 panel with the
+default runtime theme, constant pixel size and scale 1. Put three SVG files
+beside the UXML. Each file has a white rectangle that fills its viewport.
+Use a matching viewBox. Import icon.svg (32 by 16) and alt.svg (48 by 24)
+as VectorImage. Import a copy of icon.svg as raster.svg (Texture2D, 32 by 16).
+
+The panel used the UXML source, scale and tint in a conflict. This also
+held for explicit ScaleToFit and white. The default mode was ScaleToFit.
+Both imports kept a height of 16 at a width of 64. The Image with a 5 by 7
+child measured 5 by 7. A background alone gave no intrinsic size.
+The test checks all 12 Image boxes and the corresponding paint settings.
+The host must supply the size of the imported texture if it differs from
+the SVG size. These cases do not establish pixel accuracy for transparency.
+
+Run `node tests/render/image-pixels.mjs` with `UXML_TEXT_CHROMIUM` set to a
+Chromium executable. This check tests the browser output for all three modes.
+It does not use Unity reference images.

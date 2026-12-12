@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+ <ui:VisualElement style="align-items: flex-start; background-color: #303030; width: 750px; height: 520px;">
+ <ui:Image name="attr" source="icon.svg" />
+ <ui:Image name="uss" style="--unity-image: url('alt.svg'); --unity-image-size: scale-and-crop; --unity-image-tint-color: #0000ff;" />
+ <ui:Image name="conflict" source="icon.svg" scale-mode="StretchToFill" tint-color="#ff0000" style="--unity-image: url('alt.svg'); --unity-image-size: scale-and-crop; --unity-image-tint-color: blue; width: 64px; height: 64px;" />
+ <ui:Image name="width" source="icon.svg" style="width: 64px;" />
+ <ui:Image name="height" source="icon.svg" style="height: 64px;" />
+ <ui:Image name="overlay" source="icon.svg"><ui:VisualElement name="child" style="width: 5px; height: 7px;"/></ui:Image>
+ <ui:Image name="bg" style="background-image: url('icon.svg');" />
+ <ui:Image name="raster" source="raster.svg" />
+ <ui:Image name="rasterWidth" source="raster.svg" style="width: 64px;" />
+ <ui:Image name="default" source="icon.svg" scale-mode="ScaleToFit" tint-color="#ffffff" style="--unity-image-size: stretch-to-fill; --unity-image-tint-color: red; width: 64px; height: 64px;"/>
+ <ui:Image name="crop" source="icon.svg" scale-mode="ScaleAndCrop" style="width: 64px; height: 64px;"/>
+ <ui:Image name="none" />
+ </ui:VisualElement>
+</ui:UXML>
