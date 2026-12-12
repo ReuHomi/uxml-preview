@@ -199,8 +199,8 @@ describe('visual properties', () => {
   });
 
   it('warns about a property USS does not have', () => {
-    const { result } = draw('<ui:VisualElement name="a" />', '#a { box-shadow: 0 0 4px red; }');
-    expect(result.warnings.some((w) => w.message.includes('box-shadow'))).toBe(true);
+    const { result } = draw('<ui:VisualElement name="a" />', '#a { outline: 1px solid red; }');
+    expect(result.warnings.some((w) => w.message.includes('outline') && w.reason === 'not-uss')).toBe(true);
     result.dispose();
   });
 });
