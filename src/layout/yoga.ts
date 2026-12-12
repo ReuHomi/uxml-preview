@@ -17,7 +17,7 @@
  * is wrong in a way no type checker can see.
  */
 
-import { loadYoga, Align, Direction, Display, Edge, FlexDirection, Justify, MeasureMode, Overflow, PositionType, Wrap, BoxSizing } from 'yoga-layout/load';
+import { loadYoga, Align, Direction, Display, Edge, FlexDirection, Justify, MeasureMode, Overflow, PositionType, Wrap, BoxSizing, Gutter } from 'yoga-layout/load';
 import type { Node as YogaNode, Yoga } from 'yoga-layout/load';
 
 import type { ElementNode, NodeId, Warning } from '../model/types';
@@ -369,6 +369,13 @@ export function layoutDocument(
     yg.setMinHeight(edge(length(style, 'min-height', node)));
     yg.setMaxWidth(edge(length(style, 'max-width', node)));
     yg.setMaxHeight(edge(length(style, 'max-height', node)));
+
+    // USS (Unity 6.7 manual, "USS supported properties"): row-gap is the space
+    // between lines of a row and between items of a column; column-gap the
+    // reverse. Yoga's Gutter means the same, so the values pass through.
+    // Read from the manual, not measured: tests/layout/unity/probes-0.9.0/gap.uxml.
+    yg.setGap(Gutter.Row, edge(length(style, 'row-gap', node)) ?? 0);
+    yg.setGap(Gutter.Column, edge(length(style, 'column-gap', node)) ?? 0);
 
     for (const [side, e] of SIDES) {
       yg.setMargin(e, edge(length(style, `margin-${side}`, node)));

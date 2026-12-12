@@ -115,6 +115,14 @@ function expandFlex(values: string[]): Array<[string, string]> {
  */
 export function expandShorthand(property: string, value: string): Array<[string, string]> {
   if (property === 'flex') return expandFlex(splitValue(value));
+  // USS (Unity 6.7 manual, "USS supported properties"): gap: <row-gap> <column-gap>?,
+  // one value sets both. Read from the manual, not measured. Any other count
+  // goes whole to both longhands, so the layout warns instead of dropping it.
+  if (property === 'gap') {
+    const [row, column, extra] = splitValue(value);
+    if (row === undefined || extra !== undefined) return [['row-gap', value], ['column-gap', value]];
+    return [['row-gap', row], ['column-gap', column ?? row]];
+  }
 
   const targets = BOX_SHORTHANDS[property];
   if (targets === undefined) return [[property, value]];

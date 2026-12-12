@@ -183,7 +183,7 @@ const SAMPLES: Readonly<Record<string, Sample>> = {
   'animation-iteration-count': { value: '3' },
   'animation-name': { value: 'none' },
   'box-shadow': { value: '1px 1px red' },
-  'column-gap': { value: '5px' },
+  'column-gap': { value: '5px', context: 'flex-direction: row;' },
   'gap': { value: '5px' },
   'grid-auto-columns': { value: '30px' },
   'grid-auto-flow': { value: 'column' },

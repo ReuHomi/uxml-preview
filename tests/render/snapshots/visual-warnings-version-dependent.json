@@ -7,7 +7,6 @@
     }
   },
   "warnings": [
-    "unsupported-property: gap (Unity 6.7+): not drawn by this preview",
     "unsupported-property: word-break: not in the USS property reference up to Unity 6.7; ignored"
   ]
 }

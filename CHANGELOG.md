@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (0.9.0)
+
+### Added
+
+- **`gap`, `row-gap`, `column-gap`** (Unity 6.7+) are laid out by Yoga. `gap` is
+  `<row-gap> <column-gap>?`; one value sets both. The rule is read from the Unity 6.7
+  manual and not yet measured (judgment case `tests/layout/unity/probes-0.9.0/gap.uxml`).
+  They no longer raise the `not-rendered` warning. A value the preview cannot read
+  (`2em`, three values) is warned per longhand and laid out without a gap.
+
 ## 0.8.0 — 2026-11-18
 
 Reading Unity font assets, and spaces that follow the text generator.
