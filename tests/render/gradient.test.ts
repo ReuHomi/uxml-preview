@@ -125,10 +125,13 @@ describe('beyond the manual: warned, never silent', () => {
     });
   }
 
-  it('radial-gradient() stays undrawn until X2, and is not called not-uss', () => {
+  // Replaced 2026-12-12 (owner's decision card, X2): was "stays undrawn until X2"
+  // (background-image undefined, reasons ['not-rendered']). Unity 6000.7.0f1 draws it
+  // (m2/gradient-radial.json); tests/contract-090/x2-radial.test.ts holds the details.
+  it('radial-gradient() is drawn from X2, and is not called not-uss', () => {
     const r = draw('radial-gradient(ellipse at center, white, black)');
-    expect(r.css['background-image']).toBeUndefined();
-    expect(r.warnings.map((w) => w.reason)).toEqual(['not-rendered']);
+    expect(r.css['background-image']).toBe('radial-gradient(ellipse at center, white, black)');
+    expect(r.warnings.map((w) => w.reason)).toEqual(['version-dependent']);
   });
 });
 

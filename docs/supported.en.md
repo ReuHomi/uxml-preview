@@ -201,15 +201,16 @@ The text cohort's figures and failure classes are in [Accuracy](accuracy.en.md).
 `line-height`, `text-transform`, `text-decoration`, multiple backgrounds, `transform: skew()`,
 3D transforms, CSS `@keyframes`
 
-Unity 6.7 adds gap, which the preview lays out from 0.9.0 (read from the Unity 6.7
-manual, not yet measured). It also adds grid, animation properties, `z-index`, `box-shadow` and
-`-unity-curvature`. The preview reports `not-rendered` and keeps the original USS.
+Unity 6.7 adds gap, which the preview lays out from 0.9.0 (within 0.5 px of the 6000.7.0f1
+dump). The preview draws `z-index` from 0.9.0 as measured on 6000.7.0f1: a child's `z-index`
+also lifts it over its parent's later sibling. Unity 6.7 also adds grid, animation properties,
+`box-shadow` and `-unity-curvature`. The preview reports `not-rendered` and keeps the original USS.
 Grid uses flex layout in the preview. Grid warnings have `affectsLayout: true`.
-The preview still uses sibling order and does not play clips.
+The preview does not play clips.
 Unity 6.7 accepts linear and radial gradient backgrounds. From 0.9.0 the preview draws
 `linear-gradient()` and keeps a `version-dependent` warning (6.0 and 6.3 draw a warning icon).
-Five or more stops and forms the manual does not list are `invalid-value` (unmeasured).
-`radial-gradient()` is still `not-rendered`.
+Five or more stops (the first four are drawn, measured on 6000.7.0f1) and forms the manual does not
+list are `invalid-value`. `radial-gradient()` is drawn from 0.9.0 too (measured; `circle` stays a circle).
 
 Units: `em`, `rem`, `vh`, `vw`, `vmin`, `vmax`, `pt`, `cm`, `in`, `calc()`
 
