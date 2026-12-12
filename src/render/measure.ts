@@ -37,6 +37,11 @@ export function runtimeFace(text: string): FaceInfo {
     ? MALGUN : ARIAL;
 }
 
+// Assumption (unmeasured): Advanced uses lineHeight only for the built-in Arial face and
+// ascent - descent for every other face. Every other measured face has lineHeight equal to
+// ascent - descent (Inter, Pretendard, Malgun Gothic, Noto Sans KR), so the dumps cannot tell
+// this rule from "Advanced always uses lineHeight". A host face with Arial's values but not
+// this object also gets ascent - descent. Judged by tests/layout/unity/6000.7.0f1/t-line-advance.uxml.
 export function lineAdvance(face: FaceInfo, standard: boolean): number {
   const span = face.ascentLine - face.descentLine;
   return standard || face === ARIAL ? face.lineHeight ?? span : span;
