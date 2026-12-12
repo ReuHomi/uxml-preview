@@ -419,13 +419,14 @@ describe('syntax that used to be ignored without a word', () => {
   it('a background image that is not an asset reference is not USS, not an unresolved asset', () => {
     const warnings = warningsOf(
       '<ui:VisualElement name="a" />',
-      '#a { background-image: linear-gradient(red, blue); }',
+      // 0.9.0 P: linear-gradient() is a Unity 6.7 value now (tests/render/gradient.test.ts).
+      '#a { background-image: image("a.png"); }',
       () => 'data:image/png;base64,AAAA',
     );
     expect(warnings.filter((w) => w.kind === 'asset-unresolved')).toEqual([]);
     expect(fields(only(warnings, 'unsupported-property'))).toEqual({
       reason: 'not-uss',
-      subject: { kind: 'property', property: 'background-image', value: 'linear-gradient(red, blue)' },
+      subject: { kind: 'property', property: 'background-image', value: 'image("a.png")' },
     });
   });
 });

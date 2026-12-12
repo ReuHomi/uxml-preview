@@ -127,6 +127,81 @@ export function assetPath(value: string): { form: 'url' | 'resource'; path: stri
   return match === null ? null : { form: match[1] as 'url' | 'resource', path: match[3]! };
 }
 
+type Gradient =
+  | { kind: 'linear'; css: string; stops: number }
+  | { kind: 'radial' }
+  | { kind: 'unreadable'; problem: string };
+
+/** Splits at commas that are not inside parentheses. */
+function topLevelCommas(text: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '(') depth++;
+    else if (c === ')') depth--;
+    else if (c === ',' && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts.map((p) => p.trim().replace(/\s+/g, ' '));
+}
+
+const SIDES_V = new Set(['top', 'bottom']);
+const SIDES_H = new Set(['left', 'right']);
+const COLOR = /^(#[0-9a-f]{3,4}|#[0-9a-f]{6}|#[0-9a-f]{8}|rgba?\([^()]*\)|[a-z]+)$/i;
+const STOP_POSITION = /^-?(\d+\.?\d*|\.\d+)(%|px)$/;
+
+/**
+ * Purpose:      a gradient function in background-image -> what to draw, or
+ *               why not. `null` when the value is not a gradient function.
+ * Ensures:      `css` is the value with whitespace normalized; nothing else
+ *               changes, because the Unity 6.7 manual says the grammar
+ *               follows CSS. Only the forms that manual lists are accepted.
+ */
+export function readGradient(value: string): Gradient | null {
+  const match = /^([a-z-]+)\((.*)\)$/is.exec(value.trim());
+  if (match === null) return null;
+  const name = match[1]!.toLowerCase();
+  if (name === 'radial-gradient') return { kind: 'radial' };
+  if (name === 'repeating-linear-gradient' || name === 'repeating-radial-gradient') {
+    return { kind: 'unreadable', problem: `${name}() is not in the Unity 6.7 manual` };
+  }
+  if (name !== 'linear-gradient') return null;
+
+  const parts = topLevelCommas(match[2]!);
+  const head = parts[0] ?? '';
+  let direction: string | null = null;
+  if (/^-?(\d+\.?\d*|\.\d+)(deg|turn|rad|grad)$/.test(head)) direction = head;
+  else if (/^to\b/.test(head)) {
+    const sides = head.split(' ').slice(1);
+    const v = sides.filter((x) => SIDES_V.has(x));
+    const h = sides.filter((x) => SIDES_H.has(x));
+    if (sides.length < 1 || sides.length > 2 || v.length > 1 || h.length > 1 || v.length + h.length !== sides.length) {
+      return { kind: 'unreadable', problem: `"${head}" is not a side or corner` };
+    }
+    direction = head;
+  } else if (/^-?[\d.]/.test(head)) {
+    return { kind: 'unreadable', problem: `"${head}" is not an angle with a unit (deg, turn, rad, grad)` };
+  }
+
+  const stops = direction === null ? parts : parts.slice(1);
+  if (stops.length < 2) return { kind: 'unreadable', problem: 'a gradient needs at least two color stops' };
+  for (const stop of stops) {
+    const split = stop.endsWith(')') ? -1 : stop.lastIndexOf(' ');
+    const color = split < 0 ? stop : stop.slice(0, split);
+    const position = split < 0 ? null : stop.slice(split + 1);
+    if (!COLOR.test(color)) return { kind: 'unreadable', problem: `"${stop}" is not a color with an optional % or px position` };
+    if (position !== null && !STOP_POSITION.test(position)) {
+      return { kind: 'unreadable', problem: `"${position}" is not a % or px stop position` };
+    }
+  }
+  return { kind: 'linear', css: `linear-gradient(${parts.join(', ')})`, stops: stops.length };
+}
+
 /**
  * Purpose:      one element's computed style -> CSS declarations.
  * Deps/Effects: calls `resolveAsset` for background images; warnings are
@@ -284,7 +359,38 @@ export function toCss(
   if (transforms.length > 0) out['transform'] = transforms.join(' ');
 
   const image = value('background-image');
-  if (image !== undefined && image !== 'none') {
+  const gradient = image === undefined ? null : readGradient(image);
+  if (gradient !== null) {
+    // USS (Unity 6.7 manual, "Set background images"): linear-gradient() is a
+    // background-image value from 6.7 and follows the CSS grammar. Read, not
+    // measured; tests/layout/unity/probes-0.9.0/gradient.uxml is the judgment case.
+    if (gradient.kind === 'linear') {
+      out['background-image'] = gradient.css;
+      // ASSUMPTION (unmeasured): Unity fills the whole element rect once, under
+      // the border. background-size/-position/-repeat are not applied: the
+      // manual describes them for images only.
+      out['background-origin'] = 'border-box';
+      out['background-repeat'] = 'no-repeat';
+      // Measured 2026-10-15 (tests/contract-060/value-judgements.test.ts):
+      // 6000.0.40f1 and 6000.3.25f1 draw their warning icon for this value.
+      warn('unsupported-property', `background-image: linear-gradient() needs Unity 6.7+; 6000.0 and 6000.3 show their warning icon instead`, {
+        reason: 'version-dependent', ...about('background-image'),
+      });
+      if (gradient.stops > 4) {
+        warn('unsupported-property', `background-image: ${gradient.stops} color stops; Unity 6.7 documents up to four, and what it does with more is unmeasured`, {
+          reason: 'invalid-value', ...about('background-image'),
+        });
+      }
+    } else if (gradient.kind === 'radial') {
+      warn('unsupported-property', `background-image (Unity 6.7+): radial-gradient() not drawn by this preview`, {
+        reason: 'not-rendered', ...about('background-image'),
+      });
+    } else {
+      warn('unsupported-property', `background-image: "${image}" ignored; ${gradient.problem}`, {
+        reason: 'invalid-value', ...about('background-image'),
+      });
+    }
+  } else if (image !== undefined && image !== 'none') {
     const asset = assetPath(image);
     if (asset === null) {
       // Not an asset this host failed to find — `linear-gradient()` and the

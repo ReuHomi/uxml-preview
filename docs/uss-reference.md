@@ -151,7 +151,7 @@ Unity가 모르는 태그(`<ruby>` 등)는 어느 쪽이든 글자로 그린다.
 | `background-size` | 동일 (`cover`/`contain`) | A | 6000.0부터 있음 |
 | `background-position`, `background-repeat` | 동일 | A | 6000.0부터 있음 |
 | 다중 배경 (`,`로 나열) | — | C | 하나만. 요소를 겹쳐서 대체 |
-| `linear-gradient()`, `radial-gradient()` | `background-image` (6.7+) | B | 미리보기는 아직 이전 버전의 값 경고를 낸다 |
+| `linear-gradient()`, `radial-gradient()` | `background-image` (6.7+) | B | 0.9.0부터 선형은 그린다(정지점 최대 4개, 매뉴얼 근거·미측정). 방사형은 아직 `not-rendered` |
 | 9-slice 늘리기 | `-unity-slice-left/right/top/bottom` | A | CSS `border-image` 대응 |
 | 이미지 색조 | `-unity-background-image-tint-color` | A | CSS에 대응 없음. 유용함 |
 

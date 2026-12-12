@@ -86,7 +86,8 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
 **6.7에 있지만 이 미리보기가 아직 그리지 않는 것** — 에러가 아니라 `not-rendered`(버전 표기 `Unity 6.7+`)로 경고한다.
 `z-index`(X1), `box-shadow`(X3), `display: grid`와 grid 속성(실험 기능,
 Unity 프로젝트 설정을 켜야 동작. 미리보기는 flex로 배치), `animation-*`(정지 화면), `-unity-curvature`(월드 공간 전용),
-`background-image`의 `linear-gradient()`(P)·`radial-gradient()`(X2).
+`background-image`의 `radial-gradient()`(X2).
+`linear-gradient()`는 0.9.0(P)부터 그린다(매뉴얼 근거, 미측정 — `probes-0.9.0/gradient.uxml`을 M2 스크린샷이 판정).
 
 `gap`/`row-gap`/`column-gap`은 0.9.0(L)부터 Yoga로 배치한다. 근거는 Unity 6.7 매뉴얼이고 측정이 아니다 —
 판정 케이스 `tests/layout/unity/probes-0.9.0/gap.uxml`을 M2 덤프가 판정한다.

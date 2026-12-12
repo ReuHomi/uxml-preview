@@ -187,8 +187,9 @@ Unity 6.7의 간격(`gap`, `row-gap`, `column-gap`)은 0.9.0부터 배치한다(
 Unity 6.7의 그리드·애니메이션 속성과 `z-index`, `box-shadow`, `-unity-curvature`는
 `not-rendered`로 알리고 USS 원문을 보존한다. 그리드는 flex로 배치하고 그리드 경고에
 `affectsLayout: true`를 표시한다. 겹침 순서는 형제 순서를 따르며 클립을 재생하지 않는다.
-Unity 6.7은 선형·방사형 배경 그라디언트를 받는다. 현재 미리보기의 값 검사는
-이전 버전의 `not-uss` 진단을 유지하므로 이 두 값에서 오진이 발생한다.
+Unity 6.7은 선형·방사형 배경 그라디언트를 받는다. 0.9.0부터 `linear-gradient()`를 그리고
+6.0·6.3에서는 경고 아이콘이 된다는 `version-dependent` 경고를 남긴다. 정지점 5개 이상과 매뉴얼에 없는 형식은
+`invalid-value`로 알린다(미측정). `radial-gradient()`는 아직 `not-rendered`다.
 
 단위: `em` `rem` `vh` `vw` `vmin` `vmax` `pt` `cm` `in` `calc()`
 
@@ -216,7 +217,7 @@ USS 속성이지만 이 미리보기가 그리지 않는 것(경고 `not-rendere
 | 인라인 `style`의 단위 오류 하나 | 그 파일의 인라인 스타일 전부를 버린다 | `unityEffect: file-inline-dropped` |
 | `opacity: 50%` | 50으로 읽어 불투명 | `invalid-value` |
 | `inherit` | 투명으로 읽는다 | `invalid-value` |
-| `linear-gradient()` | 경고 아이콘을 그린다 | `not-uss` |
+| `linear-gradient()` | 경고 아이콘을 그린다(6.7에서는 유효한 값) | `version-dependent` (0.9.0부터 그린다) |
 
 `white-space` 값 자체의 버전 차이는 아직 판정하지 않았다.
 

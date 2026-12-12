@@ -204,8 +204,10 @@ manual, not yet measured). It also adds grid, animation properties, `z-index`, `
 `-unity-curvature`. The preview reports `not-rendered` and keeps the original USS.
 Grid uses flex layout in the preview. Grid warnings have `affectsLayout: true`.
 The preview still uses sibling order and does not play clips.
-Unity 6.7 accepts linear and radial gradient backgrounds. The current value check
-still reports the older `not-uss` diagnostic for gradients.
+Unity 6.7 accepts linear and radial gradient backgrounds. From 0.9.0 the preview draws
+`linear-gradient()` and keeps a `version-dependent` warning (6.0 and 6.3 draw a warning icon).
+Five or more stops and forms the manual does not list are `invalid-value` (unmeasured).
+`radial-gradient()` is still `not-rendered`.
 
 Units: `em`, `rem`, `vh`, `vw`, `vmin`, `vmax`, `pt`, `cm`, `in`, `calc()`
 
@@ -234,7 +236,7 @@ preview draws what the author meant and warns.
 | one bad unit in an inline `style` | every inline style in that file is dropped | `unityEffect: file-inline-dropped` |
 | `opacity: 50%` | read as 50, fully opaque | `invalid-value` |
 | `inherit` | read as transparent | `invalid-value` |
-| `linear-gradient()` | a warning icon is drawn | `not-uss` |
+| `linear-gradient()` | a warning icon is drawn (valid in 6.7) | `version-dependent` (drawn from 0.9.0) |
 
 Version differences in `white-space` values themselves are not judged yet.
 

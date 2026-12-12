@@ -9,6 +9,17 @@
   manual and not yet measured (judgment case `tests/layout/unity/probes-0.9.0/gap.uxml`).
   They no longer raise the `not-rendered` warning. A value the preview cannot read
   (`2em`, three values) is warned per longhand and laid out without a gap.
+- **`background-image: linear-gradient()`** (Unity 6.7+) is drawn. The forms are the ones the
+  Unity 6.7 manual lists: an angle (`deg`, `turn`, `rad`, `grad`) or `to <side-or-corner>`, and
+  color stops with an optional `%` or `px` position. Not yet measured (judgment case
+  `tests/layout/unity/probes-0.9.0/gradient.uxml`). The gradient fills the border box once
+  (assumption). It keeps one `version-dependent` warning: 6000.0 and 6000.3 draw a warning icon.
+  More than four stops, and forms the manual does not list, are `invalid-value`.
+
+### Changed
+
+- `linear-gradient()` is no longer reported as `not-uss`. `radial-gradient()` is reported as
+  `not-rendered` (drawn later, X2).
 
 ## 0.8.0 — 2026-11-18
 
