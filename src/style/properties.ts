@@ -115,6 +115,20 @@ function expandFlex(values: string[]): Array<[string, string]> {
  * `transition` is left whole on purpose: it is a comma-separated list whose
  * longhands are lists too, and nothing before Phase 4 reads it.
  */
+/**
+ * Purpose:      the cascade's view of one declaration: like `expandShorthand`, but a
+ *               shorthand whose value holds `var()` is split only after the
+ *               substitution, so `gap: var(--g)` with `--g: 4px 16px` is two gaps.
+ * Ensures:      the third item names the shorthand to split again; the value is
+ *               the whole shorthand value for every longhand it stands for.
+ * Measured (6000.7.0f1, m2/gap-var.json): only `gap` so far. Other shorthands with
+ * var() keep the old order until a dump decides them.
+ */
+export function expandForCascade(property: string, value: string): Array<[string, string, string?]> {
+  if (property === 'gap' && value.includes('var(')) return [['row-gap', value, 'gap'], ['column-gap', value, 'gap']];
+  return expandShorthand(property, value);
+}
+
 export function expandShorthand(property: string, value: string): Array<[string, string]> {
   if (property === 'flex') return expandFlex(splitValue(value));
   // USS (Unity 6.7 manual, "USS supported properties"): gap: <row-gap> <column-gap>?,
