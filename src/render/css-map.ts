@@ -52,6 +52,12 @@ export interface CssMapOptions {
   resolveAsset?: ResolveAsset | undefined;
   /** Points a value-level warning at the declaration it came from. */
   locate?: DeclarationLocator | undefined;
+  /**
+   * This style's font size in pixels, resolved against the parent
+   * (`resolveFontPx`). A percentage cannot be resolved from one style alone;
+   * without it a percentage is painted as pixels, as 6000.0 and 6000.3 read it.
+   */
+  fontPx?: number | undefined;
 }
 
 export interface CssMapResult {
@@ -273,8 +279,9 @@ export function toCss(
   }
 
   const fontSize = parseLength(value('font-size') ?? '12px').length;
-  const size = fontSize?.kind === 'px' || fontSize?.kind === 'percent' ? fontSize.value : 12;
-  // Unity t2-percent.json: percentage font sizes are absolute pixels.
+  const size = options.fontPx ?? (fontSize?.kind === 'px' || fontSize?.kind === 'percent' ? fontSize.value : 12);
+  // Measured 2026-12-12 (6000.7.0f1, m2/godot-font-size-percent.json): a percentage
+  // is of the parent size. Paint the same pixels the layout measured.
   if (fontSize?.kind === 'percent') out['font-size'] = `${size}px`;
   // Paint cancels letter spacing on advanced-generator spaces and the final
   // character; CSS alone would include those extra gaps.

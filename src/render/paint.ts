@@ -24,7 +24,7 @@ import { toCss } from './css-map';
 import type { CssMapOptions } from './css-map';
 import { BACKGROUND_TINT, paintImages } from './images';
 import type { Foreground } from './images';
-import { INITIAL, parseLength } from './values';
+import { INITIAL, parseLength, resolveFontPx } from './values';
 
 export const NODE_ATTRIBUTE = 'data-uxml-node';
 
@@ -131,15 +131,14 @@ export function paint(
     }
   }
 
-  function appendText(host: HTMLElement, text: string, style: ComputedStyle): void {
+  function appendText(host: HTMLElement, text: string, style: ComputedStyle, fontPx: number): void {
     // Measured: tests/text-cohort/unity-runtime/; bundle A plan §29 — match measured glyph widths.
     host.style.fontKerning = isStandard(style) ? 'none' : 'normal';
     const font = options.fonts?.get(style);
     const face = font?.faceInfo ?? (font === undefined ? EDITOR_DEFAULT_FACE_INFO
       : hostFontFace(options.document, font.family, style.get('-unity-font-style')?.value));
-    const size = parseLength(style.get('font-size')?.value ?? '12px').length;
     const leading = isStandard(style)
-      ? (size?.kind === 'px' || size?.kind === 'percent' ? size.value : 12) * ((face.lineHeight ?? face.ascentLine - face.descentLine) - (face.ascentLine - face.descentLine)) / face.pointSize : 0;
+      ? fontPx * ((face.lineHeight ?? face.ascentLine - face.descentLine) - (face.ascentLine - face.descentLine)) / face.pointSize : 0;
     if (Math.abs(leading) >= 0.00001) {
       // Split the run without changing its text or break opportunities. Relative
       // offsets move glyphs, while the containing line boxes retain the advance.
@@ -183,7 +182,7 @@ export function paint(
    * Deps/Effects: appends DOM text; reads the same font FaceInfo as layout.
    */
   function paintText(el: HTMLElement, text: string, style: ComputedStyle,
-    css: ReturnType<typeof toCss>, innerInput = false): void {
+    css: ReturnType<typeof toCss>, fs: number, innerInput = false): void {
     // Laid out as a measured leaf, so it has no painted children and can use
     // flex for the vertical half of -unity-text-align.
     el.style.setProperty('display', css.declarations['display'] ?? 'flex');
@@ -199,8 +198,6 @@ export function paint(
     // box; remove that leading so line zero begins at the measured content top.
     const face = font?.faceInfo ?? (font === undefined ? EDITOR_DEFAULT_FACE_INFO
       : hostFontFace(options.document, font.family, style.get('-unity-font-style')?.value));
-    const size = parseLength(style.get('font-size')?.value ?? '12px').length;
-    const fs = size?.kind === 'px' || size?.kind === 'percent' ? size.value : 12;
     const glyphHeight = fs * (face.ascentLine - face.descentLine) / face.pointSize;
     const advance = isStandard(style) ? fs * (face.lineHeight ?? face.ascentLine - face.descentLine) / face.pointSize : glyphHeight;
     el.style.lineHeight = `${advance}px`;
@@ -225,7 +222,7 @@ export function paint(
     if (!text.includes('\n') && Math.abs(leading) < 0.00001 && !ellipsis &&
         !(letterSpacing?.kind === 'px' && letterSpacing.value !== 0) &&
         !(options.theme === 'runtime' && CJK_BREAK.test(text))) {
-      appendText(el, text, style);
+      appendText(el, text, style, fs);
       return;
     }
     const content = options.document.createElement('div');
@@ -245,7 +242,7 @@ export function paint(
       content.style.width = '100%';
       text.split('\n').forEach((paragraph, index, paragraphs) => {
         const run = options.document.createElement('span');
-        appendText(run, paragraph, style);
+        appendText(run, paragraph, style, fs);
         content.append(...Array.from(run.childNodes));
         if (paragraph === '' && index === paragraphs.length - 1) content.appendChild(options.document.createElement('br'));
         if (index < paragraphs.length - 1) {
@@ -263,7 +260,7 @@ export function paint(
         }
       });
     } else {
-      appendText(content, text, style);
+      appendText(content, text, style, fs);
     }
     el.appendChild(content);
   }
@@ -282,6 +279,7 @@ export function paint(
     node: ElementNode,
     parentBox: LayoutBox | null,
     parentBorder: { left: number; top: number },
+    parentFontPx: number,
   ): HTMLElement | null {
     const box = boxes.get(node.id);
     // Not laid out. Every element gets a box now, including controls with no
@@ -293,7 +291,9 @@ export function paint(
     el.setAttribute(NODE_ATTRIBUTE, String(node.id));
 
     const style = styles.get(node.id) ?? new Map();
-    const css = toCss(style, node.id, options);
+    // USS 6.7: a percentage font size is of the parent's (same resolver as layout).
+    const fontPx = resolveFontPx(style.get('font-size'), parentFontPx);
+    const css = toCss(style, node.id, { ...options, fontPx });
     warnings.push(...css.warnings);
 
     // Yoga reports panel coordinates; a nested absolute box wants its parent's
@@ -341,7 +341,7 @@ export function paint(
     // Measured: f-states.json rb-child / te-child retain their file children.
     const childrenSizeText = ['TextElement', 'RepeatButton'].includes(node.name.local) &&
       node.children.some((child) => !isNonVisual(child));
-    if (drawsText) paintText(el, decodeEntities(text), style, css);
+    if (drawsText) paintText(el, decodeEntities(text), style, css, fontPx);
     if (!drawsText || childrenSizeText) {
       // Match Yoga's file-child host: owner when declared, otherwise the last
       // non-text part. All parts are appended before the file children.
@@ -360,7 +360,8 @@ export function paint(
         partEl.setAttribute(PART_ATTRIBUTE, part.name);
         partEl.setAttribute(PART_OWNER_ATTRIBUTE, String(node.id));
 
-        const partCss = toCss(part.style, node.id, options);
+        const partFontPx = resolveFontPx(part.style.get('font-size'), fontPx);
+        const partCss = toCss(part.style, node.id, { ...options, fontPx: partFontPx });
         warnings.push(...partCss.warnings);
         const partDeclarations: Record<string, string> = {
           position: 'absolute',
@@ -417,7 +418,7 @@ export function paint(
         host.appendChild(partEl);
         builtParts.push({ el: partEl, box: part.box, border: partBorderOrigin(part) });
         if (part.text !== undefined) {
-          paintText(partEl, part.text, part.style, partCss,
+          paintText(partEl, part.text, part.style, partCss, partFontPx,
             part.name === 'unity-text-element--inner-input-field-component');
           // Unity evidence: 6000.3.25f1/{probe-panel,probe-editor-070}/
           // c07-TextField.json: multiline value newlines survive NoWrap.
@@ -436,7 +437,7 @@ export function paint(
 
       host = childHost.el; hostBox = childHost.box; hostBorder = childHost.border;
       for (const child of node.children) {
-        const childEl = build(child, hostBox, hostBorder);
+        const childEl = build(child, hostBox, hostBorder, fontPx);
         // Appended in document order: later siblings paint on top, which is
         // how USS orders overlap.
         if (childEl !== null) host.appendChild(childEl);
@@ -448,7 +449,7 @@ export function paint(
   }
 
   container.replaceChildren();
-  const rootEl = build(root, null, { left: 0, top: 0 });
+  const rootEl = build(root, null, { left: 0, top: 0 }, 12);
   if (rootEl !== null) {
     rootEl.style.setProperty('position', 'relative');
     container.appendChild(rootEl);
