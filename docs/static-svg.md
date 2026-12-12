@@ -55,3 +55,51 @@ import mode, path or tessellation result.
 
 See [Unity 6.7 vector graphics](https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-ui-renderer/work-with-vector-graphics)
 and [SVG coordinate systems](https://www.w3.org/TR/SVG11/coords.html).
+
+## Connect the host to the renderer
+
+Pass the result to the existing asset callback. The renderer does not read
+files. Resolve a path and a resource name separately. For example, the host
+can prepare the images before each render and keep a map for each form.
+
+```ts
+import { render } from 'uxml-preview';
+import { prepareSvg } from 'uxml-preview/svg';
+
+const icons = new Map([['Icons/Add', prepareSvg(svgText)]]);
+const result = render(doc, container, {
+  resolveAsset(path, form) {
+    return form === 'resource' ? icons.get(path) ?? null : null;
+  },
+});
+```
+
+The callback still accepts two arguments. It can return a trusted URL,
+`null`, an object with a URL and natural dimensions, or the full SVG result.
+If a host calls a callback that another component supplies, it must check the
+return type before it uses the value as a URL. Only the SVG entry checks XML.
+The renderer cannot check the contents of a URL.
+
+The Image foreground uses `source` or the winning `--unity-image` value.
+The renderer resolves it before Yoga positions adjacent elements. The
+background has a separate paint layer and does not supply an intrinsic size.
+The preview uses a separate stretch URL when the SVG viewport would preserve
+the aspect ratio. The fit and crop modes use the original prepared URL.
+
+The preview uses the alpha channel of white icons for tint. It keeps the
+original colors and a warning for other images. Elements with text keep their
+regular background. The preview does not clip children to a vector outline.
+
+### Cases that still need a Unity 6.7 panel measurement
+
+- Set different sources, scales and tints in UXML and USS. The preview gives
+  priority to the UXML attributes and uses ScaleToFit as the default.
+- Compare a 32 by 16 image with zero, one and two explicit dimensions.
+  Repeat this check with an overlay child. Child elements control automatic
+  size in the preview if the Image has children.
+- Import the same file as a VectorImage and a Texture2D. Compare the tint,
+  the transparent pixels and the size of the next item.
+
+Run `node tests/render/image-pixels.mjs` with `UXML_TEXT_CHROMIUM` set to a
+Chromium executable. This check tests the browser output for all three modes.
+It does not use Unity reference images.
