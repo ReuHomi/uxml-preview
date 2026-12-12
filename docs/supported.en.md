@@ -207,8 +207,8 @@ Grid uses flex layout in the preview. Grid warnings have `affectsLayout: true`.
 The preview does not play clips.
 Unity 6.7 accepts linear and radial gradient backgrounds. From 0.9.0 the preview draws
 `linear-gradient()` and keeps a `version-dependent` warning (6.0 and 6.3 draw a warning icon).
-Five or more stops and forms the manual does not list are `invalid-value` (unmeasured).
-`radial-gradient()` is still `not-rendered`.
+Five or more stops (the first four are drawn, measured on 6000.7.0f1) and forms the manual does not
+list are `invalid-value`. `radial-gradient()` is drawn from 0.9.0 too (measured; `circle` stays a circle).
 
 Units: `em`, `rem`, `vh`, `vw`, `vmin`, `vmax`, `pt`, `cm`, `in`, `calc()`
 

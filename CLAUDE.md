@@ -86,10 +86,10 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
 
 **6.7에 있지만 이 미리보기가 아직 그리지 않는 것** — 에러가 아니라 `not-rendered`(버전 표기 `Unity 6.7+`)로 경고한다.
 `box-shadow`(X3), `display: grid`와 grid 속성(실험 기능,
-Unity 프로젝트 설정을 켜야 동작. 미리보기는 flex로 배치), `animation-*`(정지 화면), `-unity-curvature`(월드 공간 전용),
-`background-image`의 `radial-gradient()`(X2).
+Unity 프로젝트 설정을 켜야 동작. 미리보기는 flex로 배치), `animation-*`(정지 화면), `-unity-curvature`(월드 공간 전용).
 `linear-gradient()`는 0.9.0(P)부터 그린다. 6000.7.0f1 실측(`m2/gradient*.json`): 정지점은 전부에 위치를 먼저 매긴 뒤 앞의 4개만 쓰고(5개면 0/25/50/75%), 테두리 아래까지 채우며,
 `background-size`와 틴트는 적용되지 않는다.
+`radial-gradient()`는 0.9.0(X2)부터 그린다. 실측(`m2/gradient-radial*.json`)은 CSS의 farthest-corner와 같고, 문서와 달리 `circle`도 원으로 그린다.
 
 `gap`/`row-gap`/`column-gap`은 0.9.0(L)부터 Yoga로 배치한다. 6000.7.0f1 덤프(`m2/gap.json`)와 0.5px 안에서 일치한다.
 
