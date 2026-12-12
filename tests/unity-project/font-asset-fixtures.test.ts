@@ -38,7 +38,7 @@ function load(dir: string): Fixture {
   return { dir, font: dir.split('/')[1]!, measured, text: readFileSync(path + measured.asset, 'utf8'), metaGuid };
 }
 
-const UNITY_VERSIONS = ['6000.0.40f1', '6000.3.25f1'];
+const UNITY_VERSIONS = ['6000.0.40f1', '6000.3.25f1', '6000.7.0f1'];
 const TMP_DIR = '6000.3.25f1/tmp-inter';
 // Text Core fixtures: every <version>/<font> folder except the TextMeshPro one.
 const textCore: Fixture[] = UNITY_VERSIONS.flatMap(v =>
@@ -61,7 +61,7 @@ function expectRead(r: FontAssetResult): FontAssetRead {
 
 // Guards the loops below against a fixture folder that silently went missing.
 // A module-level check, so it is not a test that passes with the stub.
-const EXPECTED_SET = '6000.0.40f1/inter,6000.0.40f1/noto-sans-kr,6000.3.25f1/inter,6000.3.25f1/noto-sans-kr';
+const EXPECTED_SET = '6000.0.40f1/inter,6000.0.40f1/noto-sans-kr,6000.3.25f1/inter,6000.3.25f1/noto-sans-kr,6000.7.0f1/inter';
 if (textCore.map(f => f.dir).sort().join() !== EXPECTED_SET
   || textCore.some(f => f.measured.faceInfoR === undefined)) {
   throw new Error(`font asset fixture set changed: ${textCore.map(f => f.dir).join()}`);

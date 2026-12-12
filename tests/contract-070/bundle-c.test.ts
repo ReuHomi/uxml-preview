@@ -61,7 +61,7 @@ import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { loadLayoutEngine, parse, render, resolveStyles, PART_ATTRIBUTE } from '../../src/index';
+import { EDITOR_DEFAULT_FACE_INFO, loadLayoutEngine, parse, render, resolveStyles, PART_ATTRIBUTE } from '../../src/index';
 import type { ElementNode, MeasureText, RenderResult, Theme } from '../../src/index';
 import { layoutDocument } from '../../src/layout/yoga';
 import type { LayoutPart } from '../../src/layout/yoga';
@@ -239,7 +239,11 @@ function layout(theme: Theme, probe: string, wrapWidths: number[] = []) {
   const dump = readDump(BASE, theme, probe);
   const doc = parse(probeText(probe), ussOf(probe));
   const resolved = resolveStyles(doc, { theme });
+  // Empty fields do not call unityMeasure. Replay the 6.3 face for their line box.
+  const parts = [...resolved.partStyles.values()].flatMap(styles => [...styles.values()]);
+  const fonts = new Map(parts.map(style => [style, { family: 'NotInter-Regular', faceInfo: EDITOR_DEFAULT_FACE_INFO }]));
   const tree = layoutDocument(doc.root, resolved.styles, resolved.partStyles, {
+    ...(theme === 'runtime' && { fonts }),
     theme,
     size: dump.metadata.panel,
     measureText: unityMeasure(dump, wrapWidths),

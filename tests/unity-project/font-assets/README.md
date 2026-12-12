@@ -1,4 +1,15 @@
-# Font asset fixtures (0.8.0)
+# Font asset fixtures
+
+## Unity 6000.7.0f1
+
+The 2026-12-12 probe created the Inter asset with `FontAsset.CreateFontAsset` from
+`Assets/Fonts/Inter-Regular.ttf`. Save the material and atlas textures as
+subassets. Reload `Assets/Fonts/Inter.asset` and log the four face values with
+the round-trip format. The saved script ID was 19001 and the version was 1.2.0.
+`6000.7.0f1/inter` contains the Unity YAML, source meta file, license and
+recorded values. The font binary stays outside the repository.
+
+## Unity 6000.0.40f1 and 6000.3.25f1
 
 Unity Text Core font assets for the pinned tests of `readFontAsset`
 (`uxml-preview/unity-project`). Do not edit these files by hand: they are

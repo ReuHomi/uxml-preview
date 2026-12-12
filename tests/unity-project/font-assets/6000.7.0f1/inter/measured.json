@@ -1,0 +1,20 @@
+{
+  "unity": "6000.7.0f1",
+  "asset": "Inter.asset",
+  "sourceFontMeta": "Inter-Regular.ttf.meta",
+  "scriptLine": "m_Script: {fileID: 19001, guid: 0000000000000000e000000000000000, type: 0}",
+  "versionLine": "m_Version: 1.2.0",
+  "sourceFontFileGuidLine": "m_SourceFontFileGUID: a1b883519bb4c664da90ee80d01146d3",
+  "documentOrder": [
+    "Material",
+    "MonoBehaviour",
+    "Texture2D"
+  ],
+  "unityLog": "{\"asset\": \"Inter\", \"family\": \"Inter\", \"pointSize\": 90, \"ascentLine\": 87.1875, \"descentLine\": -21.73295, \"lineHeight\": 108.9205, \"scale\": 1} 90 87.1875 -21.732954 108.920456 path=Assets/Fonts/Inter.asset",
+  "faceInfoR": {
+    "pointSize": "90",
+    "ascentLine": "87.1875",
+    "descentLine": "-21.732954",
+    "lineHeight": "108.920456"
+  }
+}

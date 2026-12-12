@@ -103,7 +103,7 @@ describe('R1 — runtime theme: letter- and word-spacing as the runtime panel dr
 
     it(`${version}: each spaced Label widens like Unity's within 1px`, () => {
       const dump = readDump(version, 'runtime', 'r1-text-spacing');
-      const r = render(parse(probe('r1-text-spacing')), document.createElement('div'), {
+      const r = render(parse(probe('r1-text-spacing'), 'Label { -unity-text-generator: standard; }'), document.createElement('div'), {
         theme: 'runtime',
         size: dump.metadata.panel,
         measureText: createDefaultMeasureText(),

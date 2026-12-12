@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:ScrollView name="fits" style="width: 200px; height: 100px;">
+    <ui:Label name="wide" text="xxxxxxxxxxxxx xxxxxxxxxxxxx" style="white-space: normal; margin: 0; padding: 0;" />
+  </ui:ScrollView>
+  <ui:ScrollView name="overflows" style="width: 200px; height: 100px;">
+    <ui:Label name="narrow" text="xxxxxxxxxxxxx xxxxxxxxxxxxx" style="white-space: normal; margin: 0; padding: 0;" />
+    <ui:VisualElement name="spacer" style="height: 120px; flex-shrink: 0;" />
+  </ui:ScrollView>
+</ui:UXML>

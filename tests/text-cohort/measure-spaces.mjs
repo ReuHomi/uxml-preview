@@ -70,7 +70,9 @@ for (const probe of ['r8-trail', 'r8-wrap']) {
       const core = globalThis.UxmlCore;
       const host = document.createElement('div');
       document.body.replaceChildren(host);
-      const r = core.render(core.parse(uxml, `:root { -unity-font-definition: url("project://database/Assets/Fonts/Inter-Regular.ttf"); } ${uss}`), host,
+      // The reference dumps predate the 6.7 runtime switch to Advanced.
+      const generator = theme === 'runtime' ? '-unity-text-generator: standard;' : '';
+      const r = core.render(core.parse(uxml, `:root { ${generator} -unity-font-definition: url("project://database/Assets/Fonts/Inter-Regular.ttf"); } ${uss}`), host,
         { theme, size: { width: 800, height: 600 }, resolveFont: () => ({ family: 'ms-inter', faceInfo: face }) });
       const out = {};
       const walk = (n) => {

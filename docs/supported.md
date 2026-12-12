@@ -44,7 +44,7 @@
 | `Label` | 검증됨 | 배치는 골든 케이스로, 글자 상자는 텍스트 코호트로 Unity와 대조했다(측정). 높이는 Unity의 FaceInfo 공식, 자간·어간·문단 간격은 Unity 규칙을 따른다 — 아래 "텍스트와 폰트" |
 | `Button` | 검증됨 | 골든 케이스 10개 좌표 대조(측정). 라벨은 **가운데 정렬**(육안 대조로 발견). 테마의 바깥·안쪽 여백, 테두리, 색, `:hover`·`:active`·`:focus`·`:disabled` 색을 두 테마 모두 덤프 값으로 적용한다(`src/controls/theme.ts`, 0.7.0). `flex-shrink: 0` |
 | `ScrollView` | 검증됨 | **암묵 계층 3층**(`unity-content-and-vertical-scroll-container` → `unity-content-viewport` → `unity-content-container`)을 재현한다. 골든 케이스 4개 좌표 대조(측정). **알려진 차이: 스크롤바는 폭만 확보하고 그리지 않는다**(폭은 에디터 테마 13px, 런타임 테마 24px, 측정). Unity가 만드는 스크롤바 부품(`unity-scroller` 이하)은 만들지 않고, 클래스 테스트와 골든 대조에서 제외한다(2026-10-18 사람 결정, 다음 버전 첫 후보 — `docs/backlog.md`). 드래그·휠·스크롤 위치는 정지 렌더 범위 밖 |
-| `GroupBox` | 검증됨 | 0.7.0 묶음 B. `unity-group-box`, 바깥·안쪽 여백(두 테마, 측정). `text`가 있으면 Unity처럼 자식 앞에 제목 Label을 만든다(부품 이름 `unity-group-box__label` — Unity는 이름을 주지 않아 클래스로 부른다). 덤프 `c07-GroupBox` 두 테마의 상자·제목·resolved style 일치. `text=""`(빈 문자열)이면 제목을 만들지 않고 `text=" "`(공백)이면 만든다 — 두 버전·두 테마 측정(`r1-groupbox-empty`). 공백뿐인 제목의 높이: 런타임 0, 에디터 테마는 6.3 값(15)으로 그리고 `version-dependent`(6000.0은 0). standard 생성기면 두 버전 0(`c-whitespace`). 공백뿐인 Label·Button 글자도 같은 규칙. 작성자 USS의 `.unity-group-box__label` 규칙은 제목에 닿는다(`r1-groupbox-author`) |
+| `GroupBox` | 검증됨 | 0.7.0 묶음 B. `unity-group-box`, 바깥·안쪽 여백(두 테마, 측정). `text`가 있으면 Unity처럼 자식 앞에 제목 Label을 만든다(부품 이름 `unity-group-box__label` — Unity는 이름을 주지 않아 클래스로 부른다). 덤프 `c07-GroupBox` 두 테마의 상자·제목·resolved style 일치. `text=""`(빈 문자열)이면 제목을 만들지 않고 `text=" "`(공백)이면 만든다 — 두 버전·두 테마 측정(`r1-groupbox-empty`). 공백뿐인 제목은 6.7 런타임에서 글자 높이 17px을 차지한다(명시적 Standard와 6.3 런타임은 0). 에디터 테마는 6.3 값(15)으로 그리고 `version-dependent`(6000.0은 0). standard 생성기면 두 버전 0(`c-whitespace`). 공백뿐인 Label·Button 글자도 같은 규칙. 작성자 USS의 `.unity-group-box__label` 규칙은 제목에 닿는다(`r1-groupbox-author`) |
 | `Box` | 검증됨 | 0.7.0 묶음 B. `unity-box`, 테두리 1·테두리색·배경(두 테마, 측정). 덤프 `c07-Box` 두 테마 일치 |
 | `Image` | 검증됨 | 전용 렌더러(`unity-image`). 대표 화면(`inventory`)의 `Image` 6개가 좌표 24값 모두 Unity 6000.0.40f1과 같고(측정), 기본 스케일 모드 `stretch-to-fill`은 육안 대조로 확인했다([육안 대조](visual-check.md) 5번). 그림은 USS `background-image`로 들어온다 — C#에서 할당한 텍스처는 미리보기가 따라갈 경로가 없다 |
 | `TextField` | 검증됨 | 0.7.0 묶음 C. 한 줄·여러 줄(`multiline`)·placeholder·비밀번호(`password`, `mask-character`, 기본 `*`)·비활성·라벨 있음/없음, 두 테마. Unity처럼 라벨(`label`이 있을 때, 부품 이름 `unity-text-field__label`), `#unity-text-input`, 여러 줄이면 `unity-base-text-field__multiline-container`, 안쪽 글자 `unity-text-element--inner-input-field-component`를 만든다. 값이 비면 placeholder 글을 그리고 그 색을 쓴다. 비밀번호는 가림 글자만 그리고 값은 DOM에 넣지 않는다. 빈 칸도 한 줄 높이. 여러 줄은 `white-space: normal`일 때만 줄을 바꾼다. 덤프 `c07-TextField`·`c-textfield`·`c-textfield-hook`(6.3) 두 테마의 상자·부품·resolved style·hover/focus 테두리 일치. 작성자 USS는 `#unity-text-input`·`.unity-text-field__input`·`.unity-text-field__label`로 닿는다(측정). **그리지 않는 것:** 커서(깜빡이는 막대), 글자 선택 표시, 입력·편집, 여러 줄의 스크롤바 — 상호작용은 0.8 후보 |
@@ -135,23 +135,24 @@ UXML은 `project://database/Packages/...`로 해석된다(Unity 6000.0.40f1 측�
 ## 텍스트와 폰트
 
 0.6.0부터 글자 상자를 Unity 규칙으로 잰다. 근거는 모두 Unity 덤프다(`tests/layout/unity/`,
-`tests/text-cohort/unity/`, 6000.0.40f1·6000.3.25f1).
+`tests/text-cohort/unity/`, 6000.0.40f1·6000.3.25f1·6000.7.0f1).
 
-- **높이** — 규칙은 **테마가 아니라 해석된 `-unity-text-generator`**가 고른다. 파일이 정하지 않으면 런타임
-  테마는 `standard`, 에디터 테마는 `advanced`다(`src/layout/yoga.ts`). `r = (ascent − descent) / pointSize`는
+- **높이** — 규칙은 **테마가 아니라 해석된 `-unity-text-generator`**가 고른다. 파일이 정하지 않으면 6.7 런타임과
+  6.3 에디터 모두 `advanced`다(`src/layout/yoga.ts`). `r = (ascent − descent) / pointSize`는
   Unity가 그 폰트에 대해 보고한 FaceInfo다(맞춘 값이 아니다). 문단 간격이 없을 때:
   - Standard: `floor(fs·r + (n−1)·fs·lineHeight/pointSize) + 1`(`lineHeight`는 FaceInfo 값, 없으면 ascent − descent).
     둘째 줄부터 `lineHeight`씩 내려간다(`tests/contract-070/t-standard.test.ts`, 런타임 패널 코호트)
   - Advanced: `ceil(n·fs·r)` — 여러 줄은 줄마다가 아니라 묶음 전체를 한 번 올림한다(6.3 에디터 코호트 235/235,
     `tests/contract-070/t-standard.test.ts`). 6000.0 에디터는 기본 생성기가 Standard라 다르다 — 정수가 되는 높이를 1 올리고
-    둘째 줄부터 `lineHeight`로 내린다(`docs/accuracy.md` 텍스트 코호트 (a)). 미리보기는 기준 버전(6.3)을 따른다
-  - 기본 폰트(Inter)는 12px → 15, 14px → 17, 20px → 25로 두 규칙이 같다. 독립 함수 `textHeight(…)`는 여섯째
-    인자(`generator`)를 생략하면 **advanced**다 — 렌더러의 런타임 기본(standard)과 다르다
+    둘째 줄부터 `lineHeight`로 내린다(`docs/accuracy.md` 텍스트 코호트 (a)). 에디터 테마는 6.3을 따른다
+  - 6.7 런타임의 기본 라틴 글꼴은 Arial SDF 실측값을 쓴다. 첫 줄에 글자 높이, 이후 줄에 `lineHeight`를 적용하고
+    전체를 한 번 올림한다. 20px에서 한 줄 23px, 세 줄 69px이다. 에디터는 Inter로 25px, 73px이다.
+    브라우저에 Arial이 없으면 sans-serif를 사용하므로 폭은 기기마다 달라질 수 있다. [실측 기록](../tests/layout/unity/6000.7.0f1/README.md)
 - **간격** — `letter-spacing`·`word-spacing`은 값 × 글자 크기 / 100. Advanced는 공백 옆과 마지막 글자 뒤에
   자간을 두지 않고 커닝이 있다. Standard는 공백 옆에도 자간이 붙고(마지막 글자 뒤는 없다) 커닝이 없다. 그리는 쪽도
   같은 규칙이라 그린 글자가 잰 상자에 맞는다(실제 브라우저 대조, `tests/text-cohort/paint.mjs`)
-- **공백** — 연속 공백을 접는지는 **버전이 아니라 생성기**가 정한다. `a     b     c`의 글 폭은 런타임 패널
-  Standard(두 버전)에서 64 대 `a b c` 33, 6000.0 에디터(Standard) 55 대 28로 공백이 남고, 6.3 에디터 Advanced는
+- **공백** — 연속 공백을 접는지는 **버전이 아니라 생성기**가 정한다. 6.7 런타임에서 `a     b     c`와 `a b c`의 폭은 각각 31px이다.
+  Standard를 지정하면 62px과 31px이다. 6.0·6.3 런타임 Standard에서는 64 대 `a b c` 33, 6000.0 에디터(Standard) 55 대 28로 공백이 남고, 6.3 에디터 Advanced는
   28 대 28로 하나로 접는다(`r15-label-spaces`). 6.3 에디터 Advanced는 앞 공백도 버리고(`spaces.json`), `pre`·
   `pre-wrap`은 그대로 둔다(`spaces-prewrap.json`). **0.8.0부터 미리보기도 생성기를 따른다**: Standard는 `normal`·`nowrap`에서
   연속·앞 공백을 남기고 끝 공백을 버리며, Advanced는 접는다. 재는 쪽과 그리는 쪽이 같다(`tests/text-cohort/paint-spaces.mjs`).
@@ -161,10 +162,10 @@ UXML은 `project://database/Packages/...`로 해석된다(Unity 6000.0.40f1 측�
 - **폰트** — `-unity-font-definition`의 경로를 호스트가 `resolveFont(path, form)`로 풀어 준다. 반환은
   폰트 패밀리 이름, 또는 `{ family, faceInfo }`(FaceInfo를 주면 높이가 Unity와 같아진다), 또는 `null`.
   FaceInfo는 프로젝트의 Text Core 글꼴 에셋(`.asset`)에서 `uxml-preview/unity-project`의 `readFontAsset`으로 읽을 수 있다
-  (0.8.0, Node 전용, 형식 `1.1.0` — 6000.0.40f1·6000.3.25f1 픽스처로 확인. TextMeshPro 에셋은 읽지 않는다).
+  (Node 전용). 6000.0.40f1·6000.3.25f1에서 `1.1.0`을, 6000.7.0f1에서 `1.2.0`을 확인했다. TextMeshPro 에셋은 읽지 않는다.
   자세한 것은 [API](api.md)
 - **대체 폰트** — 폰트를 지정하지 않은 글자에 한글·한자·가나가 있으면 경고 `font-fallback`을 낸다.
-  기본 폰트(에디터 패널은 Inter, 런타임 패널은 NotInter-Regular)에 그 글자가 없어서 Unity가 대체 폰트로 그리고, 그 상자가 1~4px 더 높게 측정됐다(한글은 두 패널 모두).
+  기본 폰트(에디터 패널은 Inter, 6.7 런타임 패널은 Arial SDF)에 그 글자가 없어서 Unity가 대체 폰트로 그리고, 그 상자가 1~4px 더 높게 측정됐다(한글은 두 패널 모두).
   한자·가나는 너비도 다르다 — Unity의 상자가 6~87px 좁았다(에디터 패널에서만 측정, 10~32px, 이 PC의 Chrome 기준. 미리보기 쪽 너비는 기기의
   대체 폰트에 달려 있다). **사용자 폰트에 없는 글자는 확인하지 않는다** — 폰트 파일의 글자 범위를 읽지 않기 때문이다
 - **한자·가나 줄바꿈** — 0.6.1부터 한자·가나 글자 사이에서 줄을 바꾼다(한글·영문은 공백에서 나누되, 상자보다 긴 낱말은 글자 사이에서도 나눈다 — 측정, `r1w-wrap2`·`r1w-long`, 두 버전·두 테마). 폰트를 지정한

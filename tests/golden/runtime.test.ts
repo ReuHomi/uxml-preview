@@ -59,7 +59,7 @@ function compareAll(): { matching: number; compared: number; unexplained: string
     const file = join(RUNTIME, `${golden.name}.json`);
     if (!existsSync(file)) continue;
     const unity = JSON.parse(readFileSync(file, 'utf8')) as Dump;
-    const ours = runCase(golden, unity.panel, 'runtime');
+    const ours = runCase(golden, unity.panel, 'runtime-6.3');
     for (const [key, want] of Object.entries(unity.elements)) {
       const base = key.includes('#') ? key.slice(0, key.indexOf('#')) : key;
       // As golden.test.ts: excused only where we do not build the name (a Slider's own parts are compared).
