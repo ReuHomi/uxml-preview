@@ -7,7 +7,7 @@ redistributed **inside build output**, which carries its own obligations.
 
 | Artifact | Bundles third-party code? | Notice required |
 |---|---|---|
-| npm package (`dist/`) | No — `yoga-layout` is an external dependency the consumer installs | No |
+| npm package (`dist/`) | No — the consumer installs `yoga-layout` and `saxes` as external dependencies | No |
 | Playground site (`dist-site/`) | **Yes** — `yoga-layout`, including its WebAssembly binary, is inlined | **Yes** |
 
 The published playground is a single self-contained bundle, so it redistributes
