@@ -117,3 +117,10 @@ compares the original percentage input with independent pixel controls for
 both themes. These controls test the rule and are separate from the Unity
 measurement. The historical comparison replays the 6.3 resolved pixel sizes.
 It keeps all eight original box and spacing checks.
+
+### Open judgments (PR #30 review)
+
+- `t-line-advance.uxml` decides the Advanced line advance for a project face whose
+  line height differs from ascent minus descent. The current rule is an assumption.
+- `text.uxml` repeats "Abc" 24 times. The script table repeats each string at seven sizes.
+  Dump a single-element variant to confirm that the values do not change (CLAUDE.md rule 7).
