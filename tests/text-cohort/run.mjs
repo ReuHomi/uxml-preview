@@ -25,6 +25,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { editorReference } from './reference.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -58,9 +59,9 @@ const SETS = [
   { id: 'editor', dir: 'unity', theme: 'editor', title: 'Unity', known: (v, name) => `${v} ${name}` },
   { id: 'runtime', dir: 'unity-runtime', theme: 'runtime', title: 'Unity (런타임 패널)', known: (v, name) => `runtime ${v} ${name}` },
 ].filter((set) => existsSync(join(HERE, set.dir)));
-const faceInfo = {};
 for (const set of SETS) {
-  set.versions = readdirSync(join(HERE, set.dir)).sort();
+  set.versions = readdirSync(join(HERE, set.dir), { withFileTypes: true })
+    .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
   set.unity = {};
   for (const v of set.versions) {
     set.unity[v] = {};
@@ -69,13 +70,12 @@ for (const set of SETS) {
       for (const e of json.elements) {
         if (e.type !== 'Label' || e.name.startsWith('default-')) continue;
         set.unity[v][e.name] = { w: e.w, h: e.h, fontSize: Number(e.style.fontSize), faceInfo: e.faceInfo, generator: e.style.unityTextGenerator };
-        const id = spec.fonts.find((f) => e.name.startsWith(`${f.id}-`))?.id;
-        // Fonts register with the editor set's reference FaceInfo, as before T.
-        if (id !== undefined && set.id === 'editor' && v === set.versions.at(-1)) faceInfo[id] = e.faceInfo;
       }
     }
   }
 }
+
+const { faceInfo, advanced: ADVANCED } = editorReference(SETS.find(set => set.id === 'editor')?.unity, spec.fonts);
 
 // --- Preview side, in Chromium ------------------------------------------------
 const { build } = await import('vite');
@@ -169,13 +169,6 @@ function height60(n, fs, fi) {
   const x = fs * ratio(fi) + (n - 1) * fs * (fi.lineHeight / fi.pointSize);
   return Math.floor(x) + 1;
 }
-
-// The Advanced generator's values, the reference a Standard row is explained against: the editor
-// set's newest version (6.3, Advanced). Before item T this was "the newest version of the same set".
-const ADVANCED = (() => {
-  const editor = SETS.find((set) => set.id === 'editor');
-  return editor === undefined ? {} : editor.unity[editor.versions.at(-1)];
-})();
 
 function judge(set, v) {
   const unity = set.unity;
