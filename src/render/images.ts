@@ -69,7 +69,9 @@ export function resolveImages(
     const autoWidth = auto('width');
     const autoHeight = auto('height');
     const positive = (n?: number) => n !== undefined && Number.isFinite(n) && n > 0;
-    const missing = (autoWidth && !positive(asset?.width)) || (autoHeight && !positive(asset?.height));
+    // A child supplies the automatic size. Only an Image leaf uses asset dimensions.
+    const missing = !node.children.some(child => !isNonVisual(child)) &&
+      ((autoWidth && !positive(asset?.width)) || (autoHeight && !positive(asset?.height)));
     const ratio = missing && autoWidth !== autoHeight && !style.has('aspect-ratio') &&
       positive(asset?.aspectRatio) ? asset?.aspectRatio : undefined;
     const uncertain = missing && !ratio;
@@ -81,13 +83,9 @@ export function resolveImages(
         message: property + ': "' + path + '" was not resolved', subject: { kind: 'asset', path, form },
       });
       if (uncertain) warn(property, 'intrinsic size unavailable; layout may differ', true);
-      else if ((autoWidth || autoHeight) && node.children.some(child => !isNonVisual(child))) {
-        warn(property, 'child elements determine the automatic size', true);
-      }
     }
 
-    // Attribute precedence and the default fit mode are preview assumptions.
-    // Check both against the mixed-source case in the 6000.7 panel probe.
+    // Explicit attributes win even when they specify the defaults (6000.7.0f1).
     const scale = attr('scale-mode');
     const mode = scale ? decodeEntities(scale.value).trim().replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()
       : style.get('--unity-image-size')?.value ?? 'scale-to-fit';

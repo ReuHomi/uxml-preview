@@ -90,15 +90,21 @@ The preview uses the alpha channel of white icons for tint. It keeps the
 original colors and a warning for other images. Elements with text keep their
 regular background. The preview does not clip children to a vector outline.
 
-### Cases that still need a Unity 6.7 panel measurement
+### Unity 6000.7.0f1 runtime panel
 
-- Set different sources, scales and tints in UXML and USS. The preview gives
-  priority to the UXML attributes and uses ScaleToFit as the default.
-- Compare a 32 by 16 image with zero, one and two explicit dimensions.
-  Repeat this check with an overlay child. Child elements control automatic
-  size in the preview if the Image has children.
-- Import the same file as a VectorImage and a Texture2D. Compare the tint,
-  the transparent pixels and the size of the next item.
+Use `tests/render/image-6000.7.0f1.uxml` on an 800 by 600 panel with the
+default runtime theme, constant pixel size and scale 1. Put three SVG files
+beside the UXML. Each file has a white rectangle that fills its viewport.
+Use a matching viewBox. Import icon.svg (32 by 16) and alt.svg (48 by 24)
+as VectorImage. Import a copy of icon.svg as raster.svg (Texture2D, 32 by 16).
+
+The panel used the UXML source, scale and tint in a conflict. This also
+held for explicit ScaleToFit and white. The default mode was ScaleToFit.
+Both imports kept a height of 16 at a width of 64. The Image with a 5 by 7
+child measured 5 by 7. A background alone gave no intrinsic size.
+The test checks all 12 Image boxes and the corresponding paint settings.
+The host must supply the size of the imported texture if it differs from
+the SVG size. These cases do not establish pixel accuracy for transparency.
 
 Run `node tests/render/image-pixels.mjs` with `UXML_TEXT_CHROMIUM` set to a
 Chromium executable. This check tests the browser output for all three modes.
