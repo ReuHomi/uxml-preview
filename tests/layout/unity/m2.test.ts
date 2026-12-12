@@ -172,12 +172,15 @@ describe.skipIf(!has('gradient'))('P: linear-gradient (manual "Set background im
 });
 
 describe.skipIf(!has('gradient-five'))('P: five stops (not in the manual)', () => {
-  it('[preview] all five stops drawn, styling not stopped', () => {
+  // Was [preview] "all five stops drawn" (in-r black). Replaced 2026-12-12 with the dump
+  // (owner's decision card): Unity places all five stops (0/25/50/75/100%), keeps the
+  // first four, and warns. Computed style: red 0%, yellow 25%, green 50%, blue 75%.
+  it('[M2-dump] the first four stops are kept at their five-stop positions', () => {
     const dump = load('gradient-five');
     styledToTheEnd(dump);
     const p = pixels(dump, 'gr-five');
-    expect(p['in-r']!.slice(0, 3).every(v => v < 60), 'last stop black').toBe(true);
-    expect(p.c![1]).toBeGreaterThan(200);
+    expect(near(p['in-r'], BLUE), 'the fourth stop, not black').toBe(true);
+    expect(near(p.c, [0, 255, 0], 20), 'green at 50%, not the 0/33/67/100% blend').toBe(true);
   });
 });
 
@@ -220,10 +223,12 @@ describe.skipIf(!has('zindex'))('X1: z-index ([report]: 6.7 docs say siblings on
     expect(t.picked).toBe('zn-a');
     expect(near(t.c, RED)).toBe(true);
   });
-  it('[report] a child z-index does not lift it over its parent\'s later sibling', () => {
+  // Was [report] "does not lift it" (zc-p2, blue). Replaced 2026-12-12 with the dump
+  // (owner's decision card): the 6.7 docs say siblings only, but Unity lifted the child.
+  it('[M2-dump] a child z-index lifts it over its parent\'s later sibling', () => {
     const t = top('zc-child');
-    expect(t.picked).toBe('zc-p2');
-    expect(near(t.c, BLUE)).toBe(true);
+    expect(t.picked).toBe('zc-child');
+    expect(near(t.c, RED)).toBe(true);
   });
 });
 
@@ -303,39 +308,50 @@ for (const fn of ['brightness', 'saturate'] as const) {
 
 // ---------------------------------------------------------------------------
 describe.skipIf(!has('godot-selected'))('G conflict A6: :selected', () => {
-  it('[manual "USS selectors: Pseudo-classes"] :selected matches nothing; :checked does', () => {
+  // Was [manual] ":selected matches nothing" (100). Replaced 2026-12-12 with the dump
+  // (owner's decision card): on a checked Toggle :selected matches like :checked.
+  it('[M2-dump] :selected matches a checked Toggle, as :checked does', () => {
     const dump = load('godot-selected');
     styledToTheEnd(dump);
-    expect(el(dump, 't-selected').w).toBe(100);
+    expect(el(dump, 't-selected').w).toBe(150);
     expect(el(dump, 't-checked').w).toBe(150);
   });
 });
 
 describe.skipIf(!has('godot-invalid-value'))('G conflict A11: an unreadable value', () => {
-  it('[G-dump] align-items: bogus wins over center and applies the zero value', () => {
+  // Was [G-dump] "applies the zero value" (x 0). Replaced 2026-12-12 with the dump
+  // (owner's decision card): Unity warns, computes Auto, and the child sits at the far
+  // end (180 = 200 - 20). Why Auto lands there is not explained yet: needs another probe.
+  it('[M2-dump] align-items: bogus wins over center; the child sits at the end', () => {
     const dump = load('godot-invalid-value');
     styledToTheEnd(dump);
-    expect(el(dump, 'iv-child').x - el(dump, 'iv-box').x).toBe(0);
+    expect(el(dump, 'iv-box').style['alignItems']).toBe('Auto');
+    expect(el(dump, 'iv-child').x - el(dump, 'iv-box').x).toBe(180);
     expect(el(dump, 'iv-ref-child').x - el(dump, 'iv-ref').x).toBe(90);
   });
 });
 
 describe.skipIf(!has('godot-font-size-percent'))('G conflict A13: font-size %', () => {
-  it('[P-dump t2-percent] 50% is read as 50 px, not half the parent', () => {
+  // Was [P-dump t2-percent] "read as 50 px" (6000.0/6000.3). Replaced 2026-12-12 with the
+  // dump (owner's decision card): 6.7 takes half the parent. The 6.0/6.3 value stays in
+  // tests/layout/unity/6000.3.25f1/*/t2-percent.json.
+  it('[M2-dump] 50% under 20 px is 10 px on 6.7', () => {
     const dump = load('godot-font-size-percent');
     styledToTheEnd(dump);
     expect(el(dump, 'fs-plain').style['fontSize']).toBe('20');
-    expect(el(dump, 'fs-percent').style['fontSize']).toBe('50');
+    expect(el(dump, 'fs-percent').style['fontSize']).toBe('10');
   });
 });
 
 describe.skipIf(!has('godot-flex-single'))('G conflict A14: flex with one value', () => {
-  it('[CSS; the preview rule] flex: 2 is 2 1 0, flex: 30px is 1 1 30px', () => {
+  // Was [CSS] "flex: 30px is 1 1 30px" (113.3 / 86.7). Replaced 2026-12-12 with the dump
+  // (owner's decision card): flex: <length> does not grow (0 1 <length>), so flex: 2
+  // takes all 170 px left in the 300 px row beside the 100 px item and the 30 px one.
+  it('[M2-dump] flex: 2 is 2 1 0, flex: 30px is 0 1 30px', () => {
     const dump = load('godot-flex-single');
     styledToTheEnd(dump);
-    // 300 px row, a 100 px fixed item: 170 px free beyond the 30 px basis, shared 2:1.
-    expect(Math.abs(el(dump, 'fx-number').w - 113.333)).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(el(dump, 'fx-length').w - 86.667)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(el(dump, 'fx-number').w - 170)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(el(dump, 'fx-length').w - 30)).toBeLessThanOrEqual(0.5);
   });
 });
 
