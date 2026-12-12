@@ -16,6 +16,7 @@ import type { NodeId, Warning } from '../model/types';
 import type { ComputedStyle, DeclarationLocator } from '../style/resolve';
 import { decodeEntities } from '../parser/entities';
 import { parseLength } from './values';
+import { splitValue } from '../style/properties';
 import type { SvgResult } from '../svg';
 
 /** Dimensions are the imported asset's natural size, in panel units. */
@@ -154,6 +155,23 @@ function topLevelCommas(text: string): string[] {
   }
   parts.push(text.slice(start));
   return parts.map((p) => p.trim().replace(/\s+/g, ' '));
+}
+
+// Unity 6000.7.0f1, m2/box-shadow*.json. CSS defaults to currentColor.
+// Unity uses opaque black and rejects the entire list after a second shadow.
+function shadowCss(value: string): string | null {
+  if (value === 'none' || value === 'initial') return 'none';
+  if (topLevelCommas(value).length !== 1) return null;
+  const parts = splitValue(value);
+  const inset = parts[0] === 'inset';
+  if (inset) parts.shift();
+  let color = 'black';
+  if (isColor(parts[0] ?? '')) color = parts.shift()!;
+  else if (isColor(parts[parts.length - 1] ?? '')) color = parts.pop()!;
+  if (parts.length < 2 || parts.length > 4) return null;
+  if (!parts.every(p => p === '0' || /^-?(?:\d+\.?\d*|\.\d+)px$/.test(p))) return null;
+  if (parts[2] !== undefined && parseFloat(parts[2]) < 0) return null;
+  return (inset ? 'inset ' : '') + parts.join(' ') + ' ' + color;
 }
 
 const SIDES_V = new Set(['top', 'bottom']);
@@ -335,6 +353,20 @@ export function toCss(
 
   // USS sizes are always border-box, declaration or not.
   out['box-sizing'] = 'border-box';
+
+  const shadow = value('box-shadow');
+  if (shadow !== undefined) {
+    const css = shadowCss(shadow);
+    if (css !== null) out['box-shadow'] = css;
+    else {
+      const list = topLevelCommas(shadow).length > 1;
+      warn('unsupported-property', list
+        ? 'box-shadow: Unity 6.7 accepts one shadow only. The preview ignores this list.'
+        : 'box-shadow: the preview needs two to four pixel lengths and an optional color.', {
+        reason: 'invalid-value', ...about('box-shadow'),
+      });
+    }
+  }
 
   const passthrough = [
     'background-color',

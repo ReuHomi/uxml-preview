@@ -145,7 +145,7 @@ const ROWS: readonly Row[] = [
   ['border-top-width', '6000.0', false, 'layout', 'layout', 'box'],
   ['border-width', '6000.0', false, 'layout', 'layout', 'box'],
   ['bottom', '6000.0', false, 'layout', 'layout', 'yoga'],
-  ['box-shadow', '6000.7', false, 'none', 'paint', 'visual67'],
+  ['box-shadow', '6000.7', false, 'paint', 'paint', 'visual67'],
   ['color', '6000.0', true, 'paint', 'paint', 'colour'],
   ['column-gap', '6000.7', false, 'layout', 'layout', 'gridAndGap'],
   ['cursor', '6000.0', false, 'paint', 'none', 'cursor'],
