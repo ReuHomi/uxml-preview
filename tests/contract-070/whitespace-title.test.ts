@@ -21,12 +21,13 @@
 
 import { readFileSync } from 'node:fs';
 import controls from '../layout/unity/6000.7.0f1/controls.json';
+import { RUNTIME_63_USS, runtime63Font } from '../contract-090/runtime-63';
 import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { createDefaultMeasureText, loadLayoutEngine, parse, render } from '../../src/index';
-import type { ElementNode, RenderResult, Theme, Warning } from '../../src/index';
+import type { ElementNode, FaceInfo, RenderResult, Theme, Warning } from '../../src/index';
 import { layoutDocument } from '../../src/layout/yoga';
 import { resolveStyles } from '../../src/index';
 
@@ -114,6 +115,37 @@ for (const theme of ['runtime', 'editor'] as const) {
     });
   });
 }
+
+// 6.3 regression (kept apart from the 6.7 values): replay each older runtime panel with its
+// Standard generator and NotInter face. Only the explicit advanced GroupBox differs: the old
+// panels gave its blank title 0 (probe-panel/c-whitespace.json g-adv 18); 6.7 gives a line (controls.json g-adv 35).
+describe('GroupBox text=" " — older runtime panels, replayed', () => {
+  for (const version of ['6000.0.40f1', '6000.3.25f1']) {
+    it(`${version}: only g-adv and its title differ`, () => {
+      const unity = dump(version, 'runtime');
+      const doc = parse(PROBE, RUNTIME_63_USS);
+      const resolved = resolveStyles(doc, { theme: 'runtime' });
+      const styles = [...resolved.styles.values(), ...[...resolved.partStyles.values()].flatMap((m) => [...m.values()])];
+      const face = runtime63Font('', 'url') as { family: string; faceInfo: FaceInfo };
+      const tree = layoutDocument(doc.root, resolved.styles, resolved.partStyles,
+        { theme: 'runtime', size: SIZE, measureText: createDefaultMeasureText(), fonts: new Map(styles.map((st) => [st, face])) });
+      try {
+        const differ: string[] = [];
+        for (const g of GROUPS) {
+          const b = tree.boxes.get(nodeByName(doc.root, g).id)!;
+          const u = at(unity, `col/${g}`);
+          if (b.width !== u.w || b.height !== u.h) differ.push(g);
+          const title = tree.parts.get(nodeByName(doc.root, g).id)?.find((p) => p.name === TITLE);
+          const t = at(unity, `col/${g}/Label[0]`);
+          if (title === undefined || title.box.width !== t.w || title.box.height !== t.h) differ.push(`${g} title`);
+        }
+        expect(differ).toEqual(['g-adv', 'g-adv title']);
+      } finally {
+        tree.dispose();
+      }
+    });
+  }
+});
 
 describe('GroupBox text=" " — warnings', () => {
   it('runtime: none', () => {

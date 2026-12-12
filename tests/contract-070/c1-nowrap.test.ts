@@ -29,6 +29,7 @@
 
 import { readFileSync } from 'node:fs';
 import controls from '../layout/unity/6000.7.0f1/controls.json';
+import { RUNTIME_63_USS, runtime63Font } from '../contract-090/runtime-63';
 import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -100,12 +101,18 @@ for (const theme of ['runtime', 'editor'] as const) {
     });
 
     it('with the default measurer, a no-wrap Label and Button in 100px are one line clipped to the box', () => {
-      for (const version of theme === 'runtime' ? ['6000.7.0f1'] : VERSIONS) {
-        const dump = theme === 'runtime'
+      // Runtime: the 6.7 panel, and each older panel replayed with its Standard generator and NotInter face.
+      for (const version of theme === 'runtime' ? ['6000.7.0f1', ...VERSIONS] : VERSIONS) {
+        const current = theme === 'runtime' && version === '6000.7.0f1';
+        const replay = theme === 'runtime' && !current;
+        const dump = current
           ? { metadata: { panel: { width: 800, height: 600 } }, elements: controls.clamp }
           : readDump(version, theme);
-        const doc = parse(PROBE);
-        const r = render(doc, document.createElement('div'), { theme, size: dump.metadata.panel, measureText: createDefaultMeasureText(document) });
+        const doc = parse(PROBE, replay ? RUNTIME_63_USS : '');
+        const r = render(doc, document.createElement('div'), {
+          theme, size: dump.metadata.panel, measureText: createDefaultMeasureText(document),
+          ...(replay && { resolveFont: runtime63Font }),
+        });
         try {
           for (const name of ONE_LINE_CLIPPED) {
             const b = r.boxes.get(nodeByName(r.document!.root, name).id)!;
