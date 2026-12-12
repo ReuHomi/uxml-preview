@@ -11,7 +11,7 @@ import { posix } from 'node:path';
 import { EDITOR_DEFAULT_FACE_INFO, expandTemplates, parse, textHeight } from '../../src/index';
 import { layoutDocument } from '../../src/layout/yoga';
 import type { MeasureText } from '../../src/layout/yoga';
-import type { Theme } from '../../src/index';
+import type { ComputedStyle, FaceInfo, Theme } from '../../src/index';
 import type { ElementNode } from '../../src/model/types';
 import { resolveStyles } from '../../src/style/resolve';
 import { PANEL } from './cases';
@@ -28,7 +28,7 @@ const CASE_ASSETS = 'Assets/GoldenCases/';
  * flagged `measuresText` and excluded from the Unity comparison.
  *
  * The height is not a stand-in any more (0.6.0, decision D3): it is the FaceInfo
- * formula the default measurer uses, with the editor default font Unity reports.
+ * formula the default measurer uses, with the panel face or the resolved project font.
  * Until 0.6.0 it was the font size, which is why every Label height in the
  * mismatch tables was 3-5px short.
  */
@@ -90,18 +90,33 @@ export function runCase(
   golden: GoldenCase,
   panel: { width: number; height: number } = PANEL,
   // The editor theme: tests/golden/unity/ was dumped in an EditorWindow (UxmlLayoutDump).
-  theme: Theme = 'editor',
+  panelTheme: Theme | 'runtime-6.3' = 'editor',
 ): CaseGeometry {
+  const legacy = panelTheme === 'runtime-6.3';
+  const theme = legacy ? 'runtime' : panelTheme;
   const parsed = parse(
     golden.uxml,
-    golden.uss,
+    legacy ? 'UXML { -unity-text-generator: standard; }\n' + golden.uss : golden.uss,
     golden.files === undefined ? undefined : { resolveImport: caseResolver(golden.files) },
   );
   const expansion = expandTemplates(parsed);
   const doc = expansion.document;
   const resolved = resolveStyles(doc, { theme });
+  // Replay the old fixed face only for the archived panel. For the current panel,
+  // supply the measured project font only to styles that request that file.
+  const parts = [...resolved.partStyles.values()].flatMap(styles => [...styles.values()]);
+  const fonts = new Map<ComputedStyle, { family: string; faceInfo: FaceInfo }>();
+  for (const style of [...resolved.styles.values(), ...parts]) {
+    if (legacy) fonts.set(style, { family: 'NotInter-Regular', faceInfo: EDITOR_DEFAULT_FACE_INFO });
+    else if (theme === 'runtime' && style.get('-unity-font-definition')?.value.includes('Pretendard-Regular.otf')) {
+      fonts.set(style, { family: 'Pretendard', faceInfo: {
+        pointSize: 90, ascentLine: 85.6494141, descentLine: -21.7089844, lineHeight: 107.3584,
+      } });
+    }
+  }
   const tree = layoutDocument(doc.root, resolved.styles, resolved.partStyles, {
     theme,
+    fonts,
     size: panel,
     measureText: FIXED_MEASURE,
   });

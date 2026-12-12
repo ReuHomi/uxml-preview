@@ -349,7 +349,7 @@ describe('accuracy: we match Unity', () => {
     for (const golden of coordinateCases) {
       const unity = readJson<UnityDump>(join(HERE, 'unity-runtime', `${golden.name}.json`));
       if (unity === null) continue;
-      const ours = runCase(golden, unity.panel, 'runtime');
+      const ours = runCase(golden, unity.panel, 'runtime-6.3');
       const { compared, mismatches } = compareGeometry(ours.elements, unity.elements);
       comparedValues += compared;
       matchingValues += compared - mismatches.length;

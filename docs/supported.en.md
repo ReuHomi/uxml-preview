@@ -46,7 +46,7 @@ Unity. See "What this number covers" in [Accuracy](accuracy.en.md) for why that 
 | `Label` | verified | layout compared through the golden cases, text boxes through the text cohort (measured). Height follows Unity's FaceInfo formula; letter, word and paragraph spacing follow Unity's rules — see "Text and fonts" below |
 | `Button` | verified | ten golden cases compared by coordinates (measured). Its label is **centred**, found by the eye check. Carries the theme's margin, padding, border, colours and `:hover`/`:active`/`:focus`/`:disabled` colours on both themes, all from dumps (`src/controls/theme.ts`, 0.7.0); `flex-shrink: 0` |
 | `ScrollView` | verified | reproduces the **three implicit levels** (`unity-content-and-vertical-scroll-container` → `unity-content-viewport` → `unity-content-container`); four golden cases compared by coordinates (measured). **Known difference: scrollbars reserve their width and are not drawn** (13px on the editor theme, 24px on the runtime theme, measured). The scroller parts Unity builds (`unity-scroller` and below) are not built, and the class test and the golden comparison leave them out (human decision 2026-10-18; first candidate for the next version, `docs/backlog.md`). Dragging, wheeling and scroll position are outside a static render |
-| `GroupBox` | verified | 0.7.0 bundle B. `unity-group-box`, margin and padding (both themes, measured). With `text` it builds Unity's title Label before the children (part name `unity-group-box__label` — Unity gives it no name, so the class names it). The `c07-GroupBox` dumps match on both themes: boxes, title, resolved styles. An empty `text=""` builds no title and `text=" "` builds one — measured on both versions and both themes (`r1-groupbox-empty`). A title of only spaces is 0 high on the runtime theme; the editor theme draws 6.3's 15 and warns `version-dependent` (6000.0: 0); under the standard generator both versions are 0 (`c-whitespace`). A Label or Button whose text is only spaces follows the same rule. An author rule on `.unity-group-box__label` reaches the title (`r1-groupbox-author`) |
+| `GroupBox` | verified | 0.7.0 bundle B. `unity-group-box`, margin and padding (both themes, measured). With `text` it builds Unity's title Label before the children (part name `unity-group-box__label` — Unity gives it no name, so the class names it). The `c07-GroupBox` dumps match on both themes: boxes, title, resolved styles. An empty `text=""` builds no title and `text=" "` builds one — measured on both versions and both themes (`r1-groupbox-empty`). A title of only spaces adds 17px on the 6.7 runtime panel (0px with explicit Standard, 0px on the 6.3 panel); the editor theme draws 6.3's 15 and warns `version-dependent` (6000.0: 0); under the standard generator both versions are 0 (`c-whitespace`). A Label or Button whose text is only spaces follows the same rule. An author rule on `.unity-group-box__label` reaches the title (`r1-groupbox-author`) |
 | `Box` | verified | 0.7.0 bundle B. `unity-box`, a 1px border, border colour and background (both themes, measured). The `c07-Box` dumps match on both themes |
 | `Image` | verified | has its own renderer (`unity-image`). The six `Image` elements of the representative screen (`inventory`) match Unity 6000.0.40f1 in all 24 coordinate values (measured), and the default scale mode `stretch-to-fill` was confirmed by eye ([visual check](visual-check.md), item 5). Its picture arrives through USS `background-image` — a texture assigned from C# leaves no path a preview can follow |
 | `TextField` | verified | 0.7.0 bundle C. Single-line, `multiline`, placeholder, `password` (`mask-character`, `*` by default), disabled, with and without a label, both themes. Builds Unity's parts: the label (when `label` is set; part name `unity-text-field__label`), `#unity-text-input`, `unity-base-text-field__multiline-container` when multiline, and the inner text `unity-text-element--inner-input-field-component`. An empty value draws the placeholder in its colour; a password draws only the mask and never puts the value in the DOM; an empty field is still one line high; multiline wraps only with `white-space: normal`. The `c07-TextField`, `c-textfield` and `c-textfield-hook` dumps (6.3) match on both themes: boxes, parts, resolved styles, hover and focus borders. Author USS reaches `#unity-text-input`, `.unity-text-field__input`, `.unity-text-field__label` (measured). **Not drawn:** the caret, the text selection, input and editing, a multiline scrollbar — interaction is a 0.8 candidate |
@@ -139,10 +139,10 @@ property exists, inherits, and when it was introduced comes only from the regist
 ## Text and fonts
 
 From 0.6.0 text boxes are measured by Unity's rules. All of it rests on Unity dumps
-(`tests/layout/unity/`, `tests/text-cohort/unity/`, 6000.0.40f1 and 6000.3.25f1).
+(`tests/layout/unity/`, `tests/text-cohort/unity/`, 6000.0.40f1, 6000.3.25f1 and 6000.7.0f1).
 
 - **Height** — the rule is picked by the **resolved `-unity-text-generator`, not by the theme**. Unless
-  the file sets one, the runtime theme resolves `standard` and the editor theme `advanced`
+  the file sets one, the 6.7 runtime theme and the 6.3 editor theme resolve `advanced`
   (`src/layout/yoga.ts`). `r = (ascent − descent) / pointSize` is the FaceInfo Unity reports for that
   font, not a fitted value. With no paragraph spacing:
   - Standard: `floor(fs·r + (n−1)·fs·lineHeight/pointSize) + 1` (`lineHeight` from the FaceInfo, else
@@ -151,17 +151,19 @@ From 0.6.0 text boxes are measured by Unity's rules. All of it rests on Unity du
   - Advanced: `ceil(n·fs·r)` — several lines are rounded once as a block, not line by line (6.3 editor
     cohort 235/235, `tests/contract-070/t-standard.test.ts`). The 6000.0 editor differs because its default
     generator is Standard: it adds 1 to heights that come out whole and advances later lines by `lineHeight`
-    (`docs/accuracy.md`, text cohort (a)). The preview follows the reference version (6.3)
-  - The default font (Inter) gives 12px → 15, 14px → 17, 20px → 25 under either rule. The standalone
-    `textHeight(…)` is **advanced** when its sixth argument (`generator`) is left out — not the
-    renderer's runtime default (standard)
+    (`docs/accuracy.md`, text cohort (a)). The editor theme follows 6.3.
+  - The 6.7 runtime uses the measured Arial SDF span for the first Latin line and `lineHeight` for later lines.
+    Round the block up once. At 20px, one line takes 23px and three take 69px. The editor uses Inter (25px and 73px).
+    The browser requests Arial with a sans-serif fallback. Glyph widths depend on the device.
+    See the [measurement notes](../tests/layout/unity/6000.7.0f1/README.md).
 - **Spacing** — `letter-spacing` and `word-spacing` are value × font size / 100. Advanced puts no letter
   spacing beside a space or after the last character, and kerns. Standard also spaces beside a space (not
   after the last character) and does not kern. Painting follows the same rule, so the painted glyphs fit
   the measured box (checked in a real browser, `tests/text-cohort/paint.mjs`)
 - **Spaces** — whether runs collapse is decided by the **generator, not the version**. The text width of
-  `a     b     c` is 64 against 33 for `a b c` in the runtime panel (Standard, both versions) and 55
-  against 28 in the 6000.0 editor (Standard): the run stays. The 6.3 editor (Advanced) gives 28 against
+  `a     b     c` and `a b c` is 31px each on the 6.7 runtime panel. Explicit Standard gives 62px and 31px.
+  The 6.0 and 6.3 runtime panels gave 64px and 33px (Standard).
+  The 6000.0 editor gave 55px and 28px (Standard). The 6.3 editor (Advanced) gives 28 against
   28: it collapses to one (`r15-label-spaces`), and drops leading spaces (`spaces.json`). `pre` and
   `pre-wrap` keep runs (`spaces-prewrap.json`). **Since 0.8.0 the preview follows the generator too**: Standard keeps runs
   and leading spaces under `normal` and `nowrap` and drops trailing spaces; Advanced collapses. Measuring and painting agree
@@ -171,10 +173,10 @@ From 0.6.0 text boxes are measured by Unity's rules. All of it rests on Unity du
 - **Fonts** — the host resolves a `-unity-font-definition` path through `resolveFont(path, form)`,
   returning a font family name, or `{ family, faceInfo }` (with FaceInfo the height matches
   Unity's), or `null`. The FaceInfo can be read from the project's Text Core font asset (`.asset`)
-  with `readFontAsset` from `uxml-preview/unity-project` (0.8.0, Node only, format `1.1.0` — proven by
-  fixtures from 6000.0.40f1 and 6000.3.25f1; a TextMeshPro asset is not read). Details in the [API](api.en.md)
+  with `readFontAsset` from `uxml-preview/unity-project` (Node only). Fixtures cover TextCore `1.1.0` on
+  6000.0.40f1 and 6000.3.25f1 and `1.2.0` on 6000.7.0f1. TextMeshPro stays unsupported. See the [API](api.en.md).
 - **Fallback fonts** — text with no font set that contains Hangul, Han or Kana raises a
-  `font-fallback` warning. The default font (Inter in the editor panel, NotInter-Regular in the runtime panel) has none of
+  `font-fallback` warning. The default font (Inter in the editor panel, Arial SDF on the 6.7 runtime panel) has none of
   those glyphs, so Unity draws them with a fallback font, and that box measured 1–4px taller (Hangul:
   both panels). For Han and Kana the width differs too:
   Unity's box was 6–87px narrower (editor panel only; 10–32px, Chrome on one PC; the preview's width depends on the

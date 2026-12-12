@@ -141,7 +141,8 @@ for (const theme of ['runtime', 'editor'] as const) {
   describe(`text clipping — ${theme} theme`, () => {
     it('each text lands as wide as Unity makes it', () => {
       const dump = readDump('6000.3.25f1', theme);
-      const doc = parse(readFileSync(join(UNITY, 'probes-0.7.0', 'g-clamp.uxml'), 'utf8'));
+      const doc = parse(readFileSync(join(UNITY, 'probes-0.7.0', 'g-clamp.uxml'), 'utf8'),
+        theme === 'runtime' ? '* { -unity-text-generator: standard; }' : '');
       const resolved = resolveStyles(doc, { theme });
       const tree = layoutDocument(doc.root, resolved.styles, resolved.partStyles, { theme, size: dump.metadata.panel, measureText: unityMeasure(dump) });
       const slack = 0;
