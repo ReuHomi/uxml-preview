@@ -2,6 +2,8 @@
 
 세션 시작 시 이 파일을 읽고, 종료 시 갱신한다.
 
+**2026-12-12 · 0.9.0 U** — 6000.7.0f1의 StylePropertyUtil 이름 127개가 공식 표와 일치했다. 25개 속성을 등록하고 display의 grid 값을 구분했다. 그리드와 간격을 적용하지 않은 경우 배치 영향 경고를 남긴다. 배경 그라디언트의 기존 값 판정은 P에서 6.3 고정 사례와 분리해야 한다.
+
 ## 현재 위치
 
 **0.8.0 문서·놀이터·홍보 GIF (2026-11-18, 같은 브랜치, 푸시, 머지 안 함).** README 네 언어에 0.8.0 줄·`readFontAsset` 예시·새 GIF 경로, supported·accuracy·uss-vs-css(영·한)·CONTRIBUTING 갱신(accuracy의 `tf-trail` 미리보기 42 → Inter로 다시 재 43). 놀이터 첫 두 예제를 0.8.0으로(공백·생성기, Unity 글꼴 에셋으로 줄 높이 — 픽스처를 `?raw`로 싣고 `readFontAsset`으로 resolveFont), 함정 예제 둘을 하나로. `KNOWN_FONT_ASSET_FORMATS`를 Node 의존이 없는 `font-asset.ts`로 옮기고 index에서 다시 내보냄. 홍보 GIF `docs/media/promo-0.8.0.gif`(EffectCraft, `Documents/uxml-preview-promo-0.8.0`) — 0.7.0 연출 유지, 0.8.0 라이브러리로 조각을 다시 찍음(현재 Chrome에서 글 폭 1~3px 차이), 버전 표기·끝 카드("reads Unity font assets"). `playground.png` 새로 찍음. `promo-0.7.0.gif`는 지난 릴리스 노트가 가리킬 수 있어 남김.

@@ -2,8 +2,8 @@
 
 *[English](supported.en.md) · 한국어*
 
-> **기준 Unity 버전: 6.3 LTS.** "USS에 없다"는 판정은 Unity 6.6까지의 공식 USS 속성 참조표 기준이다.
-> 6.7(베타)은 지원하지 않는다 — 6.7 LTS가 나오면 다시 판단한다.
+> 0.9.0은 **Unity 6.7 LTS**의 USS 속성 127개를 기준으로 판정한다.
+> 기존 실측 수치에는 측정 당시의 버전을 유지한다.
 > 좌표 정확도의 공개 수치는 6000.0.40f1 측정이고, 6.3 LTS로 다시 잰 결과와 텍스트 코호트는
 > [정확도](accuracy.md)에 따로 둔다. 숫자는 그 문서에만 있다.
 
@@ -178,15 +178,16 @@ UXML은 `project://database/Packages/...`로 해석된다(Unity 6000.0.40f1 측�
 
 ## 미지원 (C)
 
-`display: block/inline/inline-block`, `display: grid`, `position: fixed/sticky`,
-`float`, `clear`, `z-index`, `box-shadow`, `gap`/`row-gap`/`column-gap`,
+`display: block/inline/inline-block`, `position: fixed/sticky`, `float`, `clear`,
 `overflow-wrap`, `word-break`, `mix-blend-mode`, `clip-path`, `mask`, `outline`,
 `line-height`, `text-transform`, `text-decoration`, 다중 배경, `transform: skew()`,
-3D 트랜스폼, `@keyframes`, `linear-gradient()`
+3D 트랜스폼, CSS `@keyframes`
 
-모두 경고 `not-uss`로 보고한다. `z-index`가 없으므로 겹침 순서는 형제 순서로 정해진다 — 옮길 때는
-마크업 순서를 바꿔야 한다(이식 관점의 등급은 D, [USS 참조표](uss-reference.md)).
-`linear-gradient()`를 쓰면 Unity는 경고 아이콘을 그린다(측정).
+Unity 6.7의 그리드·간격·애니메이션 속성과 `z-index`, `box-shadow`, `-unity-curvature`는
+`not-rendered`로 알리고 USS 원문을 보존한다. 그리드는 flex로 배치하고 그리드·간격 경고에
+`affectsLayout: true`를 표시한다. 겹침 순서는 형제 순서를 따르며 클립을 재생하지 않는다.
+Unity 6.7은 선형·방사형 배경 그라디언트를 받는다. 현재 미리보기의 값 검사는
+이전 버전의 `not-uss` 진단을 유지하므로 이 두 값에서 오진이 발생한다.
 
 단위: `em` `rem` `vh` `vw` `vmin` `vmax` `pt` `cm` `in` `calc()`
 
@@ -256,6 +257,7 @@ render(doc, el, { states: { '#UseButton': ['hover'], '#DropButton': ['disabled']
 
 - 6.3+: `aspect-ratio`, `filter`, `-unity-material`, `-unity-text-auto-size`
 - 6.6+: `backdrop-filter`, `animation-play-state`, `-unity-animation-clip`
+- 6.7+: `gap`, `grid-*`, `justify-items`, `justify-self`, `animation`, `animation-name`, `box-shadow`, `z-index`, `-unity-curvature`
 
 이 중 `aspect-ratio`만 배치하고 나머지는 그리지 않는다. 그리지 않는 속성의 경고에는
 `subject.since`(예: `6000.3`)가 붙는다.

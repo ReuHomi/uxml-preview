@@ -284,7 +284,7 @@ describe('one warning per declaration', () => {
         affectsLayout: false,
         unityEffect: { kind: 'unstyled-from-here', versions: ['6000.0'] },
       },
-      { kind: 'property', property: 'gap', value: '4px' },
+      { kind: 'property', property: 'gap', value: '4px', since: '6000.7', affectsLayout: true },
     ]);
     expect(warnings.map(at)).toEqual([
       { in: 'uss', sheet: 0, url: null, from: null, span: { start: uss.indexOf('filter'), end: uss.indexOf(';') } },
@@ -316,7 +316,8 @@ describe('one warning per declaration', () => {
     const body = '<ui:VisualElement style="width: 10px; z-index: 3" />';
     const source = uxml(body);
     const w = only(warningsOf(body), 'unsupported-property');
-    expect(w.reason).toBe('not-uss');
+    expect(w.reason).toBe('not-rendered');
+    expect(w.subject).toMatchObject({ property: 'z-index', since: '6000.7', affectsLayout: false });
     expect(w.at).toEqual({ in: 'uxml', span: { start: source.indexOf('z-index'), end: source.indexOf('3"') + 1 } });
   });
 
@@ -339,10 +340,9 @@ describe('one warning per declaration', () => {
   });
 
   it('bounds a not-uss verdict by the newest Unity reference the registry holds', () => {
-    // The reference is Unity 6.3 LTS; 6.7 beta adds gap, so "not USS" must say up to when.
-    const w = only(warningsOf('<ui:VisualElement name="a" />', '#a { gap: 4px; }'), 'unsupported-property');
+    const w = only(warningsOf('<ui:VisualElement name="a" />', '#a { grid-gap: 4px; }'), 'unsupported-property');
     expect(w.reason).toBe('not-uss');
-    expect(w.message).toContain('up to Unity 6.6');
+    expect(w.message).toContain('up to Unity 6.7');
   });
 
   it('says what USS calls a renamed CSS property', () => {
@@ -390,8 +390,19 @@ describe('syntax that used to be ignored without a word', () => {
     expect(warnings[0]!.at).toEqual({ in: 'uss', sheet: 0, url: null, from: null, span: { start: 0, end: uss.indexOf('\n') } });
   });
 
+  it('recognizes grid once per declaration and preserves the flex fallback', () => {
+    const uss = '.a { display: grid; }';
+    const w = only(warningsOf('<ui:VisualElement class="a" /><ui:VisualElement class="a" />', uss), 'unsupported-property');
+    expect(fields(w)).toEqual({
+      reason: 'not-rendered',
+      subject: { kind: 'property', property: 'display', value: 'grid', since: '6000.7', affectsLayout: true },
+    });
+    expect(w.message).toContain('flex');
+    expect(w.at).toMatchObject({ in: 'uss', span: { start: uss.indexOf('display'), end: uss.indexOf(';') } });
+  });
+
   it('a display value USS does not have is reported, once, and still laid out as flex', () => {
-    for (const value of ['grid', 'block', 'inline', 'inline-block']) {
+    for (const value of ['gridx', 'block', 'inline', 'inline-block']) {
       const warnings = warningsOf(
         '<ui:VisualElement class="a" /><ui:VisualElement class="a" />',
         `.a { display: ${value}; }`,

@@ -1,8 +1,8 @@
 {
  "total": 1394,
  "preserved": 423,
- "merged": 802,
- "reclassified": 16,
+ "merged": 797,
+ "reclassified": 21,
  "deleted": 153,
  "deletedTargets": {
   "control-fallback:ProgressBar": 5,
@@ -35,12 +35,14 @@
  },
  "reclassifiedTargets": {
   "property:backdrop-filter (reason not-uss -> not-rendered)": 2,
+  "property:box-shadow (reason not-uss -> not-rendered)": 3,
   "property:column-gap (kind version-dependent -> unsupported-property)": 2,
   "property:filter (reason not-uss -> not-rendered)": 2,
   "property:gap (kind version-dependent -> unsupported-property)": 3,
   "property:overflow-wrap (kind version-dependent -> unsupported-property)": 2,
   "property:row-gap (kind version-dependent -> unsupported-property)": 2,
-  "property:word-break (kind version-dependent -> unsupported-property)": 3
+  "property:word-break (kind version-dependent -> unsupported-property)": 3,
+  "property:z-index (reason not-uss -> not-rendered)": 2
  },
  "mergedTargets": {
   "asset:/Assets/UI/Elements/ui_btn_menus.png": 2,
@@ -108,7 +110,6 @@
   "property:-unity-slice-*": 16,
   "property:background-blend-mode": 2,
   "property:border-style": 3,
-  "property:box-shadow": 3,
   "property:clear": 2,
   "property:clip-path": 2,
   "property:float": 2,
@@ -117,9 +118,8 @@
   "property:mix-blend-mode": 2,
   "property:outline": 3,
   "property:text-decoration": 2,
-  "property:text-transform": 3,
-  "property:z-index": 2
+  "property:text-transform": 3
  },
- "mergedNamesNoElement": 515,
+ "mergedNamesNoElement": 510,
  "mergedNamesAnotherElement": 261
 }
