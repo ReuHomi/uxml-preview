@@ -212,6 +212,11 @@ export function prepareSvg(source: string): SvgResult {
     const a: Attrs = Object.create(null);
     for (const attr of Object.values(element.attributes)) {
       if (attr.uri === 'http://www.w3.org/2000/xmlns/') continue;
+      // Editors write these by default. None of them changes painted geometry
+      // (SVG 1.1 §5.1.2, §10.15; SVG 2 §4.4), so drop them instead of refusing.
+      if (attr.uri === 'http://www.w3.org/XML/1998/namespace' && attr.local === 'space') continue;
+      if (!attr.uri && !attr.prefix && (/^data-[\w.-]+$/.test(attr.local)
+          || (!parent && (attr.local === 'version' || attr.local === 'baseProfile')))) continue;
       if (attr.uri || attr.prefix) reject('unsupported', attr.name);
       const name = attr.local;
       const v = attr.value.trim();

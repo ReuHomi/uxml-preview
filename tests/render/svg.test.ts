@@ -127,3 +127,28 @@ describe('prepareSvg: refuse the complete image instead of changing its silhouet
     }
   });
 });
+
+// Claude review of #25 (2026-12-12). Expectations come from SVG 1.1:
+// `version` and `baseProfile` (§5.1.2), `xml:space` (§10.15, text only) and
+// `data-*` (SVG 2 §4.4) do not change painted geometry. Illustrator and other
+// editors write them by default, so they must not reject the whole image.
+describe('prepareSvg: metadata that does not change the drawing', () => {
+  const illustrator = '<svg version="1.1" baseProfile="tiny" id="Layer_1" xmlns="' + ns + '" ' +
+    'xml:space="preserve" x="0px" y="0px" viewBox="0 0 24 24" data-name="Layer 1">' +
+    '<path data-name="arrow" d="M0 0h24v24H0z" fill="#fff"/></svg>';
+  it('accepts the default Illustrator header and keeps the geometry', () => {
+    const r = accepted(illustrator);
+    expect(r.aspectRatio).toBe(1);
+    expect(r.whiteOnly).toBe(true);
+    expect(r.doc.querySelector('path')?.getAttribute('d')).toBe('M0 0h24v24H0z');
+  });
+  it('drops the metadata instead of copying it into the prepared image', () => {
+    const r = accepted(illustrator);
+    expect(r.xml).not.toMatch(/version=|baseProfile=|xml:space|data-name/);
+  });
+  it('still rejects names that only look like metadata', () => {
+    for (const attrs of ['xml:base="x/"', 'data="1"', 'version="1.1" onload="x"']) {
+      expect(prepareSvg(icon(path, attrs)).ok).toBe(false);
+    }
+  });
+});
