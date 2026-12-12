@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:x="Some.Other.Ns">
+<!-- F1: a Label in a namespace that has no such type. Alone, with a canary. -->
+<x:Label name="ns-other" text="Other namespace probe" />
+<ui:VisualElement name="canary" style="width: 33px; height: 3px;" />
+</ui:UXML>

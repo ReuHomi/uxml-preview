@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased (0.9.0)
+
+### Added
+
+- **`gap`, `row-gap`, `column-gap`** (Unity 6.7+) are laid out by Yoga. `gap` is
+  `<row-gap> <column-gap>?`; one value sets both. The rule is read from the Unity 6.7
+  manual and not yet measured (judgment case `tests/layout/unity/probes-0.9.0/gap.uxml`).
+  They no longer raise the `not-rendered` warning. A value the preview cannot read
+  (`2em`, three values) is warned per longhand and laid out without a gap.
+- **`background-image: linear-gradient()`** (Unity 6.7+) is drawn. The forms are the ones the
+  Unity 6.7 manual lists: an angle (`deg`, `turn`, `rad`, `grad`) or `to <side-or-corner>`, and
+  color stops with an optional `%` or `px` position. Not yet measured (judgment case
+  `tests/layout/unity/probes-0.9.0/gradient.uxml`). The gradient fills the border box once
+  (assumption). It keeps one `version-dependent` warning: 6000.0 and 6000.3 draw a warning icon.
+  More than four stops, and forms the manual does not list, are `invalid-value`.
+
+### Changed (measured on Unity 6000.7.0f1, M2 dumps in tests/layout/unity/6000.7.0f1/m2/)
+
+- A gradient with more than four stops keeps the first four, as Unity does. Unity places all the
+  stops first (five stops: 0/25/50/75/100%), so the four keep those positions.
+- `:selected` matches what `:checked` matches. Unity does not document it, so it is still warned.
+- `font-size: <percent>` is a percentage of the parent's size (Unity 6.7). The warning says that
+  6000.0 and 6000.3 read it as pixels (`version-dependent`).
+- `flex: <length>` alone is `0 1 <length>`, not `1 1 <length>`.
+- `gap: var(--g)` is split after the variable is substituted, so `--g: 4px 16px` gives two gaps
+  (Unity 6000.7.0f1, `m2/gap-var.json`).
+- A gradient stop color that is not a color (`bleu`, `rgb(bad)`) is not drawn and is `invalid-value`.
+- `linear-gradient()` is no longer reported as `not-uss`. `radial-gradient()` is reported as
+  `not-rendered` (drawn later, X2).
+
 ## 0.8.0 — 2026-11-18
 
 Reading Unity font assets, and spaces that follow the text generator.

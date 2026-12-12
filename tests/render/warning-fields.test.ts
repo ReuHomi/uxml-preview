@@ -270,7 +270,7 @@ describe('one warning per declaration', () => {
   const at = (w: Warning): unknown => w.at;
 
   it('a rule matching many elements, or none, reports each declaration once, where it is written', () => {
-    const uss = '.x { filter: blur(2px); }\n.unused { gap: 4px; }';
+    const uss = '.x { filter: blur(2px); }\n.unused { grid-row: 1; }';
     const warnings = warningsOf(
       '<ui:VisualElement class="x" /><ui:VisualElement class="x" /><ui:VisualElement class="x" />',
       uss,
@@ -284,11 +284,11 @@ describe('one warning per declaration', () => {
         affectsLayout: false,
         unityEffect: { kind: 'unstyled-from-here', versions: ['6000.0'] },
       },
-      { kind: 'property', property: 'gap', value: '4px', since: '6000.7', affectsLayout: true },
+      { kind: 'property', property: 'grid-row', value: '1', since: '6000.7', affectsLayout: true },
     ]);
     expect(warnings.map(at)).toEqual([
       { in: 'uss', sheet: 0, url: null, from: null, span: { start: uss.indexOf('filter'), end: uss.indexOf(';') } },
-      { in: 'uss', sheet: 0, url: null, from: null, span: { start: uss.indexOf('gap'), end: uss.lastIndexOf(';') } },
+      { in: 'uss', sheet: 0, url: null, from: null, span: { start: uss.indexOf('grid-row'), end: uss.lastIndexOf(';') } },
     ]);
   });
 
@@ -419,13 +419,14 @@ describe('syntax that used to be ignored without a word', () => {
   it('a background image that is not an asset reference is not USS, not an unresolved asset', () => {
     const warnings = warningsOf(
       '<ui:VisualElement name="a" />',
-      '#a { background-image: linear-gradient(red, blue); }',
+      // 0.9.0 P: linear-gradient() is a Unity 6.7 value now (tests/render/gradient.test.ts).
+      '#a { background-image: image("a.png"); }',
       () => 'data:image/png;base64,AAAA',
     );
     expect(warnings.filter((w) => w.kind === 'asset-unresolved')).toEqual([]);
     expect(fields(only(warnings, 'unsupported-property'))).toEqual({
       reason: 'not-uss',
-      subject: { kind: 'property', property: 'background-image', value: 'linear-gradient(red, blue)' },
+      subject: { kind: 'property', property: 'background-image', value: 'image("a.png")' },
     });
   });
 });

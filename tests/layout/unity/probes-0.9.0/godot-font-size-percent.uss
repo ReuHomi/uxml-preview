@@ -1,0 +1,2 @@
+.pct { font-size: 50%; }
+#canary { width: 33px; height: 3px; }

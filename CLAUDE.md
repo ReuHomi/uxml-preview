@@ -31,7 +31,7 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
   파서가 CSS 기본값을 가정하면 모든 레이아웃이 90도 틀어진다.
 - **박스 모델이 항상 `border-box` 동작이다.** width/height에 padding과 border 포함.
   선언 없이도 그렇게 동작하므로 페인팅 시 강제 지정한다.
-- **`z-index`는 6.7부터 있고 형제 사이의 쌓임만 바꾼다**(6.7 문서. 형제 밖 쌓임은 미측정). 6.6 이하에는 없다.
+- **`z-index`는 6.7부터 있다.** 6.7 문서는 형제 사이의 쌓임만 바꾼다고 적지만, 6000.7.0f1 실측(`m2/zindex.json`)에서는 자식의 `z-index: 10`이 부모의 뒤 형제 위로 올라갔다. 6.6 이하에는 없다.
   `z-index`가 없으면 겹침 순서는 형제 순서이고, 뒤에 올수록 위다.
   → CSS `z-index`를 그대로 출력하지 않는다. X1이 측정 근거로 구현하기 전까지는 DOM 순서에 맡기고 `not-rendered`로 경고한다.
 - **맨몸 텍스트 노드가 없다.** 모든 텍스트는 `Label`의 `text` 속성이다.
@@ -51,10 +51,11 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
 - 지원: 타입, 클래스, `#name`, 자손(` `), 자식(`>`), 복합(`.a.b`), 전체(`*`), `@import`
 - 지원 pseudo-class: `:hover` `:active` `:inactive` `:focus` `:disabled` `:enabled` `:checked` `:root`
   (Unity "USS selectors: Pseudo-classes" 문서, 2026-10-13 확인. 상태 7개는 `USS_STATES`로 export).
-  **`:selected`는 USS가 지원하지 않는다** — Unity 문서가 `:checked`를 쓰라고 적는다.
+  **`:selected`는 Unity 문서 목록에 없지만 `:checked`처럼 매칭된다**(6000.7.0f1 실측, `m2/godot-selected.json`, 2026-12-12).
+  문서와 다르므로 경고는 남긴다.
   `:enabled`는 자동으로 적용된다(6000.0.40f1 및 6000.3.25f1 실측, 2026-10-15).
 - **미지원**: 형제(`+`, `~`), `:nth-child`, `:first/last-child`, `:not()`, `:has()`,
-  속성 셀렉터, `::before`/`::after`, `@media`, Unity가 설정하지 않는 의사 클래스(`:selected` 등)
+  속성 셀렉터, `::before`/`::after`, `@media`, Unity가 설정하지 않는 의사 클래스
 - `:root`가 CSS와 다르다. 스타일시트가 적용된 각 요소를 가리키며,
   그 자식 요소에는 매칭되지 않는다.
 
@@ -84,9 +85,16 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
 `text-decoration`, 다중 배경, `transform: skew()`, 3D 트랜스폼, `@keyframes`
 
 **6.7에 있지만 이 미리보기가 아직 그리지 않는 것** — 에러가 아니라 `not-rendered`(버전 표기 `Unity 6.7+`)로 경고한다.
-`gap`/`row-gap`/`column-gap`(L), `z-index`(X1), `box-shadow`(X3), `display: grid`와 grid 속성(실험 기능,
+`z-index`(X1), `box-shadow`(X3), `display: grid`와 grid 속성(실험 기능,
 Unity 프로젝트 설정을 켜야 동작. 미리보기는 flex로 배치), `animation-*`(정지 화면), `-unity-curvature`(월드 공간 전용),
-`background-image`의 `linear-gradient()`(P)·`radial-gradient()`(X2).
+`background-image`의 `radial-gradient()`(X2).
+`linear-gradient()`는 0.9.0(P)부터 그린다. 6000.7.0f1 실측(`m2/gradient*.json`): 정지점은 전부에 위치를 먼저 매긴 뒤 앞의 4개만 쓰고(5개면 0/25/50/75%), 테두리 아래까지 채우며,
+`background-size`와 틴트는 적용되지 않는다.
+
+`gap`/`row-gap`/`column-gap`은 0.9.0(L)부터 Yoga로 배치한다. 6000.7.0f1 덤프(`m2/gap.json`)와 0.5px 안에서 일치한다.
+
+M2 실측(2026-12-12)으로 바뀐 것: `font-size: %`는 6.7에서 부모 크기 기준이다(6.0·6.3은 px로 읽음).
+`flex: <길이 하나>`는 `0 1 <길이>`다(CSS는 `1 1`). 자식의 `z-index`는 부모의 형제 위로도 올라간다(X1에서 반영).
 
 ### 단위
 

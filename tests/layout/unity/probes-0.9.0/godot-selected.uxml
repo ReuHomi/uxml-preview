@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- G conflict A6 (godot-uxml measured :selected acting as :checked on 6000.3.24f1; the Unity docs say USS has no :selected). Distinct texts (rule 7). -->
+<ui:Toggle name="t-selected" class="t sel" label="Selected probe" value="true" />
+<ui:Toggle name="t-checked" class="t chk" label="Checked probe" value="true" />
+<ui:VisualElement name="canary" />
+</ui:UXML>

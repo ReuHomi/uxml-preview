@@ -187,6 +187,12 @@ const ALLOWED_DELETIONS = new Set([
   'property:background-position',
   'property:background-repeat',
   'property:aspect-ratio',
+  // 0.9.0 L: the 0.5.0 warning (and the 6.7 "not drawn" one) said this preview does not
+  // lay out gap; Yoga lays it out now (tests/layout/gap.test.ts). Unlike aspect-ratio
+  // this rests on the Unity 6.7 manual, not a dump: probes-0.9.0/gap.uxml waits for M2.
+  'property:gap',
+  'property:row-gap',
+  'property:column-gap',
   // 0.7.0 (decision 2026-10-17): "Built-in control defaults applied" claimed a version
   // difference the dumps do not show (theme values equal on 6000.0.40f1 and 6.3) and
   // a difference from Unity there is none of. Its fact was wrong.

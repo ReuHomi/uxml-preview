@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- G conflict A13: what is font-size: 50% a percent of? Parent 20px. P measured % read as px on 6.0/6.3 (t2-percent.json). Distinct texts (rule 7). -->
+<ui:VisualElement name="fs-parent" style="font-size: 20px; align-items: flex-start;">
+  <ui:Label name="fs-percent" class="pct" text="Half size probe" />
+  <ui:Label name="fs-plain" text="Inherited size sample" />
+</ui:VisualElement>
+<ui:VisualElement name="canary" />
+</ui:UXML>

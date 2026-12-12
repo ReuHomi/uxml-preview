@@ -1,0 +1,4 @@
+.a { width: 200px; height: 40px; align-items: center; }
+#iv-box { align-items: bogus; }
+#iv-child, #iv-ref-child { width: 20px; height: 20px; }
+#canary { width: 33px; height: 3px; }

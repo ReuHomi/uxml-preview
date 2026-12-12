@@ -32,7 +32,7 @@ import type { Theme } from '../controls/theme';
 import { DEFAULT_THEME, THEME_SHEETS, THEME_UNITY_VERSIONS } from '../controls/theme';
 import { parseUss } from '../parser/uss';
 import { attributeValueStart, parseDeclarationList } from '../parser/uss';
-import { expandShorthand, isInherited } from './properties';
+import { expandForCascade, expandShorthand, isInherited } from './properties';
 import { propertyWarning, USS_STATES } from './registry';
 import {
   buildParentMap,
@@ -145,6 +145,8 @@ export interface Candidate {
   /** Position in cascade order; higher wins a specificity tie within a rank. */
   order: number;
   winner: boolean;
+  /** Set when `value` is a whole shorthand value to split after var() substitution (`expandForCascade`). */
+  shorthand?: string;
 }
 
 /** Inline styles outrank every selector, so they are given an unreachable score. */
@@ -535,7 +537,10 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
     for (const name of unknownStates) {
       warnings.push({
         kind: 'unsupported-selector',
-        message: `":${name}": never matches; Unity sets no such state`,
+        message: name === 'selected'
+          // Measured 2026-12-12 (6000.7.0f1, m2/godot-selected.json).
+          ? '":selected": not in Unity\'s documented pseudo-classes; Unity 6.7 matches it like :checked, and so does this preview'
+          : `":${name}": never matches; Unity sets no such state`,
         at: { in: 'uss', sheet: flat.sheet, ...sheetLocation(doc, flat.sheet), span: flat.rule.selectorSpan },
         ...warningSource(doc, flat.sheet),
         reason: 'not-uss',
@@ -657,8 +662,10 @@ function collectCandidates(
     origin: StyleOrigin,
     rank: Rank,
     specificity: Specificity,
+    shorthand?: string,
   ): void => {
-    out.push({ property, value, origin, rank, specificity, order: order++, winner: false });
+    out.push({ property, value, origin, rank, specificity, order: order++, winner: false,
+      ...(shorthand === undefined ? {} : { shorthand }) });
   };
 
   // A part's own declarations — what the control fixes about it — are control
@@ -724,7 +731,7 @@ function collectCandidates(
       matchedNodes.set(key, ids);
     }
     flat.rule.declarations.forEach((decl, declIndex) => {
-      for (const [property, value] of expandShorthand(decl.property, decl.value)) {
+      for (const [property, value, shorthand] of expandForCascade(decl.property, decl.value)) {
         // A theme declaration has no file and no span, so it gets an origin that
         // says so. Writing `{ kind: 'rule', sheet: -1 }` here would hand an
         // editor a location it could follow to nowhere.
@@ -752,7 +759,7 @@ function collectCandidates(
                 // common case stays the shape it has always been.
                 ...(states.length > 0 ? { states } : {}),
               };
-        push(property, value, origin, flat.builtin === true ? Rank.BuiltinTheme : Rank.Author, specificity);
+        push(property, value, origin, flat.builtin === true ? Rank.BuiltinTheme : Rank.Author, specificity, shorthand);
       }
     });
   }
@@ -761,7 +768,7 @@ function collectCandidates(
   if (target.kind === 'element') {
     const node = target.node;
     inlineDeclarations(doc, node).forEach((decl, declIndex) => {
-      for (const [property, value] of expandShorthand(decl.property, decl.value)) {
+      for (const [property, value, shorthand] of expandForCascade(decl.property, decl.value)) {
         push(
           property,
           value,
@@ -778,6 +785,7 @@ function collectCandidates(
           },
           Rank.Author,
           INLINE_SPECIFICITY,
+          shorthand,
         );
       }
     });
@@ -903,7 +911,10 @@ export function resolveStyles(doc: UxmlDocument, options?: ResolveOptions): Reso
         });
         continue;
       }
-      computed.set(property, { value: substituted, origin: candidate.origin });
+      // The shorthand is split now that its variables are known (expandForCascade).
+      const split = candidate.shorthand === undefined ? substituted
+        : expandShorthand(candidate.shorthand, substituted).find(([p]) => p === property)?.[1] ?? substituted;
+      computed.set(property, { value: split, origin: candidate.origin });
     }
 
     // A direct declaration always beats an inherited one, so children are handed

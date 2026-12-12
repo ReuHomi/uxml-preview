@@ -1,0 +1,10 @@
+/* Shared by the 0.9.0 pixel probes. */
+#stage { flex-direction: row; flex-wrap: wrap; width: 400px; background-color: rgb(255, 255, 255); align-items: flex-start; align-content: flex-start; }
+.box { width: 80px; height: 40px; margin: 8px; flex-shrink: 0; }
+.half { height: 20px; }
+#canary { width: 33px; height: 3px; }
+#f-none { background-color: rgb(255, 0, 0); }
+#f-grayscale { background-color: rgb(255, 0, 0); filter: grayscale(1); }
+#f-invert { background-color: rgb(255, 0, 0); filter: invert(1); }
+#f-opacity { background-color: rgb(255, 0, 0); filter: opacity(0); }
+#f-contrast { background-color: rgb(255, 0, 0); filter: contrast(0); }

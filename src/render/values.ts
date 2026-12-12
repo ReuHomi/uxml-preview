@@ -132,3 +132,23 @@ export function parseDuration(text: string): number | null {
   const number = Number(match[1]);
   return match[2]!.toLowerCase() === 's' ? number * 1000 : number;
 }
+
+/**
+ * Purpose:      one element's font size in pixels, shared by layout and paint so
+ *               the measured and the painted size cannot drift apart.
+ * Ensures:      a percentage is of `parentPx`; an inherited value is `parentPx`
+ *               (never the percentage applied again); 12 where nothing declares one.
+ * Measured 2026-12-12 (6000.7.0f1, m2/godot-font-size-percent.json): 50% under
+ * 20 px is 10 px. 6000.0.40f1 and 6000.3.25f1 read it as 50 px (t2-percent.json).
+ */
+export function resolveFontPx(
+  declared: { value: string; origin: { kind: string } } | undefined,
+  parentPx: number,
+): number {
+  if (declared === undefined) return 12;
+  if (declared.origin.kind === 'inherited') return parentPx;
+  const { length } = parseLength(declared.value);
+  if (length?.kind === 'px') return length.value;
+  if (length?.kind === 'percent') return parentPx * length.value / 100;
+  return 12;
+}
