@@ -199,9 +199,10 @@ The text cohort's figures and failure classes are in [Accuracy](accuracy.en.md).
 `line-height`, `text-transform`, `text-decoration`, multiple backgrounds, `transform: skew()`,
 3D transforms, CSS `@keyframes`
 
-Unity 6.7 adds grid, gap, animation properties, `z-index`, `box-shadow` and
+Unity 6.7 adds gap, which the preview lays out from 0.9.0 (read from the Unity 6.7
+manual, not yet measured). It also adds grid, animation properties, `z-index`, `box-shadow` and
 `-unity-curvature`. The preview reports `not-rendered` and keeps the original USS.
-Grid uses flex layout in the preview. Grid and gap warnings have `affectsLayout: true`.
+Grid uses flex layout in the preview. Grid warnings have `affectsLayout: true`.
 The preview still uses sibling order and does not play clips.
 Unity 6.7 accepts linear and radial gradient backgrounds. The current value check
 still reports the older `not-uss` diagnostic for gradients.

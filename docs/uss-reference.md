@@ -82,7 +82,7 @@ UXML 네임스페이스는 보통 `ui:` (`<ui:VisualElement>`). 프로젝트 관
 | `align-items`, `align-self`, `align-content` | 동일 | A | |
 | `justify-content` | 동일 | A | `space-evenly`는 6000.0.40f1·6000.3.25f1에서 동작한다(측정) |
 | `flex-wrap` | 동일 | A | |
-| `gap`, `row-gap`, `column-gap` | 동일 (6.7+) | A | 미리보기는 간격을 생략하고 배치 경고를 남긴다 |
+| `gap`, `row-gap`, `column-gap` | 동일 (6.7+) | A | `gap: <row-gap> <column-gap>?`. 0.9.0부터 Yoga로 배치(매뉴얼 근거, 미측정) |
 | `position: relative`, `absolute` | 동일 | A | |
 | `position: fixed`, `sticky` | — | C | absolute + 부모 구조로 대체 |
 | `top`, `right`, `bottom`, `left` | 동일 | A | |
@@ -345,7 +345,7 @@ USS 쪽에서 해결된다. 이것도 C# 할 일에 적는다.
 6. **`display: block` 잔존** — 무시되거나 오류. 제거한다.
 7. **레이아웃 속성 트랜지션** — 동작하지만 프레임이 떨어진다. transform으로 교체.
 8. **스크롤이 안 됨** — `overflow: auto`가 아니라 `ScrollView` 요소가 필요하다.
-9. **`gap` 누락** — 미리보기에서 발생한다. Unity 6.7에서 간격을 다시 확인한다.
+9. **`gap`을 6.6 이하에서 씀** — 6.7부터 있는 속성이다. 6.6 이하 Unity에서는 간격이 생기지 않는다.
 10. **`%` 크기가 안 먹음** — 부모에 명시적 크기가 없으면 계산되지 않는다.
 
 ---

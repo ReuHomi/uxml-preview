@@ -183,8 +183,9 @@ UXML은 `project://database/Packages/...`로 해석된다(Unity 6000.0.40f1 측�
 `line-height`, `text-transform`, `text-decoration`, 다중 배경, `transform: skew()`,
 3D 트랜스폼, CSS `@keyframes`
 
-Unity 6.7의 그리드·간격·애니메이션 속성과 `z-index`, `box-shadow`, `-unity-curvature`는
-`not-rendered`로 알리고 USS 원문을 보존한다. 그리드는 flex로 배치하고 그리드·간격 경고에
+Unity 6.7의 간격(`gap`, `row-gap`, `column-gap`)은 0.9.0부터 배치한다(Unity 6.7 매뉴얼 근거, 아직 미측정).
+Unity 6.7의 그리드·애니메이션 속성과 `z-index`, `box-shadow`, `-unity-curvature`는
+`not-rendered`로 알리고 USS 원문을 보존한다. 그리드는 flex로 배치하고 그리드 경고에
 `affectsLayout: true`를 표시한다. 겹침 순서는 형제 순서를 따르며 클립을 재생하지 않는다.
 Unity 6.7은 선형·방사형 배경 그라디언트를 받는다. 현재 미리보기의 값 검사는
 이전 버전의 `not-uss` 진단을 유지하므로 이 두 값에서 오진이 발생한다.
