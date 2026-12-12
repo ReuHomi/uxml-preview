@@ -122,5 +122,59 @@ It keeps all eight original box and spacing checks.
 
 - `t-line-advance.uxml` decides the Advanced line advance for a project face whose
   line height differs from ascent minus descent. The current rule is an assumption.
-- `text.uxml` repeats "Abc" 24 times. The script table repeats each string at seven sizes.
-  Dump a single-element variant to confirm that the values do not change (CLAUDE.md rule 7).
+- The historical script table repeats each string at seven sizes. The solo
+  measurements below cover `text.uxml`. The script table still needs its own run.
+
+### Isolated runtime text measurements (2026-12-13 KST)
+
+Unity 6000.7.0f1 on Windows. PanelDump r4, runtime theme, 400 × 300 at scale 1.
+Each of 63 separate editor processes loaded one text control in a column.
+The editor used two copies of the same probe project. The launch wrapper
+selected one folder, set the output and panel size, and restarted the editor.
+It did not change the measurement or JSON routines.
+
+Use PanelDump r4 from `tests/layout/unity/probes-0.9.0/PanelDump.cs.txt`
+at commit `4061708`. Run the following commands from this directory.
+
+1. Run `node text/solo.mjs <empty-directory>`. Copy the folders into the
+   Unity project. Each folder contains one UXML file and the matching USS.
+2. Run `UxmlPreview.Probe.PanelDump.Run` in a new Unity process for each
+   folder. Set `-probeFolder` to that folder, `-panelSize 400x300` and
+   `-probeOutput` to a separate output directory. Use the runtime theme.
+3. Compare the new output with the 63 raw JSON files in `text/`.
+   Run `node text/solo.mjs` to check the committed files and list width changes.
+4. Run `node text/summarize.mjs <output-directory>` to generate copies of
+   both summaries and check them against the committed files. Omit the
+   directory to check without writing. The tests still read both summaries.
+
+The 39 original inputs kept their widths and heights. This includes 24
+isolated `Abc` controls with the `pair-` prefix and 15 other inputs.
+The 24 additional controls use distinct strings. Their heights and states
+match the paired controls. Only the following widths changed, in px.
+
+| Font size | Text | Abc width | New width |
+| --- | --- | --- | --- |
+| 11 | Abb | 19 | 20 |
+| 12 | Abd | 21 | 22 |
+| 13 | Abe | 23 | 24 |
+| 14 | Abf | 25 | 22 |
+| 15 | Abg | 26 | 27 |
+| 16 | Abh | 28 | 29 |
+| 17 | Abi | 30 | 25 |
+| 18 | Abj | 32 | 27 |
+| 22 | Abl | 38 | 32 |
+| 24 | Abm | 42 | 50 |
+| 26 | Abn | 45 | 47 |
+| 28 | Abo | 49 | 50 |
+| 30 | Abp | 52 | 54 |
+| 32 | Abq | 56 | 57 |
+| 36 | Abr | 63 | 57 |
+| 48 | Abt | 83 | 73 |
+| 60 | Abu | 104 | 107 |
+| 90 | Abw | 156 | 176 |
+
+`text/panel-fields.json` contains only the fields used from 31 earlier
+PanelDump r3 captures. The matrix and script rows use 400 × 300 captures.
+The control rectangles use 800 × 600 captures. The Latin heights come
+from the new r4 pairs. The script checks the default matrix against r4.
+Both summaries match the existing files. No pinned value changed.
