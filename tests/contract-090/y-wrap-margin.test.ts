@@ -130,3 +130,32 @@ describe.skipIf(!hasY)('[Y-dump] the Y probe against Unity 6000.7.0f1', () => {
     expect(matchesDump('y-wrap-margin')).toBeGreaterThanOrEqual(20);
   });
 });
+
+/**
+ * Control parts go through a second read of the Yoga boxes (`collect`, the part chain), so the
+ * fix must reach them too. No Unity dump has a part in a wrap container. The ground is the Y
+ * dump: one wrap line with flex-start (sg-a) is placed as without wrap (nw-a). So one-line wrap
+ * and no wrap must give the same part boxes.
+ */
+describe('[Y-dump rule] control parts: one-line wrap places parts as no wrap', () => {
+  function partBoxes(wrap: string): Array<[string, number, number]> {
+    const uss = `Toggle { flex-direction: row; flex-wrap: ${wrap}; align-items: flex-start; width: 300px; }\n` +
+      `.unity-toggle__input { margin-top: 7px; margin-left: 3px; }`;
+    const doc = parse('<ui:UXML xmlns:ui="UnityEngine.UIElements"><ui:Toggle name="t" /></ui:UXML>', uss);
+    const { styles, partStyles } = resolveStyles(doc, { theme: 'runtime' });
+    const tree = layoutDocument(doc.root, styles, partStyles, {
+      theme: 'runtime', size: { width: 400, height: 300 }, measureText: () => ({ width: 0, height: 0 }),
+    });
+    try {
+      const t = doc.root.children[0] as ElementNode;
+      return (tree.parts.get(t.id) ?? []).map(p => [p.name, p.box.left, p.box.top]);
+    } finally {
+      tree.dispose();
+    }
+  }
+  it('Toggle parts: wrap equals nowrap', () => {
+    const nowrap = partBoxes('nowrap');
+    expect(nowrap.some(([name]) => name === 'unity-toggle__input')).toBe(true);
+    expect(partBoxes('wrap')).toEqual(nowrap);
+  });
+});
