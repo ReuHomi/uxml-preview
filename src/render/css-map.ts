@@ -160,7 +160,8 @@ const STOP_POSITION = /^-?(\d+\.?\d*|\.\d+)(%|px)$/;
  *               why not. `null` when the value is not a gradient function.
  * Ensures:      `css` is the value with whitespace normalized; nothing else
  *               changes, because the Unity 6.7 manual says the grammar
- *               follows CSS. Only the forms that manual lists are accepted.
+ *               follows CSS, except that stops after the fourth are dropped as
+ *               Unity drops them. Only the forms that manual lists are accepted.
  */
 export function readGradient(value: string): Gradient | null {
   const match = /^([a-z-]+)\((.*)\)$/is.exec(value.trim());
@@ -199,7 +200,10 @@ export function readGradient(value: string): Gradient | null {
       return { kind: 'unreadable', problem: `"${position}" is not a % or px stop position` };
     }
   }
-  return { kind: 'linear', css: `linear-gradient(${parts.join(', ')})`, stops: stops.length };
+  // Measured 2026-12-12: tests/layout/unity/6000.7.0f1/m2/gradient-five.json — Unity keeps
+  // the first four stops ("BackgroundGradient has 5 stops; only the first 4 are kept").
+  const kept = direction === null ? parts.slice(0, 4) : parts.slice(0, 5);
+  return { kind: 'linear', css: `linear-gradient(${kept.join(', ')})`, stops: stops.length };
 }
 
 /**
@@ -362,13 +366,13 @@ export function toCss(
   const gradient = image === undefined ? null : readGradient(image);
   if (gradient !== null) {
     // USS (Unity 6.7 manual, "Set background images"): linear-gradient() is a
-    // background-image value from 6.7 and follows the CSS grammar. Read, not
-    // measured; tests/layout/unity/probes-0.9.0/gradient.uxml is the judgment case.
+    // background-image value from 6.7 and follows the CSS grammar. Measured
+    // 2026-12-12 on 6000.7.0f1: tests/layout/unity/6000.7.0f1/m2/gradient*.json.
     if (gradient.kind === 'linear') {
       out['background-image'] = gradient.css;
-      // ASSUMPTION (unmeasured): Unity fills the whole element rect once, under
-      // the border. background-size/-position/-repeat are not applied: the
-      // manual describes them for images only.
+      // Measured 2026-12-12 (m2/gradient.json): Unity fills the whole element rect
+      // once, under a transparent border, and neither background-size nor the
+      // tint colour changes a gradient.
       out['background-origin'] = 'border-box';
       out['background-repeat'] = 'no-repeat';
       // Measured 2026-10-15 (tests/contract-060/value-judgements.test.ts):
@@ -377,7 +381,7 @@ export function toCss(
         reason: 'version-dependent', ...about('background-image'),
       });
       if (gradient.stops > 4) {
-        warn('unsupported-property', `background-image: ${gradient.stops} color stops; Unity 6.7 documents up to four, and what it does with more is unmeasured`, {
+        warn('unsupported-property', `background-image: ${gradient.stops} color stops; Unity 6.7 keeps the first four and drops the rest, and so does this preview`, {
           reason: 'invalid-value', ...about('background-image'),
         });
       }

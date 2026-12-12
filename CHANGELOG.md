@@ -16,8 +16,13 @@
   (assumption). It keeps one `version-dependent` warning: 6000.0 and 6000.3 draw a warning icon.
   More than four stops, and forms the manual does not list, are `invalid-value`.
 
-### Changed
+### Changed (measured on Unity 6000.7.0f1, M2 dumps in tests/layout/unity/6000.7.0f1/m2/)
 
+- A gradient with more than four stops keeps the first four, as Unity does.
+- `:selected` matches what `:checked` matches. Unity does not document it, so it is still warned.
+- `font-size: <percent>` is a percentage of the parent's size (Unity 6.7). The warning says that
+  6000.0 and 6000.3 read it as pixels (`version-dependent`).
+- `flex: <length>` alone is `0 1 <length>`, not `1 1 <length>`.
 - `linear-gradient()` is no longer reported as `not-uss`. `radial-gradient()` is reported as
   `not-rendered` (drawn later, X2).
 

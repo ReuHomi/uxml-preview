@@ -95,10 +95,12 @@ describe('linear-gradient() forms the Unity 6.7 manual lists', () => {
 });
 
 describe('beyond the manual: warned, never silent', () => {
-  it('a fifth stop is drawn but warned: Unity documents four (behaviour unmeasured)', () => {
+  // Replaced 2026-12-12 under the M2 decision ("확실한 4개 지금 반영"): the first version
+  // drew all five on an assumption; m2/gradient-five.json shows Unity keeps the first four.
+  it('a fifth stop is dropped and warned, as Unity 6000.7.0f1 does (m2/gradient-five.json)', () => {
     const value = 'linear-gradient(90deg, red, yellow, green, blue, black)';
     const r = draw(value);
-    expect(r.css['background-image']).toBe(value);
+    expect(r.css['background-image']).toBe('linear-gradient(90deg, red, yellow, green, blue)');
     const over = r.warnings.filter((w) => w.reason === 'invalid-value');
     expect(over).toHaveLength(1);
     expect(over[0]!.message).toMatch(/four/);
