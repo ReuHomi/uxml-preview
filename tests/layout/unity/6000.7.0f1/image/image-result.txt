@@ -1,0 +1,13 @@
+6000.7.0f1 (x:0.00, y:0.00, width:800.00, height:600.00)
+attr ScaleToFit RGBA(1.000, 1.000, 1.000, 1.000) vector=icon (UnityEngine.UIElements.VectorImage) texture= sprite= (x:0.00, y:0.00, width:32.00, height:16.00) children=0
+uss ScaleAndCrop RGBA(0.000, 0.000, 1.000, 1.000) vector=alt (UnityEngine.UIElements.VectorImage) texture= sprite= (x:0.00, y:16.00, width:48.00, height:24.00) children=0
+conflict StretchToFill RGBA(1.000, 0.000, 0.000, 1.000) vector=icon (UnityEngine.UIElements.VectorImage) texture= sprite= (x:0.00, y:40.00, width:64.00, height:64.00) children=0
+width ScaleToFit RGBA(1.000, 1.000, 1.000, 1.000) vector=icon (UnityEngine.UIElements.VectorImage) texture= sprite= (x:0.00, y:104.00, width:64.00, height:16.00) children=0
+height ScaleToFit RGBA(1.000, 1.000, 1.000, 1.000) vector=icon (UnityEngine.UIElements.VectorImage) texture= sprite= (x:0.00, y:120.00, width:32.00, height:64.00) children=0
+overlay ScaleToFit RGBA(1.000, 1.000, 1.000, 1.000) vector=icon (UnityEngine.UIElements.VectorImage) texture= sprite= (x:0.00, y:184.00, width:5.00, height:7.00) children=1
+bg ScaleToFit RGBA(1.000, 1.000, 1.000, 1.000) vector= texture= sprite= (x:0.00, y:191.00, width:0.00, height:0.00) children=0
+raster ScaleToFit RGBA(1.000, 1.000, 1.000, 1.000) vector= texture=raster (UnityEngine.Texture2D) sprite= (x:0.00, y:191.00, width:32.00, height:16.00) children=0
+rasterWidth ScaleToFit RGBA(1.000, 1.000, 1.000, 1.000) vector= texture=raster (UnityEngine.Texture2D) sprite= (x:0.00, y:207.00, width:64.00, height:16.00) children=0
+default ScaleToFit RGBA(1.000, 1.000, 1.000, 1.000) vector=icon (UnityEngine.UIElements.VectorImage) texture= sprite= (x:0.00, y:223.00, width:64.00, height:64.00) children=0
+crop ScaleAndCrop RGBA(1.000, 1.000, 1.000, 1.000) vector=icon (UnityEngine.UIElements.VectorImage) texture= sprite= (x:0.00, y:287.00, width:64.00, height:64.00) children=0
+none ScaleToFit RGBA(1.000, 1.000, 1.000, 1.000) vector= texture= sprite= (x:0.00, y:351.00, width:0.00, height:0.00) children=0
