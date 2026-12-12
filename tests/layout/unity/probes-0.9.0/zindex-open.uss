@@ -1,0 +1,8 @@
+/* Shared by the 0.9.0 pixel probes. */
+#stage { flex-direction: row; flex-wrap: wrap; width: 400px; background-color: rgb(255, 255, 255); align-items: flex-start; align-content: flex-start; }
+.box { width: 80px; height: 40px; margin: 8px; flex-shrink: 0; }
+.half { height: 20px; }
+#canary { width: 33px; height: 3px; }
+.pair { width: 80px; height: 40px; margin: 8px; flex-shrink: 0; }
+.layer { position: absolute; left: 0; top: 0; width: 80px; height: 40px; }
+.fill { width: 80px; height: 40px; }

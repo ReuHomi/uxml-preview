@@ -4,10 +4,14 @@
  * Layout is Yoga's; this file only handles what a box looks like once its
  * rectangle is known. Two rules matter more than the rest:
  *
- *   - `z-index` is never emitted. USS has no such property, and overlap is
- *     decided by sibling order with later siblings on top. The painter nests
- *     elements in tree order, which reproduces that exactly. Emitting a
- *     z-index would silently diverge from Unity the moment anything overlaps.
+ *   - Without `z-index`, overlap is decided by sibling order with later
+ *     siblings on top; the painter nests elements in tree order, which
+ *     reproduces that. From 6.7 a positive `z-index` is emitted as CSS: the
+ *     6000.7.0f1 dump (m2/zindex.json) lifts a child over its parent's later
+ *     sibling, which is what CSS does when no ancestor has a z-index. A
+ *     negative one is never emitted: CSS would drop it under its parent's
+ *     background. The painter orders it first among its siblings instead
+ *     (`zIndexOf`, paint.ts).
  *   - `box-sizing: border-box` is emitted unconditionally, because USS behaves
  *     that way with or without a declaration.
  */
@@ -199,6 +203,12 @@ function isColor(text: string): boolean {
 }
 const STOP_POSITION = /^-?(\d+\.?\d*|\.\d+)(%|px)$/;
 
+/** The integer `z-index` of a style; 0 for `auto`, unset or a value that is not an integer. */
+export function zIndexOf(style: ComputedStyle): number {
+  const raw = style.get('z-index')?.value?.trim();
+  return raw !== undefined && /^-?\d+$/.test(raw) ? Number(raw) : 0;
+}
+
 /**
  * Purpose:      give every stop an explicit % position by the CSS rule (first 0%,
  *               last 100%, a position below an earlier one is raised to it, runs
@@ -364,6 +374,10 @@ export function toCss(
     if (parsed?.kind === 'px') out[property] = `${parsed.value * size / 100}px`;
   }
 
+  // USS 6.7 (m2/zindex.json): see the file header. 0 is left out too: in CSS it
+  // starts a stacking context, which nothing measured shows Unity doing.
+  const z = zIndexOf(style);
+  if (z > 0) out['z-index'] = String(z);
   if (value('display') === 'none') out['display'] = 'none';
   if (value('overflow') === 'hidden') out['overflow'] = 'hidden';
 
