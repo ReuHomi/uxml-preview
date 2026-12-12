@@ -189,8 +189,8 @@ Unity 6.7의 그리드·애니메이션 속성과 `box-shadow`, `-unity-curvatur
 `not-rendered`로 알리고 USS 원문을 보존한다. 그리드는 flex로 배치하고 그리드 경고에
 `affectsLayout: true`를 표시한다. 클립은 재생하지 않는다.
 Unity 6.7은 선형·방사형 배경 그라디언트를 받는다. 0.9.0부터 `linear-gradient()`를 그리고
-6.0·6.3에서는 경고 아이콘이 된다는 `version-dependent` 경고를 남긴다. 정지점 5개 이상과 매뉴얼에 없는 형식은
-`invalid-value`로 알린다(미측정). `radial-gradient()`는 아직 `not-rendered`다.
+6.0·6.3에서는 경고 아이콘이 된다는 `version-dependent` 경고를 남긴다. 정지점 5개 이상(앞의 4개만 그림, 6000.7.0f1 실측)과
+매뉴얼에 없는 형식은 `invalid-value`로 알린다. `radial-gradient()`도 0.9.0부터 그린다(6000.7.0f1 실측, `circle`은 원).
 
 단위: `em` `rem` `vh` `vw` `vmin` `vmax` `pt` `cm` `in` `calc()`
 
