@@ -75,7 +75,7 @@ describe('at.url and at.from on every USS location', () => {
   it('template sheets: the strings resolveImport received, through @import too', () => {
     const files: Record<string, string> = {
       'Parts/T.uxml': U('<Style src="t.uss" /><ui:VisualElement name="tv" class="tc" />'),
-      't.uss': '@import "u.uss";\n.tc { box-shadow: 1px 1px red; }',
+      't.uss': '@import "u.uss";\n.tc { -unity-curvature: 1px 1px red; }',
       'u.uss': '.tc { color: red',
     };
     const resolve = (url: string): string | null => files[url] ?? null;
@@ -84,7 +84,7 @@ describe('at.url and at.from on every USS location', () => {
     });
     const result = draw(doc);
     try {
-      const shadow = result.warnings.find((w) => w.subject?.kind === 'property' && w.subject.property === 'box-shadow');
+      const shadow = result.warnings.find((w) => w.subject?.kind === 'property' && w.subject.property === '-unity-curvature');
       expect(ussAt(shadow)).toMatchObject({ url: 't.uss', from: 'Parts/T.uxml' });
       const malformed = result.warnings.find((w) => w.kind === 'malformed');
       expect(ussAt(malformed)).toMatchObject({ url: 'u.uss', from: 't.uss' });
@@ -111,14 +111,14 @@ describe('nodes: the elements a declaration reached', () => {
   it('a rule-level property warning lists every matched element; an unmatched rule lists none', () => {
     const doc = parse(
       U('<ui:VisualElement name="a" class="x" /><ui:VisualElement name="m" /><ui:VisualElement name="b" class="x" />'),
-      '.x { box-shadow: 1px 1px red; }\n.nothing { box-shadow: 2px 2px red; }',
+      '.x { -unity-curvature: 1px 1px red; }\n.nothing { -unity-curvature: 2px 2px red; }',
     );
     const result = draw(doc);
     try {
       const root = result.document!.root;
       const [a] = idsNamed(root, 'a');
       const [b] = idsNamed(root, 'b');
-      const shadows = result.warnings.filter((w) => w.subject?.kind === 'property' && w.subject.property === 'box-shadow');
+      const shadows = result.warnings.filter((w) => w.subject?.kind === 'property' && w.subject.property === '-unity-curvature');
       expect(shadows).toHaveLength(2);
       const onX = shadows.find((w) => w.subject?.kind === 'property' && w.subject.value === '1px 1px red')!;
       const onNothing = shadows.find((w) => w.subject?.kind === 'property' && w.subject.value === '2px 2px red')!;
@@ -151,7 +151,7 @@ describe('nodes: the elements a declaration reached', () => {
   it('a template sheet rule reaches the clone in every instance', () => {
     const files: Record<string, string> = {
       'T.uxml': U('<Style src="t.uss" /><ui:VisualElement name="tv" class="tc" />'),
-      't.uss': '.tc { box-shadow: 1px 1px red; }',
+      't.uss': '.tc { -unity-curvature: 1px 1px red; }',
     };
     const doc = parse(U('<ui:Template name="T" src="T.uxml" /><ui:Instance template="T" /><ui:Instance template="T" />'), undefined, {
       resolveImport: (u) => files[u] ?? null,
@@ -160,7 +160,7 @@ describe('nodes: the elements a declaration reached', () => {
     try {
       const clones = idsNamed(result.document!.root, 'tv');
       expect(clones).toHaveLength(2);
-      const shadow = result.warnings.filter((w) => w.subject?.kind === 'property' && w.subject.property === 'box-shadow');
+      const shadow = result.warnings.filter((w) => w.subject?.kind === 'property' && w.subject.property === '-unity-curvature');
       expect(shadow).toHaveLength(1);
       expect(shadow[0]!.nodes).toEqual(clones);
     } finally {
