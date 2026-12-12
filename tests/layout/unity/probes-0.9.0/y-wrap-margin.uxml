@@ -1,0 +1,41 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- Y: the leading cross-axis margin of a child in a flex-wrap container.
+     yoga-layout 3.2.1 drops it when the child resolves to flex-start (CalculateLayout.cpp, multi-line pass,
+     case FlexStart uses the inset, not the margin). The M2 stage dumps show that Unity applies it (8 px).
+     Boxes only. No text, so no measurement depends on the font. -->
+<ui:VisualElement name="stage">
+  <ui:VisualElement name="row-start" class="row wrap">
+    <ui:VisualElement name="rs-a" />
+    <ui:VisualElement name="rs-b" />
+    <ui:VisualElement name="rs-c" />
+  </ui:VisualElement>
+  <ui:VisualElement name="col-start" class="wrap">
+    <ui:VisualElement name="cs-a" />
+    <ui:VisualElement name="cs-b" />
+    <ui:VisualElement name="cs-c" />
+  </ui:VisualElement>
+  <ui:VisualElement name="self-start" class="row wrap">
+    <ui:VisualElement name="ss-a" />
+    <ui:VisualElement name="ss-b" />
+  </ui:VisualElement>
+  <ui:VisualElement name="single" class="row wrap">
+    <ui:VisualElement name="sg-a" />
+  </ui:VisualElement>
+  <ui:VisualElement name="reverse" class="row">
+    <ui:VisualElement name="rv-a" />
+    <ui:VisualElement name="rv-b" />
+  </ui:VisualElement>
+  <ui:VisualElement name="center" class="row wrap">
+    <ui:VisualElement name="ce-a" />
+    <ui:VisualElement name="ce-b" />
+  </ui:VisualElement>
+  <ui:VisualElement name="inset" class="row wrap">
+    <ui:VisualElement name="in-a" />
+    <ui:VisualElement name="in-b" />
+  </ui:VisualElement>
+  <ui:VisualElement name="nowrap" class="row">
+    <ui:VisualElement name="nw-a" />
+  </ui:VisualElement>
+</ui:VisualElement>
+<ui:VisualElement name="canary" />
+</ui:UXML>
