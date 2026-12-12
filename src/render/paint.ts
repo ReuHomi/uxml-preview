@@ -199,7 +199,6 @@ export function paint(
     const face = font?.faceInfo ?? (font === undefined ? defaultFace(text)
       : hostFontFace(options.document, font.family, style.get('-unity-font-style')?.value));
     const size = parseLength(style.get('font-size')?.value ?? '12px').length;
-    el.style.fontFamily = fontList(font?.family, face);
     const fs = size?.kind === 'px' || size?.kind === 'percent' ? size.value : 12;
     const glyphHeight = fs * (face.ascentLine - face.descentLine) / face.pointSize;
     const whiteSpace = style.get('white-space')?.value || 'normal';
@@ -208,6 +207,7 @@ export function paint(
     const singleLine = (whiteSpace === 'nowrap' || whiteSpace === 'pre') && !text.includes('\n');
     const advance = singleLine && font === undefined ? glyphHeight
       : fs * lineAdvance(face, isStandard(style)) / face.pointSize;
+    el.style.fontFamily = fontList(font?.family, face);
     el.style.lineHeight = `${advance}px`;
     el.style.fontKerning = isStandard(style) ? 'none' : 'normal';
     // Measured: r1w-wrap / r1w-wrap2, bundle A plan §33: oversized
