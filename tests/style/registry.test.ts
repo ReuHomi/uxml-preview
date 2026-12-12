@@ -34,7 +34,8 @@ describe('registry data', () => {
     expect(upTo('6000.0')).toBe(USS_PROPERTY_SOURCE.counts['6000.0']);
     expect(upTo('6000.3')).toBe(USS_PROPERTY_SOURCE.counts['6000.3']);
     expect(upTo('6000.6')).toBe(USS_PROPERTY_SOURCE.counts['6000.6']);
-    expect(USS_PROPERTY_SOURCE.counts).toEqual({ '6000.0': 95, '6000.3': 99, '6000.6': 102 });
+    expect(upTo('6000.7')).toBe(127);
+    expect(USS_PROPERTY_SOURCE.counts).toEqual({ '6000.0': 95, '6000.3': 99, '6000.6': 102, '6000.7': 127 });
   });
 
   it('has no duplicate names', () => {
@@ -87,6 +88,22 @@ describe('registry data', () => {
   // What can change a box in Unity, typed from the reasoning in each row's
   // basis rather than read back from the registry.
   const UNITY_LAYOUT = [
+    'column-gap',
+    'gap',
+    'grid-auto-columns',
+    'grid-auto-flow',
+    'grid-auto-rows',
+    'grid-column',
+    'grid-column-end',
+    'grid-column-start',
+    'grid-row',
+    'grid-row-end',
+    'grid-row-start',
+    'grid-template-columns',
+    'grid-template-rows',
+    'justify-items',
+    'justify-self',
+    'row-gap',
     'align-content', 'align-items', 'align-self', 'display', 'flex', 'flex-basis', 'flex-direction',
     'flex-grow', 'flex-shrink', 'flex-wrap', 'justify-content', 'position', 'width', 'height',
     'min-width', 'min-height', 'max-width', 'max-height', 'top', 'right', 'bottom', 'left',
@@ -98,6 +115,12 @@ describe('registry data', () => {
     '-unity-text-generator', '-unity-text-auto-size',
   ];
   const NOT_IN_A_SETTLED_FRAME = [
+    'animation',
+    'animation-delay',
+    'animation-direction',
+    'animation-duration',
+    'animation-iteration-count',
+    'animation-name',
     'cursor', 'transition', 'transition-delay', 'transition-duration', 'transition-property',
     'transition-timing-function', 'animation-play-state', '-unity-animation-clip',
   ];
@@ -153,6 +176,31 @@ interface Sample {
  * something in one of the two scenes below if the renderer reads it at all.
  */
 const SAMPLES: Readonly<Record<string, Sample>> = {
+  'animation': { value: 'none' },
+  'animation-delay': { value: '0.1s' },
+  'animation-direction': { value: 'reverse' },
+  'animation-duration': { value: '0.5s' },
+  'animation-iteration-count': { value: '3' },
+  'animation-name': { value: 'none' },
+  'box-shadow': { value: '1px 1px red' },
+  'column-gap': { value: '5px' },
+  'gap': { value: '5px' },
+  'grid-auto-columns': { value: '30px' },
+  'grid-auto-flow': { value: 'column' },
+  'grid-auto-rows': { value: '20px' },
+  'grid-column': { value: '1 / 3' },
+  'grid-column-end': { value: '3' },
+  'grid-column-start': { value: '1' },
+  'grid-row': { value: '1 / 3' },
+  'grid-row-end': { value: '3' },
+  'grid-row-start': { value: '1' },
+  'grid-template-columns': { value: '1fr 2fr' },
+  'grid-template-rows': { value: '30px 40px' },
+  'justify-items': { value: 'center' },
+  'justify-self': { value: 'center' },
+  'row-gap': { value: '5px' },
+  '-unity-curvature': { value: '30deg' },
+  'z-index': { value: '3' },
   'align-content': { value: 'center', context: 'flex-wrap: wrap; height: 50px;' },
   'align-items': { value: 'center' },
   'align-self': { value: 'center' },
@@ -276,13 +324,10 @@ const NOT_USS: ReadonlyArray<{ name: string; value: string; replacements?: reado
   { name: 'font-style', value: 'italic', replacements: ['-unity-font-style'] },
   { name: 'text-align', value: 'center', replacements: ['-unity-text-align'] },
   { name: 'transform', value: 'rotate(10deg)', replacements: ['translate', 'rotate', 'scale'] },
-  { name: 'gap', value: '5px' },
-  { name: 'row-gap', value: '5px' },
-  { name: 'column-gap', value: '5px' },
   { name: 'overflow-wrap', value: 'anywhere' },
   { name: 'word-break', value: 'break-all' },
-  { name: 'box-shadow', value: '1px 1px red' },
-  { name: 'z-index', value: '3' },
+  { name: 'grid-template-areas', value: '"a b"' },
+  { name: 'animation-timing-function', value: 'ease' },
   { name: 'line-height', value: '20px' },
   { name: 'colour', value: 'red' },
   { name: '-unity-foo', value: '1' },

@@ -31,7 +31,7 @@ UI Toolkit은 버전마다 지원 범위가 넓어지고 있어서 기억에 의
 
 - **A — 그대로** 옮겨진다. 이름만 바뀌거나 동일
 - **B — 대체** 다른 방식으로 비슷한 결과를 낸다. 사용자에게 "조금 달라진다"로 보고
-- **C — 불가** USS에 없다(Unity 6.6까지의 공식 표 기준). C#으로 새로 만들거나 이미지로 굽거나 포기
+- **C — 불가** Unity 6.7의 USS에 없다. C#이나 이미지로 대체한다.
 - **D — 구조 변경** 마크업 구조를 바꿔야 한다
 
 ---
@@ -57,7 +57,7 @@ UXML 네임스페이스는 보통 `ui:` (`<ui:VisualElement>`). 프로젝트 관
 | `details` / `summary` | `Foldout` | A | 대응이 좋다. 접힘 동작 내장 |
 | 스크롤 컨테이너 (`overflow: auto`) | `ScrollView` | D | 전용 요소로 교체 |
 | 긴 반복 목록 | `ListView` | D | 수백 개 이상이면 성능상 필요 |
-| `table`, `tr`, `td` | `VisualElement` 중첩 | D | grid 없음(6.6까지). flex로 행/열 구성 |
+| `table`, `tr`, `td` | `VisualElement` 중첩 | D | Unity 6.7에서 grid 배치 가능. 미리보기에서는 flex 사용 |
 | `svg` (인라인) | — | C | 벡터 미지원. PNG로 구워야 함 |
 | `canvas` | — | C | |
 | `iframe`, `video`, `audio` | — | C | |
@@ -76,13 +76,13 @@ UXML 네임스페이스는 보통 `ui:` (`<ui:VisualElement>`). 프로젝트 관
 | `display: flex` | 기본값 | A | 모든 요소가 flex |
 | `display: none` | `display: none` | A | |
 | `display: block`, `inline`, `inline-block` | — | C | 개념 없음. flex로 재구성 |
-| `display: grid` | — | C | **grid 없음** (Unity 6.6까지. 6.7 LTS 출시 시 재검토). flex 중첩으로 재구성 |
+| `display: grid` | 동일 (6.7+) | A | 미리보기는 flex로 배치하고 경고한다 |
 | `flex-direction` | 동일 | A | **기본값이 column (CSS는 row)** |
 | `flex-grow`, `flex-shrink`, `flex-basis`, `flex` | 동일 | A | |
 | `align-items`, `align-self`, `align-content` | 동일 | A | |
 | `justify-content` | 동일 | A | `space-evenly`는 6000.0.40f1·6000.3.25f1에서 동작한다(측정) |
 | `flex-wrap` | 동일 | A | |
-| `gap`, `row-gap`, `column-gap` | — | C | **Unity 6.6까지의 공식 표에 없다**(6.7 베타에 추가). 자식 margin으로 대체 |
+| `gap`, `row-gap`, `column-gap` | 동일 (6.7+) | A | 미리보기는 간격을 생략하고 배치 경고를 남긴다 |
 | `position: relative`, `absolute` | 동일 | A | |
 | `position: fixed`, `sticky` | — | C | absolute + 부모 구조로 대체 |
 | `top`, `right`, `bottom`, `left` | 동일 | A | |
@@ -91,7 +91,7 @@ UXML 네임스페이스는 보통 `ui:` (`<ui:VisualElement>`). 프로젝트 관
 | `overflow: hidden` | 동일 | A | |
 | `overflow: auto`, `scroll` | — | D | `ScrollView`로 교체 |
 | `float`, `clear` | — | C | flex로 재구성 |
-| `z-index` | — | D | **없음** (Unity 6.6까지. 6.7 LTS 출시 시 재검토). 형제 순서로 결정. 뒤에 올수록 위 |
+| `z-index` | 동일 (6.7+) | A | 미리보기의 겹침은 형제 순서를 따른다 |
 | `aspect-ratio` | 동일 (6.3+) | B | 6.0에는 없다. 이 미리보기는 레이아웃에 반영한다(6000.3.25f1과 대조, 측정) |
 | `box-sizing` | 항상 border-box 동작 | A | 선언 불필요 |
 
@@ -107,7 +107,7 @@ UXML 네임스페이스는 보통 `ui:` (`<ui:VisualElement>`). 프로젝트 관
 | `border-radius` | 동일 | A | 모서리별 지정 가능 |
 | `opacity` | 동일 | A | |
 | `visibility` | 동일 | A | |
-| `box-shadow` | — | C | **미지원.** 그림자를 이미지에 굽거나 9-slice 배경으로 |
+| `box-shadow` | 동일 (6.7+) | B | 미리보기는 그림자를 그리지 않는다 |
 | `text-shadow` | 동일 | A | 6.0부터 USS 속성(상속됨). 이 미리보기는 그리지 않는다. 외곽선은 `-unity-text-outline-*` |
 | `filter`, `backdrop-filter` | 동일 (6.3+ / 6.6+) | B | 그 이전 버전에서는 이미지로 굽기. **6000.0에 `filter`를 쓰면 그 요소부터 뒤의 스타일이 전부 멈춘다**(측정). 이 미리보기는 그리지 않는다 |
 | `mix-blend-mode`, `background-blend-mode` | — | C | 미지원. 셰이더 영역 |
@@ -151,7 +151,7 @@ Unity가 모르는 태그(`<ruby>` 등)는 어느 쪽이든 글자로 그린다.
 | `background-size` | 동일 (`cover`/`contain`) | A | 6000.0부터 있음 |
 | `background-position`, `background-repeat` | 동일 | A | 6000.0부터 있음 |
 | 다중 배경 (`,`로 나열) | — | C | 하나만. 요소를 겹쳐서 대체 |
-| `linear-gradient()` | — | C | Unity 6.6까지의 공식 표에 없다. 쓰면 Unity가 경고 아이콘을 그린다(측정). 이미지로 굽는다 |
+| `linear-gradient()`, `radial-gradient()` | `background-image` (6.7+) | B | 미리보기는 아직 이전 버전의 값 경고를 낸다 |
 | 9-slice 늘리기 | `-unity-slice-left/right/top/bottom` | A | CSS `border-image` 대응 |
 | 이미지 색조 | `-unity-background-image-tint-color` | A | CSS에 대응 없음. 유용함 |
 
@@ -247,7 +247,7 @@ transition을 걸면 매 프레임 레이아웃을 다시 계산해서 프레임
 | `transition` + 부모 hover로 자손 변화 (`.card:hover .icon`) | A | 그대로 |
 | `transition` + JS 클래스 토글 | A | **최적 패턴.** 클래스 토글만 C#으로 |
 | `transition-delay` 순차 등장 | B | `:nth-child`가 없어 각 항목에 클래스 부여 |
-| `@keyframes` + `animation` | C | **미지원.** 정적 상태로 이관 + C# 할 일 |
+| `@keyframes` + `animation` | B | Unity 6.7의 UI Animation Clip과 `animation` 속성으로 옮긴다 |
 | 무한 루프 (스피너, 펄스, 흔들림) | C | C# 또는 애니메이션 에셋 |
 | `steps()` 스프라이트 프레임 | C | C#으로 프레임 교체 |
 | `:checked ~` 체크박스 핵 | C | `Foldout`/`Toggle` + C# |
@@ -255,8 +255,7 @@ transition을 걸면 매 프레임 레이아웃을 다시 계산해서 프레임
 | 스크롤 연동 애니메이션 | C | C# |
 | `@starting-style`, `view-transition` | C | C# |
 
-**핵심**: USS에는 `@keyframes`가 없다 (Unity 6.6까지. 6.7 LTS 출시 시 재검토). 트랜지션만 있다. 그래서 **"상태 A에서
-상태 B로의 전환"은 잘 되고, "혼자 계속 움직이는 것"은 안 된다.**
+Unity 6.7은 `animation-name`으로 UI Animation Clip을 지정한다. 미리보기는 클립을 재생하지 않는다.
 
 **변환 시 권장 구조**: 모든 상태 변화를 클래스 토글로 표현한다.
 `element.ToggleInClassList("is-open")` 한 줄이 USS 트랜지션을 발동시킨다.
@@ -339,14 +338,14 @@ USS 쪽에서 해결된다. 이것도 C# 할 일에 적는다.
 1. **`flex-direction` 기본값** — CSS는 row, USS는 column. 명시 안 된 모든
    컨테이너에 `flex-direction: row`를 박는다. **1순위 실패 원인.**
 2. **맨몸 텍스트 노드** — `Label`로 감싸지 않으면 아무것도 안 보인다.
-3. **`z-index` 의존** — 겹침 순서가 형제 순서로 결정된다. 마크업 순서를 바꿔야 한다.
+3. **`z-index` 의존** — 미리보기에서는 형제 순서에 따라 겹친다. Unity 6.7에서 최종 순서를 확인한다.
 4. **트랜지션이 안 먹음** — 시작값이 `auto`이거나 단위가 안 맞는다.
 5. **폰트가 기본 폰트로 나옴** — `font-family` 대신 `-unity-font-definition`에
    폰트 에셋을 지정해야 한다.
 6. **`display: block` 잔존** — 무시되거나 오류. 제거한다.
 7. **레이아웃 속성 트랜지션** — 동작하지만 프레임이 떨어진다. transform으로 교체.
 8. **스크롤이 안 됨** — `overflow: auto`가 아니라 `ScrollView` 요소가 필요하다.
-9. **`gap` 무시** — Unity 6.6까지의 USS에 없다(6.7 베타에 추가). 자식 margin으로 대체.
+9. **`gap` 누락** — 미리보기에서 발생한다. Unity 6.7에서 간격을 다시 확인한다.
 10. **`%` 크기가 안 먹음** — 부모에 명시적 크기가 없으면 계산되지 않는다.
 
 ---
