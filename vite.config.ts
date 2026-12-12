@@ -20,6 +20,7 @@ export default defineConfig(({ command }) => ({
       // own `exports` subpath so the main entry stays browser-safe.
       entry: {
         index: resolve(here, 'src/index.ts'),
+        svg: resolve(here, 'src/svg.ts'),
         'unity-project/index': resolve(here, 'src/unity-project/index.ts'),
       },
       name: 'UxmlPreview',
@@ -30,6 +31,7 @@ export default defineConfig(({ command }) => ({
     emptyOutDir: true,
     rollupOptions: {
       external: [
+        'saxes',
         // yoga-layout is a declared dependency, so consumers install it
         // themselves. Bundling it inlines a base64 WebAssembly blob and would
         // ship a second copy to anyone already using Yoga.

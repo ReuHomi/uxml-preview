@@ -1019,3 +1019,7 @@ S1 전체(Step 1~6)를 한 세션에 끝냈다. 커밋 25개, 테스트 228 → 
   GitHub 릴리스 "v0.6.1 — Japanese and Chinese text, first". Pages 배포 확인(번들에 `enable-rich-text` 경고·`6–87px` 문구).
 - 릴리스 노트에 0.6.0 노트의 정정을 넣었다: Unity도 `white-space: pre`를 폭에 맞춰 줄바꿈하지 않는다(증거는 0.7.0과 함께).
 - 노출된 npm 토큰의 폐기를 사용자에게 권했다(확인하지 않음).
+
+## 2026-12-12 · S1 · Static SVG preparation
+
+Added the optional uxml-preview/svg entry. The host can check a local SVG and obtain an image URL, size information, or a refusal. The main entry has no XML parser. The existing 15 test files that mention image paths or controls need no changes. Type check, build, and 1,682 tests passed. One test was skipped. All three test mutations failed as expected. Chrome reproduced 120 source icons at 12, 24 and 48 pixels without a pixel change. This test compared two browser images. Unity 6000.7.0f1 could not connect to the license client. Unity measurements remain open.
