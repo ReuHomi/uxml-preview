@@ -21,7 +21,7 @@
  *   `-unity-text-generator: standard` reaches the text by inheritance: the text is measured as standard.
  *   Written on the element itself it already does not fire; inheritance must be the same.
  * T5 — a `-unity-text-generator` value that is neither `standard` nor `advanced` is warned
- *   (invalid-value) and does not replace the theme's generator (runtime: standard, editor: advanced).
+ *   (invalid-value) and does not replace the theme's generator (Advanced on both default panels).
  * T10 — a host FaceInfo with a non-positive pointSize cannot be used (the height formula divides by it;
  *   it gave NaN). It is warned (invalid-value) and the text is measured as if no FaceInfo were given.
  */
@@ -127,7 +127,7 @@ describe('T4 — an inherited author generator counts as the author\'s', () => {
 });
 
 describe('T5 — an unknown -unity-text-generator value', () => {
-  for (const [theme, expected] of [['runtime', 'standard'], ['editor', 'advanced']] as Array<[Theme, string]>) {
+  for (const [theme, expected] of [['runtime', 'advanced'], ['editor', 'advanced']] as Array<[Theme, string]>) {
     it(`${theme}: warned as invalid-value, and the theme's ${expected} stands`, () => {
       const seen: TextContext[] = [];
       const measure: MeasureText = (text, context, w) => { seen.push(context); return fixed(text, context, w); };

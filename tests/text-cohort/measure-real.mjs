@@ -96,7 +96,9 @@ const draw = (uxml, theme, partText, paintedOf, uss = '') => page.evaluate(async
   // Unity's default font has Inter's FaceInfo (NotInter on the runtime panel); a probe class names another font.
   // On :root, so it is inherited like Unity's panel default: a `*` rule would hit a TextField's inner text
   // directly and override the font the field inherits (r1w-long kotf).
-  const r = core.render(core.parse(uxml, `:root { -unity-font-definition: url("project://database/Assets/Fonts/Inter-Regular.ttf"); } ${uss}`), host,
+  // The reference dumps predate the 6.7 runtime switch to Advanced.
+  const generator = theme === 'runtime' ? '-unity-text-generator: standard;' : '';
+  const r = core.render(core.parse(uxml, `:root { ${generator} -unity-font-definition: url("project://database/Assets/Fonts/Inter-Regular.ttf"); } ${uss}`), host,
     { theme, size: { width: 800, height: 600 }, resolveFont: (path) => {
       const file = Object.keys(fonts).find((k) => path.endsWith(k)) ?? 'Inter-Regular.ttf';
       return { family: fonts[file].family, faceInfo: fonts[file].face };

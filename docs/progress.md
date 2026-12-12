@@ -6,6 +6,8 @@
 
 ## 현재 위치
 
+**2026-12-12 · 0.9.0 T** — 6000.7.0f1 런타임의 기본 생성기를 Advanced로 변경했다. 기본 글꼴 높이와 공백 처리, TextCore 1.2.0 판독을 실측으로 확인했다. 런타임 좌표 일치는 1,056개에서 1,121개로 늘었다(전체 1,148개, 오차 0.5px 이내). 6.3 회귀값은 별도로 1,122/1,148이다. 혼합 문자와 여러 줄에서 남은 높이 오차 및 재현 절차는 tests/layout/unity/6000.7.0f1/README.md에 기록했다.
+
 **2026-12-12 · 0.9.0 M** — 6000.7.0f1 런타임 패널에서 46개 화면을 두 번 측정해 이름 있는 요소 371개의 좌표가 같음을 확인했다. 좌표 비교 42개 화면에서 1,056/1,148개 값이 일치했다. 6.3 회귀 기준과 에디터 수치는 별개다. 기본 글꼴과 텍스트 생성기 차이는 tests/layout/unity/6000.7.0f1/README.md에 기록했다.
 
 **0.8.0 문서·놀이터·홍보 GIF (2026-11-18, 같은 브랜치, 푸시, 머지 안 함).** README 네 언어에 0.8.0 줄·`readFontAsset` 예시·새 GIF 경로, supported·accuracy·uss-vs-css(영·한)·CONTRIBUTING 갱신(accuracy의 `tf-trail` 미리보기 42 → Inter로 다시 재 43). 놀이터 첫 두 예제를 0.8.0으로(공백·생성기, Unity 글꼴 에셋으로 줄 높이 — 픽스처를 `?raw`로 싣고 `readFontAsset`으로 resolveFont), 함정 예제 둘을 하나로. `KNOWN_FONT_ASSET_FORMATS`를 Node 의존이 없는 `font-asset.ts`로 옮기고 index에서 다시 내보냄. 홍보 GIF `docs/media/promo-0.8.0.gif`(EffectCraft, `Documents/uxml-preview-promo-0.8.0`) — 0.7.0 연출 유지, 0.8.0 라이브러리로 조각을 다시 찍음(현재 Chrome에서 글 폭 1~3px 차이), 버전 표기·끝 카드("reads Unity font assets"). `playground.png` 새로 찍음. `promo-0.7.0.gif`는 지난 릴리스 노트가 가리킬 수 있어 남김.

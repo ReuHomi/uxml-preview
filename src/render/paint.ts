@@ -1,4 +1,4 @@
-import { CJK_BREAK, EDITOR_DEFAULT_FACE_INFO, fontList, hostFontFace } from './measure';
+import { CJK_BREAK, EDITOR_DEFAULT_FACE_INFO, fontList, hostFontFace, lineAdvance, runtimeFace } from './measure';
 import type { Theme } from '../controls/theme';
 import type { FaceInfo } from './measure';
 /**
@@ -135,7 +135,7 @@ export function paint(
     // Measured: tests/text-cohort/unity-runtime/; bundle A plan §29 — match measured glyph widths.
     host.style.fontKerning = isStandard(style) ? 'none' : 'normal';
     const font = options.fonts?.get(style);
-    const face = font?.faceInfo ?? (font === undefined ? EDITOR_DEFAULT_FACE_INFO
+    const face = font?.faceInfo ?? (font === undefined ? defaultFace(text)
       : hostFontFace(options.document, font.family, style.get('-unity-font-style')?.value));
     const size = parseLength(style.get('font-size')?.value ?? '12px').length;
     const leading = isStandard(style)
@@ -194,20 +194,24 @@ export function paint(
       el.style.setProperty('justify-content', 'flex-start');
     }
     const font = options.fonts?.get(style);
-    el.style.fontFamily = fontList(font?.family);
     // Unity line advances: bundle A §29/31. CSS centres glyphs in its line
     // box; remove that leading so line zero begins at the measured content top.
-    const face = font?.faceInfo ?? (font === undefined ? EDITOR_DEFAULT_FACE_INFO
+    const face = font?.faceInfo ?? (font === undefined ? defaultFace(text)
       : hostFontFace(options.document, font.family, style.get('-unity-font-style')?.value));
     const size = parseLength(style.get('font-size')?.value ?? '12px').length;
+    el.style.fontFamily = fontList(font?.family, face);
     const fs = size?.kind === 'px' || size?.kind === 'percent' ? size.value : 12;
     const glyphHeight = fs * (face.ascentLine - face.descentLine) / face.pointSize;
-    const advance = isStandard(style) ? fs * (face.lineHeight ?? face.ascentLine - face.descentLine) / face.pointSize : glyphHeight;
+    const whiteSpace = style.get('white-space')?.value || 'normal';
+    // A single line has no interline leading. An extra shrinkable flex child
+    // would also move the start of a centered, overflowing Button to the right.
+    const singleLine = (whiteSpace === 'nowrap' || whiteSpace === 'pre') && !text.includes('\n');
+    const advance = singleLine && font === undefined ? glyphHeight
+      : fs * lineAdvance(face, isStandard(style)) / face.pointSize;
     el.style.lineHeight = `${advance}px`;
     el.style.fontKerning = isStandard(style) ? 'none' : 'normal';
     // Measured: r1w-wrap / r1w-wrap2, bundle A plan §33: oversized
     // words break between characters, matching createDefaultMeasureText.
-    const whiteSpace = style.get('white-space')?.value || 'normal';
     if (whiteSpace === 'normal' || whiteSpace === 'pre-wrap') el.style.overflowWrap = 'anywhere';
     const preserveSpaces = isStandard(style) && !innerInput &&
       (whiteSpace === 'normal' || whiteSpace === 'nowrap');
@@ -273,9 +277,12 @@ export function paint(
     return origin?.kind === 'rule' || origin?.kind === 'inline';
   }
 
+  function defaultFace(text: string): FaceInfo {
+    return options.theme === 'editor' ? EDITOR_DEFAULT_FACE_INFO : runtimeFace(text);
+  }
+
   function isStandard(style: ComputedStyle): boolean {
-    const generator = style.get('-unity-text-generator')?.value;
-    return generator === 'standard' || (generator !== 'advanced' && options.theme !== 'editor');
+    return style.get('-unity-text-generator')?.value === 'standard';
   }
 
   function build(

@@ -29,7 +29,7 @@ import type {
 } from '../model/types';
 import { uxmlBoolean, implicitClassesOf, partParentIndex, partTextOf, resolveControl, supportedControlNames } from '../controls/registry';
 import type { Theme } from '../controls/theme';
-import { DEFAULT_THEME, THEME_SHEETS, THEME_UNITY_VERSIONS } from '../controls/theme';
+import { DEFAULT_THEME, RUNTIME_TEXT_VERSION, THEME_SHEETS, THEME_UNITY_VERSIONS } from '../controls/theme';
 import { parseUss } from '../parser/uss';
 import { attributeValueStart, parseDeclarationList } from '../parser/uss';
 import { expandShorthand, isInherited } from './properties';
@@ -734,7 +734,8 @@ function collectCandidates(
                 kind: 'builtin-theme',
                 selector: themeSelectorText(flat.rule, prepared.theme),
                 property,
-                unityVersion: THEME_UNITY_VERSIONS[prepared.theme],
+                unityVersion: prepared.theme === 'runtime' && property === '-unity-text-generator'
+                  ? RUNTIME_TEXT_VERSION : THEME_UNITY_VERSIONS[prepared.theme],
               }
             : {
                 kind: 'rule',

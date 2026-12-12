@@ -62,13 +62,13 @@ it('the first example a visitor sees is a 0.8.0 one', () => {
 });
 
 describe('New in 0.8.0: spaces follow the text generator', () => {
-  it('the runtime (Standard) Label keeps a run of spaces; an Advanced one collapses it', () => {
+  it('explicit Standard keeps a run of spaces and the 6.7 runtime default collapses it', () => {
     const e = find(/^New in 0\.8\.0: spaces/);
     const r = draw(e);
     try {
       expect(box(r, 'runs').width).toBeGreaterThan(box(r, 'plain').width);
       expect(box(r, 'adv-runs').width).toBe(box(r, 'adv-plain').width);
-      expect(e.uss).toMatch(/-unity-text-generator:\s*advanced/);
+      expect(e.uss).toMatch(/-unity-text-generator:\s*standard/);
     } finally {
       r.dispose();
     }

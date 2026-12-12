@@ -23,25 +23,39 @@ export const EDITOR_DEFAULT_FACE_INFO: FaceInfo = {
   pointSize: 90, ascentLine: 87.1875, descentLine: -21.73295, lineHeight: 108.9205,
 };
 
+// Unity 6000.7.0f1 runtime panel on Windows. Keep the host's glyph widths.
+// A single fallback face approximates mixed runs. See tests/layout/unity/6000.7.0f1/text.json.
+const ARIAL: FaceInfo = Object.freeze({
+  pointSize: 90, ascentLine: 81.47461, descentLine: -19.0722656, lineHeight: 103.491211,
+});
+const MALGUN: FaceInfo = Object.freeze({
+  pointSize: 90, ascentLine: 97.9541, descentLine: -21.75293, lineHeight: 119.707031,
+});
+
+export function runtimeFace(text: string): FaceInfo {
+  return /[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303f]/u.test(text)
+    ? MALGUN : ARIAL;
+}
+
+export function lineAdvance(face: FaceInfo, standard: boolean): number {
+  const span = face.ascentLine - face.descentLine;
+  return standard || face === ARIAL ? face.lineHeight ?? span : span;
+}
+
 export function textHeight(
   lines: number, fontSize: number, face: FaceInfo,
   paragraphBreaks = 0, paragraphSpacing = 0,
   generator: 'standard' | 'advanced' = 'advanced',
 ): number {
-  if (generator === 'standard') {
-    // Measured: tests/text-cohort/unity-runtime/; bundle A plan §29.
-    // Standard paragraph spacing is unmeasured; retain Advanced's existing term.
-    const span = face.ascentLine - face.descentLine;
-    return Math.floor(fontSize * span / face.pointSize
-      + (lines - 1) * fontSize * (face.lineHeight ?? span) / face.pointSize
-      + paragraphBreaks * paragraphSpacing * fontSize / 100) + 1;
-  }
-  // Measured on 6.3 LTS, 2026-10-16 (tests/text-cohort/unity/).
-  return Math.ceil(lines * fontSize * (face.ascentLine - face.descentLine) / face.pointSize
-    + paragraphBreaks * paragraphSpacing * fontSize / 100);
+  const standard = generator === 'standard';
+  const height = fontSize * (face.ascentLine - face.descentLine) / face.pointSize
+    + (lines - 1) * fontSize * lineAdvance(face, standard) / face.pointSize
+    + paragraphBreaks * paragraphSpacing * fontSize / 100;
+  return standard ? Math.floor(height) + 1 : Math.ceil(height);
 }
 
-export function fontList(family?: string): string {
+export function fontList(family?: string, face?: FaceInfo): string {
+  if (family === undefined && (face === ARIAL || face === MALGUN)) return 'Arial, sans-serif';
   return family === undefined ? 'sans-serif' : `${JSON.stringify(family)}, sans-serif`;
 }
 
@@ -91,9 +105,13 @@ export function createDefaultMeasureText(doc?: Document): MeasureText {
     const weight = style.fontStyle.includes('bold') ? 'bold' : 'normal';
     const italic = style.fontStyle.includes('italic') ? 'italic' : 'normal';
     const setFont = (size: number): void => {
-      if (context !== null) context.font = `${italic} ${weight} ${size}px ${fontList(style.fontFamily)}`;
+      if (context !== null) context.font = `${italic} ${weight} ${size}px ${fontList(style.fontFamily, style.faceInfo)}`;
     };
     let face = style.faceInfo;
+    if (face === ARIAL && style.textGenerator === 'advanced' && /^ +$/.test(text) &&
+        style.whiteSpace !== 'pre' && style.whiteSpace !== 'pre-wrap') {
+      return { width: 0, height: Math.ceil(style.fontSize * lineAdvance(face, false) / face.pointSize) };
+    }
     if (face === undefined && style.fontFamily !== undefined && context !== null) {
       face = hostFontFace(doc, style.fontFamily, style.fontStyle, context);
     }
@@ -109,7 +127,7 @@ export function createDefaultMeasureText(doc?: Document): MeasureText {
     };
 
     // Collapsing follows the text generator, not the version: the 6.3 editor (Advanced) collapses runs
-    // and drops leading spaces (probe-editor/spaces.json, r15-label-spaces); Standard (runtime panel,
+    // and drops leading spaces (also the 6.7 runtime default). Standard (6.3 runtime panel,
     // 6000.0 editor) keeps runs. A TextField's inner text is measured as pre / pre-wrap in yoga.ts: its box
     // counts trailing spaces on every generator (r15-tf-spaces, 49 / 43).
     // USS: Standard keeps runs and leading spaces (r15-label-spaces, spaces.json).

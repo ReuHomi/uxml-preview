@@ -143,7 +143,7 @@ Optional fields on `property`:
   - `unstyled-from-here` — that element and every element after it lose their style (earlier
     siblings keep theirs)
   - `file-inline-dropped` — every inline style in that UXML file is dropped
-- `missingGlyphs` — on `font-fallback`: the script the default font (Inter in the editor panel, NotInter-Regular in the runtime panel) has no glyphs for
+- `missingGlyphs` — on `font-fallback`: the script the default font (Inter in the editor panel, Arial SDF on the 6.7 runtime panel) has no glyphs for
   (`hangul` · `han` · `kana`)
 - `applied` — reserved. No registry row uses it at present
 
@@ -201,5 +201,5 @@ It uses `node:fs`, so it is a subpath of its own (`import { readFontAsset } from
   The rules (C1–C9) are in the JSDoc of `readFontAsset`. A TextMeshPro asset has the same `m_Version` and another `m_Script`, so it is
   `not-a-font-asset`.
 - `KNOWN_FONT_ASSET_FORMATS` — the formats it reads. Each row is `scriptFileId`, `scriptGuid`, `version`, and `measuredOn`, the Unity
-  versions of the fixtures that prove it. One row today: Text Core `1.1.0`, 6000.0.40f1 and 6000.3.25f1. A row is added only with a fixture
+  versions of the fixtures that prove it. The rows cover TextCore `1.1.0` on 6000.0.40f1 and 6000.3.25f1 and `1.2.0` on 6000.7.0f1. A row is added only with a fixture
   measured on that version

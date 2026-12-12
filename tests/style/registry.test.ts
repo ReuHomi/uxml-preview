@@ -300,7 +300,7 @@ const SAMPLES: Readonly<Record<string, Sample>> = {
   // probe sets the other one.
   // g-clamp.json reg-gen/reg-gen-std: at 20px spacing both generators pass the 100px box on the
   // runtime panel and Unity clips both to it, so nothing moves; 5px keeps the text inside.
-  '-unity-text-generator': { value: 'advanced', context: 'letter-spacing: 5px; align-self: flex-start; white-space: nowrap;' },
+  '-unity-text-generator': { value: 'standard', context: 'letter-spacing: 5px; align-self: flex-start; white-space: nowrap;' },
   '-unity-text-outline': { value: '1px red' },
   '-unity-text-outline-color': { value: 'red' },
   '-unity-text-outline-width': { value: '1px' },
