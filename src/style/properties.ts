@@ -95,7 +95,9 @@ function expandFlex(values: string[]): Array<[string, string]> {
   if (b === undefined) {
     return isNumber(a)
       ? [['flex-grow', a], ['flex-shrink', '1'], ['flex-basis', '0']]
-      : [['flex-grow', '1'], ['flex-shrink', '1'], ['flex-basis', a]];
+      // Measured 2026-12-12 (6000.7.0f1, m2/godot-flex-single.json): flex: 30px
+      // does not grow, so a lone length is 0 1 <length>, not CSS's 1 1 <length>.
+      : [['flex-grow', '0'], ['flex-shrink', '1'], ['flex-basis', a]];
   }
   if (c === undefined) {
     return isNumber(b)

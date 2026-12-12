@@ -535,7 +535,10 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
     for (const name of unknownStates) {
       warnings.push({
         kind: 'unsupported-selector',
-        message: `":${name}": never matches; Unity sets no such state`,
+        message: name === 'selected'
+          // Measured 2026-12-12 (6000.7.0f1, m2/godot-selected.json).
+          ? '":selected": not in Unity\'s documented pseudo-classes; Unity 6.7 matches it like :checked, and so does this preview'
+          : `":${name}": never matches; Unity sets no such state`,
         at: { in: 'uss', sheet: flat.sheet, ...sheetLocation(doc, flat.sheet), span: flat.rule.selectorSpan },
         ...warningSource(doc, flat.sheet),
         reason: 'not-uss',

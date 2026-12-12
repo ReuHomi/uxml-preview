@@ -51,10 +51,11 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
 - 지원: 타입, 클래스, `#name`, 자손(` `), 자식(`>`), 복합(`.a.b`), 전체(`*`), `@import`
 - 지원 pseudo-class: `:hover` `:active` `:inactive` `:focus` `:disabled` `:enabled` `:checked` `:root`
   (Unity "USS selectors: Pseudo-classes" 문서, 2026-10-13 확인. 상태 7개는 `USS_STATES`로 export).
-  **`:selected`는 USS가 지원하지 않는다** — Unity 문서가 `:checked`를 쓰라고 적는다.
+  **`:selected`는 Unity 문서 목록에 없지만 `:checked`처럼 매칭된다**(6000.7.0f1 실측, `m2/godot-selected.json`, 2026-12-12).
+  문서와 다르므로 경고는 남긴다.
   `:enabled`는 자동으로 적용된다(6000.0.40f1 및 6000.3.25f1 실측, 2026-10-15).
 - **미지원**: 형제(`+`, `~`), `:nth-child`, `:first/last-child`, `:not()`, `:has()`,
-  속성 셀렉터, `::before`/`::after`, `@media`, Unity가 설정하지 않는 의사 클래스(`:selected` 등)
+  속성 셀렉터, `::before`/`::after`, `@media`, Unity가 설정하지 않는 의사 클래스
 - `:root`가 CSS와 다르다. 스타일시트가 적용된 각 요소를 가리키며,
   그 자식 요소에는 매칭되지 않는다.
 
@@ -87,10 +88,13 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
 `z-index`(X1), `box-shadow`(X3), `display: grid`와 grid 속성(실험 기능,
 Unity 프로젝트 설정을 켜야 동작. 미리보기는 flex로 배치), `animation-*`(정지 화면), `-unity-curvature`(월드 공간 전용),
 `background-image`의 `radial-gradient()`(X2).
-`linear-gradient()`는 0.9.0(P)부터 그린다(매뉴얼 근거, 미측정 — `probes-0.9.0/gradient.uxml`을 M2 스크린샷이 판정).
+`linear-gradient()`는 0.9.0(P)부터 그린다. 6000.7.0f1 실측(`m2/gradient*.json`): 정지점은 앞의 4개만 쓰고, 테두리 아래까지 채우며,
+`background-size`와 틴트는 적용되지 않는다.
 
-`gap`/`row-gap`/`column-gap`은 0.9.0(L)부터 Yoga로 배치한다. 근거는 Unity 6.7 매뉴얼이고 측정이 아니다 —
-판정 케이스 `tests/layout/unity/probes-0.9.0/gap.uxml`을 M2 덤프가 판정한다.
+`gap`/`row-gap`/`column-gap`은 0.9.0(L)부터 Yoga로 배치한다. 6000.7.0f1 덤프(`m2/gap.json`)와 0.5px 안에서 일치한다.
+
+M2 실측(2026-12-12)으로 바뀐 것: `font-size: %`는 6.7에서 부모 크기 기준이다(6.0·6.3은 px로 읽음).
+`flex: <길이 하나>`는 `0 1 <길이>`다(CSS는 `1 1`). 자식의 `z-index`는 부모의 형제 위로도 올라간다(X1에서 반영).
 
 ### 단위
 

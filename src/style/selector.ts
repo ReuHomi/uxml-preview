@@ -71,6 +71,9 @@ function matchesSimple<T>(
     case 'name':
       return ctx.idOf(target) === simple.name;
     case 'pseudo':
+      // Measured 2026-12-12 (6000.7.0f1, m2/godot-selected.json): :selected is not in
+      // Unity's documented list but matches a checked Toggle, as :checked does.
+      if (simple.name === 'selected') return ctx.statesOf(target).has('checked');
       return simple.name === 'root'
         ? ctx.isRoot(target)
         : ctx.statesOf(target).has(simple.name);
@@ -128,9 +131,9 @@ export function statesRequiredBy(selector: Selector): string[] {
   const out: string[] = [];
   for (const part of selector.parts) {
     for (const simple of part.simple) {
-      if (simple.kind === 'pseudo' && simple.name !== 'root' && !out.includes(simple.name)) {
-        out.push(simple.name);
-      }
+      if (simple.kind !== 'pseudo' || simple.name === 'root') continue;
+      const state = simple.name === 'selected' ? 'checked' : simple.name;
+      if (!out.includes(state)) out.push(state);
     }
   }
   return out;

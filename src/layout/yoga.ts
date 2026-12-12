@@ -226,6 +226,41 @@ export function layoutDocument(
   const partNodes = new Map<NodeId, YogaNode[]>();
   const allocated: YogaNode[] = [];
   const measurementWarnings = new Map<NodeId, Set<string>>();
+  const parentOf = new Map<ElementNode, ElementNode>();
+  (function link(n: ElementNode): void {
+    for (const c of n.children) { parentOf.set(c, n); link(c); }
+  })(root);
+  const fontPxMemo = new Map<ElementNode, number>();
+  /**
+   * Purpose:      the font size Unity 6.7 resolves for an element, in px.
+   * Ensures:      a percentage is of the parent's resolved size, and an inherited
+   *               size is the parent's resolved size (never the percentage again).
+   *               12 where nothing declares one, as the measure context always used.
+   * Measured 2026-12-12 (6000.7.0f1, m2/godot-font-size-percent.json): 50% under
+   * 20 px is 10 px. 6000.0.40f1 and 6000.3.25f1 read it as 50 px (t2-percent.json).
+   */
+  function fontPx(node: ElementNode | undefined, style?: ComputedStyle): number {
+    if (node === undefined) return 12;
+    if (style === undefined) {
+      const hit = fontPxMemo.get(node);
+      if (hit !== undefined) return hit;
+    }
+    const own = style ?? styles.get(node.id) ?? new Map();
+    const declared = own.get('font-size');
+    // A part's own style inherits from its element; an element's from its parent.
+    const parentPx = (): number => (style !== undefined ? fontPx(node) : fontPx(parentOf.get(node)));
+    let px = 12;
+    if (declared !== undefined) {
+      if (declared.origin.kind === 'inherited') px = parentPx();
+      else {
+        const { length: parsed } = parseLength(declared.value);
+        if (parsed?.kind === 'px') px = parsed.value;
+        else if (parsed?.kind === 'percent') px = parentPx() * parsed.value / 100;
+      }
+    }
+    if (style === undefined) fontPxMemo.set(node, px);
+    return px;
+  }
   let created = 0;
   let disposed = false;
 
@@ -412,7 +447,7 @@ export function layoutDocument(
 
   /** Deps/Effects: appends at most one measurement warning per property and element, including inherited values. */
   function warnMeasurement(node: ElementNode, style: ComputedStyle, property: string,
-    reason: 'not-rendered' | 'invalid-value', message: string): void {
+    reason: 'not-rendered' | 'invalid-value' | 'version-dependent', message: string): void {
     const seen = measurementWarnings.get(node.id) ?? new Set<string>();
     if (seen.has(property)) return;
     seen.add(property);
@@ -439,10 +474,11 @@ export function layoutDocument(
       return;
     }
     const fontSize = length(style, 'font-size', node);
+    const pxOf = (): number => (partName === undefined ? fontPx(node) : fontPx(node, style));
     if (fontSize?.kind === 'percent') {
-      // Measured: t2-percent.json, both versions/themes (bundle A plan §33).
-      warnMeasurement(node, style, 'font-size', 'invalid-value',
-        `font-size: ${read(style, 'font-size')} — Unity reads a percentage as pixels (${fontSize.value}px), not relative to the parent; drawn as Unity does`);
+      // 6000.0/6000.3: t2-percent.json (px). 6000.7: m2/godot-font-size-percent.json (of the parent).
+      warnMeasurement(node, style, 'font-size', 'version-dependent',
+        `font-size: ${read(style, 'font-size')} — Unity 6.7 takes a percentage of the parent size (measured as ${pxOf()}px); 6000.0 and 6000.3 read it as ${fontSize.value}px`);
     } else if (fontSize?.kind === 'px' && fontSize.value <= 0) {
       warnMeasurement(node, style, 'font-size', 'invalid-value',
         `font-size: ${read(style, 'font-size')} is not positive; measured as written`);
@@ -451,7 +487,7 @@ export function layoutDocument(
         `font-size: ${read(style, 'font-size')} is not measured; 12px is used`);
     }
     const context: TextContext = {
-      fontSize: fontSize !== null && (fontSize.kind === 'px' || fontSize.kind === 'percent') ? fontSize.value : 12,
+      fontSize: fontSize !== null && (fontSize.kind === 'px' || fontSize.kind === 'percent') ? pxOf() : 12,
       fontStyle: read(style, '-unity-font-style') || 'normal',
       whiteSpace: read(style, 'white-space') || 'normal',
       textGenerator,
