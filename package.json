@@ -32,6 +32,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./svg": {
+      "types": "./dist/svg.d.ts",
+      "import": "./dist/svg.js"
+    },
     "./unity-project": {
       "types": "./dist/unity-project/index.d.ts",
       "import": "./dist/unity-project/index.js"
@@ -77,6 +81,7 @@
     "prepublishOnly": "npm run check:self-reference && npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
+    "saxes": "^6.0.0",
     "yoga-layout": "^3.2.1"
   },
   "devDependencies": {
