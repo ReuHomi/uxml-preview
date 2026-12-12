@@ -27,13 +27,17 @@ export function panelToGolden(dump: PanelDumpFile): GoldenFile {
   const count = new Map<string, number>();
   for (const e of named) count.set(e.name, (count.get(e.name) ?? 0) + 1);
   const seen = new Map<string, number>();
-  const elements: GoldenFile['elements'] = {};
+  const elements: GoldenFile['elements'] = Object.create(null);
   for (const e of named) {
     let key = e.name;
     if ((count.get(e.name) ?? 0) > 1) {
       const n = (seen.get(e.name) ?? 0) + 1;
       seen.set(e.name, n);
       key += `#${n}`;
+    }
+    if (Object.hasOwn(elements, key)) throw new Error(`Ambiguous Unity element name: ${key}`);
+    for (const field of ['x', 'y', 'w', 'h'] as const) {
+      if (!Number.isFinite(e[field])) throw new Error(`Measure ${key}.${field} again. The panel value is invalid.`);
     }
     elements[key] = { x: round(e.x), y: round(e.y), width: round(e.w), height: round(e.h) };
   }

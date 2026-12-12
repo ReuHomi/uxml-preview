@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadLayoutEngine } from '../../src/layout/yoga';
 import { CASES } from './cases';
+import { baseName, compareGeometry, NOT_REPRODUCED } from './compare';
 import { runCase } from './harness';
 import type { CaseGeometry, Rect } from './harness';
 
@@ -31,9 +32,6 @@ const HERE = fileURLToPath(new URL('.', import.meta.url));
 const SNAPSHOTS = join(HERE, 'snapshots');
 const UNITY = join(HERE, 'unity');
 const ACCURACY_DOC = join(HERE, '..', '..', 'docs', 'accuracy.md');
-
-/** Sub-pixel wobble from Yoga's point rounding is not a mismatch. */
-const TOLERANCE_PX = 0.5;
 
 /** Set GOLDEN_UPDATE=1 to rewrite the snapshots after an intended change. */
 const UPDATING = process.env['GOLDEN_UPDATE'] === '1';
@@ -97,13 +95,6 @@ interface UnityDump {
     string,
     { hasResolvedBackground: boolean; type: string; name: string; assetPath: string }
   >;
-}
-
-interface Mismatch {
-  element: string;
-  field: keyof Rect;
-  ours: number;
-  unity: number;
 }
 
 /**
@@ -260,57 +251,6 @@ const KNOWN_DIVERGENCES: KnownDivergence[] = [
   },
 ];
 
-/**
- * Parts Unity builds that this renderer deliberately does not.
- *
- * A scrollbar's internals are out of scope for S1 (the plan draws a static
- * screen; dragging, wheeling and scroll position are all out), but the dump
- * reports them because they are real elements with names. Without this list
- * every ScrollView case would fail with fourteen `MISSING` entries that say
- * nothing about whether the layout is right.
- *
- * A list rather than a filter on `unity-`, for the reason the divergence list
- * is a list: `unity-content-viewport` is also a Unity-made element, and it is
- * one we must reproduce exactly. A pattern would quietly excuse it too.
- *
- * Matched on the base name — the dumper suffixes repeats `#1`, `#2`, since the
- * horizontal and vertical scrollers hold identically named parts.
- */
-const NOT_REPRODUCED = new Set([
-  'unity-low-button',
-  'unity-high-button',
-  'unity-slider',
-  'unity-drag-container',
-  'unity-tracker',
-  'unity-dragger-border',
-  'unity-dragger',
-]);
-
-function baseName(key: string): string {
-  const hash = key.indexOf('#');
-  return hash === -1 ? key : key.slice(0, hash);
-}
-
-function compare(ours: CaseGeometry, unity: UnityDump): Mismatch[] {
-  const out: Mismatch[] = [];
-  for (const [element, expected] of Object.entries(unity.elements)) {
-    // Excused only where we do not build it: a Slider's own drag container, tracker and
-    // dragger (bundle D) carry the scrollers' names and are compared (settings, bundle G).
-    if (NOT_REPRODUCED.has(baseName(element)) && ours.elements[element] === undefined) continue;
-    const actual = ours.elements[element];
-    if (actual === undefined) {
-      out.push({ element, field: 'x', ours: NaN, unity: expected.x });
-      continue;
-    }
-    for (const field of ['x', 'y', 'width', 'height'] as const) {
-      if (Math.abs(actual[field] - expected[field]) > TOLERANCE_PX) {
-        out.push({ element, field, ours: actual[field], unity: expected[field] });
-      }
-    }
-  }
-  return out;
-}
-
 describe('accuracy: we match Unity', () => {
   const measured = CASES.filter((c) => c.measuresText !== true);
   const coordinateCases = measured.filter((c) => c.measuresResources !== true);
@@ -389,14 +329,9 @@ describe('accuracy: we match Unity', () => {
       presentCases++;
 
       const ours = runCase(golden, unity.panel);
-      // Counted as compare() compares: an excused name counts only when we build it (bundle G).
-      const reproduced = Object.keys(unity.elements).filter(
-        (k) => !NOT_REPRODUCED.has(baseName(k)) || ours.elements[k] !== undefined,
-      );
-      const mismatches = compare(ours, unity);
-
-      comparedValues += reproduced.length * 4;
-      matchingValues += reproduced.length * 4 - mismatches.length;
+      const { compared, mismatches } = compareGeometry(ours.elements, unity.elements);
+      comparedValues += compared;
+      matchingValues += compared - mismatches.length;
       if (mismatches.length === 0) fullyMatchingCases++;
     }
 
@@ -415,10 +350,9 @@ describe('accuracy: we match Unity', () => {
       const unity = readJson<UnityDump>(join(HERE, 'unity-runtime', `${golden.name}.json`));
       if (unity === null) continue;
       const ours = runCase(golden, unity.panel, 'runtime');
-      const reproduced = Object.keys(unity.elements).filter((k) => !NOT_REPRODUCED.has(baseName(k)) || ours.elements[k] !== undefined);
-      const mismatches = compare(ours, unity);
-      comparedValues += reproduced.length * 4;
-      matchingValues += reproduced.length * 4 - mismatches.length;
+      const { compared, mismatches } = compareGeometry(ours.elements, unity.elements);
+      comparedValues += compared;
+      matchingValues += compared - mismatches.length;
     }
     return { matchingValues, comparedValues };
   }
@@ -710,7 +644,7 @@ describe('accuracy: we match Unity', () => {
       // Laid out at Unity's own panel size, so a percentage or a stretch is
       // compared against the same containing block rather than a guess at it.
       const ours = runCase(golden, unity!.panel);
-      const mismatches = compare(ours, unity!);
+      const { mismatches } = compareGeometry(ours.elements, unity!.elements);
       const known = KNOWN_DIVERGENCES.filter((k) => k.case === golden.name);
 
       const unexpected = mismatches.filter(
