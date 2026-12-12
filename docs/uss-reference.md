@@ -91,7 +91,7 @@ UXML 네임스페이스는 보통 `ui:` (`<ui:VisualElement>`). 프로젝트 관
 | `overflow: hidden` | 동일 | A | |
 | `overflow: auto`, `scroll` | — | D | `ScrollView`로 교체 |
 | `float`, `clear` | — | C | flex로 재구성 |
-| `z-index` | 동일 (6.7+) | A | 미리보기의 겹침은 형제 순서를 따른다 |
+| `z-index` | 동일 (6.7+) | A | 0.9.0부터 그린다. 자식의 값은 부모의 뒤 형제 위로도 올라간다(6000.7.0f1 실측) |
 | `aspect-ratio` | 동일 (6.3+) | B | 6.0에는 없다. 이 미리보기는 레이아웃에 반영한다(6000.3.25f1과 대조, 측정) |
 | `box-sizing` | 항상 border-box 동작 | A | 선언 불필요 |
 
@@ -151,7 +151,7 @@ Unity가 모르는 태그(`<ruby>` 등)는 어느 쪽이든 글자로 그린다.
 | `background-size` | 동일 (`cover`/`contain`) | A | 6000.0부터 있음 |
 | `background-position`, `background-repeat` | 동일 | A | 6000.0부터 있음 |
 | 다중 배경 (`,`로 나열) | — | C | 하나만. 요소를 겹쳐서 대체 |
-| `linear-gradient()`, `radial-gradient()` | `background-image` (6.7+) | B | 0.9.0부터 선형은 그린다(정지점 최대 4개, 매뉴얼 근거·미측정). 방사형은 아직 `not-rendered` |
+| `linear-gradient()`, `radial-gradient()` | `background-image` (6.7+) | B | 0.9.0부터 둘 다 그린다(정지점은 앞의 4개, 방사형 `circle`은 원. 6000.7.0f1 실측) |
 | 9-slice 늘리기 | `-unity-slice-left/right/top/bottom` | A | CSS `border-image` 대응 |
 | 이미지 색조 | `-unity-background-image-tint-color` | A | CSS에 대응 없음. 유용함 |
 
@@ -338,7 +338,7 @@ USS 쪽에서 해결된다. 이것도 C# 할 일에 적는다.
 1. **`flex-direction` 기본값** — CSS는 row, USS는 column. 명시 안 된 모든
    컨테이너에 `flex-direction: row`를 박는다. **1순위 실패 원인.**
 2. **맨몸 텍스트 노드** — `Label`로 감싸지 않으면 아무것도 안 보인다.
-3. **`z-index` 의존** — 미리보기에서는 형제 순서에 따라 겹친다. Unity 6.7에서 최종 순서를 확인한다.
+3. **`z-index` 의존** — 6.6 이하에는 없어서 형제 순서로만 겹친다. 6.7부터 쓸 수 있다.
 4. **트랜지션이 안 먹음** — 시작값이 `auto`이거나 단위가 안 맞는다.
 5. **폰트가 기본 폰트로 나옴** — `font-family` 대신 `-unity-font-definition`에
    폰트 에셋을 지정해야 한다.

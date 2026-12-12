@@ -65,7 +65,9 @@ describe('visual regression: the CSS we emit is stable', () => {
 });
 
 describe('the two rules that are invisible until something breaks', () => {
-  it('never emits z-index, whatever the USS asked for', () => {
+  // 0.9.0 X1 (m2/zindex.json): 6.7 has z-index; a positive value is a CSS z-index,
+  // and the inline value still beats the rule. Negative values: x1-zindex.test.ts.
+  it('emits a positive z-index as written, inline over the rule', () => {
     const { elements, warnings } = runVisualCase({
       name: 'inline-z',
       question: '',
@@ -74,8 +76,8 @@ describe('the two rules that are invisible until something breaks', () => {
         '<ui:VisualElement name="a" style="z-index: 5;" /></ui:UXML>',
       uss: '#a { z-index: 9; }',
     });
-    expect(elements['a']!['z-index']).toBeUndefined();
-    expect(warnings.some((w) => w.includes('z-index'))).toBe(true);
+    expect(elements['a']!['z-index']).toBe('5');
+    expect(warnings.some((w) => w.includes('z-index'))).toBe(false);
   });
 
   it('emits border-box on every element, declared or not', () => {
