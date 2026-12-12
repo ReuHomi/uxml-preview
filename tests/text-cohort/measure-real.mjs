@@ -33,7 +33,7 @@
  *   C1   — a default Label and Button are one clipped line: cs-label, cs-button, cs-ellipsis, st-label.
  *   C4   — a multiline TextField's inner text keeps its wrapped height in a 40px field: ml-fixed inner text
  *          138x85 runtime, 154x59 editor; the field is 160x40.
- *   T2   — a percentage font-size is read as pixels: in a 10px parent `font-size: 200%` is 200 (not 20), 50% is
+ *   T2   — the 6.3 panel read percentage font sizes as pixels. In a 10px parent `font-size: 200%` is 200, 50% is
  *          50, and 200% under a 50% under 20px is 200 (t2-percent.json, both versions and themes: fontSize 200,
  *          50, 200). Judged: the painted font-size and letter-spacing (10px at 200 is 20px, spacing being a
  *          percentage of the font size), the box heights, which follow the size, and the widths within 1%.
@@ -208,9 +208,40 @@ for (const theme of ['runtime', 'editor']) {
   }
 }
 
+// M2 changes the meaning of a percentage. Select the reference from the committed
+// Unity evidence, never from the result of the renderer under test.
+const m2Path = join(UNITY, '6000.7.0f1', 'm2', 'godot-font-size-percent.json');
+const m2 = existsSync(m2Path) ? JSON.parse(readFileSync(m2Path, 'utf8')) : null;
+const percent = probe('t2-percent');
+if (m2) {
+  const half = Number(m2.elements.find(e => e.name === 'fs-percent').style.fontSize);
+  if (m2.metadata.unityVersion !== '6000.7.0f1' || half !== 10) throw new Error('Unexpected M2 font-size probe');
+  const input = ext => readFileSync(join(UNITY, 'probes-0.9.0', 'godot-font-size-percent.' + ext), 'utf8');
+  const actual = await draw(input('uxml'), 'runtime', undefined, true, input('uss'));
+  const ok = parseFloat(actual['fs-percent#css'][0]) === half && parseFloat(actual['fs-plain#css'][0]) === 20;
+  rows.push(ok);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} runtime M2 50% of 20px equals ${half}px`);
+}
 for (const theme of ['runtime', 'editor']) {
   const t2 = dump(theme, 't2-percent');
-  const ours = await draw(probe('t2-percent'), theme, undefined, true);
+  const raw = await draw(percent, theme, undefined, true);
+  // Retain every 6.3 box check with its old resolved pixel size after M2.
+  const ours = m2 ? await draw(percent.replace(/(font-size: \d+)%/g, '$1px'), theme, undefined, true) : raw;
+  if (m2) {
+    // Check the original percentage declarations against independent pixel controls.
+    const cases = [['pc200', 20, 0], ['pc50', 5, 0], ['nest200', 20, 0], ['pc200-ls', 20, 2]];
+    const pixels = '<ui:UXML xmlns:ui="UnityEngine.UIElements"><ui:VisualElement style="align-items: flex-start;">' +
+      cases.map(([name, size, spacing]) => `<ui:Label name="${name}" text="Hello" style="font-size: ${size}px;${spacing ? ' letter-spacing: 10px;' : ''}" />`).join('') +
+      '</ui:VisualElement></ui:UXML>';
+    const control = await draw(pixels, theme, undefined, true);
+    for (const [name, size, spacing] of cases) {
+      const [fs, ls] = raw[`${name}#css`];
+      const ok = parseFloat(fs) === size && (ls === 'normal' ? 0 : parseFloat(ls)) === spacing &&
+        raw[name].every((value, i) => value === control[name][i]);
+      rows.push(ok);
+      console.log(`${ok ? 'ok  ' : 'FAIL'} ${theme} T2 ${name} relative size ${fs}, pixel control ${size}px`);
+    }
+  }
   for (const [name, size, spacing] of [['pc200', 200, 0], ['pc50', 50, 0], ['nest200', 200, 0], ['pc200-ls', 200, 20]]) {
     const e = t2.elements.find((x) => x.name === name);
     const css = ours[`${name}#css`] ?? [];

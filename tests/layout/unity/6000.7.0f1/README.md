@@ -108,3 +108,12 @@ heights per generator, Advanced matched 112 and Standard matched 108.
 The test pins the signed errors for each string and size. The maximum errors
 were 1px and 3px. Recheck these rows when per-run font selection changes.
 The browser can substitute another font if Arial or the fallback is absent.
+
+### Percentage font sizes
+
+The T2 browser test uses the 6.3 panel dumps. When the M2 probe from #29 is
+present, it checks the 6.7 measurement of 50% under a 20px parent. It also
+compares the original percentage input with independent pixel controls for
+both themes. These controls test the rule and are separate from the Unity
+measurement. The historical comparison replays the 6.3 resolved pixel sizes.
+It keeps all eight original box and spacing checks.
