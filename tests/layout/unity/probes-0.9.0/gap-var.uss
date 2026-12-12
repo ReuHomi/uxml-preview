@@ -1,0 +1,10 @@
+/* PR #29 review 2. :root sets the variables for the whole file. */
+:root { --g: 4px 16px; --one: 12px; }
+.row { flex-shrink: 0; width: 200px; height: 20px; flex-direction: row; align-items: flex-start; }
+.col { flex-shrink: 0; width: 200px; height: 44px; align-items: flex-start; }
+.item { width: 20px; height: 20px; flex-shrink: 0; }
+.g { gap: var(--g); }
+.plain { gap: 4px 16px; }
+.one { gap: var(--one); }
+/* Later in the file than .g and .plain, same specificity order: column-gap wins. */
+.over { column-gap: 30px; }
