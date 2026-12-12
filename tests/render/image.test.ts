@@ -1,5 +1,5 @@
 // Unity 6000.7, Image and Image vs VisualElement.style.backgroundImage.
-// The layout examples below specify the preview policy, not Unity goldens.
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { liveNodeCount, loadLayoutEngine, parse, render, serialize } from '../../src/index';
 import type { RenderOptions, RenderResult } from '../../src/index';
@@ -31,6 +31,43 @@ function draw(body: string, uss = '', resolver: RenderOptions['resolveAsset'] = 
   const id = doc.root.children[0]!.children[0]!.id;
   return { ...r, box: r.boxes.get(id)!, el: r.elements.get(id)!, host };
 }
+
+it('reproduces the 6000.7.0f1 runtime panel, including the positions after each Image', () => {
+  const xml = readFileSync('tests/render/image-6000.7.0f1.uxml', 'utf8');
+  const doc = parse(xml, '');
+  const host = document.createElement('div');
+  const r = render(doc, host, {
+    size: { width: 800, height: 600 },
+    measureText: () => ({ width: 0, height: 0 }),
+    resolveAsset: path => {
+      if (path === 'raster.svg') return { url: 'raster.png', width: 32, height: 16 };
+      if (path === 'alt.svg') return prepareSvg('<svg width="48" height="24"><rect width="48" height="24" fill="white"/></svg>');
+      return path === 'icon.svg' ? svg() : null;
+    },
+  });
+  results.push(r);
+  // PanelDump, 800 x 600, constant pixel size, scale 1. Values are x, y, width, height.
+  const expected = {
+    attr: [0, 0, 32, 16], uss: [0, 16, 48, 24], conflict: [0, 40, 64, 64],
+    width: [0, 104, 64, 16], height: [0, 120, 32, 64], overlay: [0, 184, 5, 7],
+    bg: [0, 191, 0, 0], raster: [0, 191, 32, 16], rasterWidth: [0, 207, 64, 16],
+    default: [0, 223, 64, 64], crop: [0, 287, 64, 64], none: [0, 351, 0, 0],
+  };
+  const nodes = doc.root.children[0]!.children;
+  expect(nodes).toHaveLength(Object.keys(expected).length);
+  for (const [name, rect] of Object.entries(expected)) {
+    const node = nodes.find(n => n.attributes.some(a => a.name === 'name' && a.value === name))!;
+    const box = r.boxes.get(node.id)!;
+    expect([box.left, box.top, box.width, box.height], name).toEqual(rect);
+    const layer = r.elements.get(node.id)!.querySelector<HTMLElement>(image);
+    if (name === 'bg' || name === 'none') expect(layer).toBeNull();
+    else if (name === 'conflict' || name === 'uss') {
+      expect(layer!.style.maskSize).toBe(name === 'conflict' ? '100% 100%' : 'cover');
+      expect(layer!.style.backgroundColor).toBe(name === 'conflict' ? 'rgb(255, 0, 0)' : 'rgb(0, 0, 255)');
+    } else expect(layer!.style.backgroundSize).toBe(name === 'crop' ? 'cover' : 'contain');
+  }
+  expect(r.warnings).toEqual([]);
+});
 
 describe('Image source selection', () => {
   it('uses the attribute for the foreground and keeps the background under it', () => {
