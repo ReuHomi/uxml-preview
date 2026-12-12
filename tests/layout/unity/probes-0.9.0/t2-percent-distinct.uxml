@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- t2-percent with a different string in each Label (verification rule 7). For the 6.7 T2 table, 2026-12-12. -->
+<ui:VisualElement name="col" style="align-items: flex-start;">
+<ui:VisualElement name="p10" style="font-size: 10px; align-items: flex-start;">
+<ui:Label name="pc200" text="Alpha" style="font-size: 200%;" />
+<ui:Label name="pc50" text="Bravo" style="font-size: 50%;" />
+<ui:Label name="pc200-ls" text="Cobalt" style="font-size: 200%; letter-spacing: 10px;" />
+<ui:Label name="px20" text="Delta" style="font-size: 20px;" />
+<ui:Label name="px10" text="Ember" />
+</ui:VisualElement>
+<ui:Label name="theme200" text="Fjord" style="font-size: 200%;" />
+<ui:VisualElement name="p20" style="font-size: 20px; align-items: flex-start;">
+<ui:VisualElement name="nest50" style="font-size: 50%; align-items: flex-start;">
+<ui:Label name="nest200" text="Gravel" style="font-size: 200%;" />
+</ui:VisualElement>
+</ui:VisualElement>
+</ui:VisualElement>
+</ui:UXML>
