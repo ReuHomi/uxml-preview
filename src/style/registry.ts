@@ -8,10 +8,11 @@
  * `filter` reported as non-USS after 6.3 added it, `gap` reported as
  * version-dependent although no reference table up to 6.6 has it.
  *
- * Source (checked 2026-10-13, see `USS_PROPERTY_SOURCE`):
+ * Source (see `USS_PROPERTY_SOURCE`):
  *   https://docs.unity.com/en-us/engine/6000.0/manual/uitoolkits/uielements/uie-uss/properties/reference  (95 rows)
  *   https://docs.unity.com/en-us/engine/6000.3/manual/uitoolkits/uielements/uie-uss/properties/reference  (99 rows)
  *   https://docs.unity.com/en-us/engine/6000.6/manual/uitoolkits/uielements/uie-uss/properties/reference (102 rows)
+ *   https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-uss/properties/reference (127 rows)
  *
  * `since` and `inherited` are Unity's facts and come from those tables alone.
  * `handling` is this renderer's fact, observed rather than declared: `layout`
@@ -23,7 +24,7 @@
  */
 
 /** The first Unity release whose reference table lists the property. */
-export type UssVersion = '6000.0' | '6000.3' | '6000.6';
+export type UssVersion = keyof typeof USS_PROPERTY_SOURCE.tables;
 
 export type Handling = 'layout' | 'paint' | 'none';
 
@@ -57,6 +58,8 @@ export interface UssProperty {
  * candidate for a Unity dump before it is relied on.
  */
 const BASIS = {
+  gridAndGap: 'The Unity 6.7 reference specifies track sizes, placement, alignment or spacing between items',
+  visual67: 'The Unity 6.7 reference specifies a shadow, mesh curvature or stacking order after layout',
   measuredTextLayout: 'Measured layout effect in Unity probes, 2026-10-15/16 (tests/text-cohort/unity and tests/layout/unity); auto-size grew 32x15 to 99x49 on 6000.3.25f1',
   measuredTextPaint: 'Measured paint-only effect in Unity probes, 2026-10-15/16 (tests/layout/unity)',
   yoga: 'A flexbox style input of Yoga, which UI Toolkit lays out with (CLAUDE.md rule 1); many are compared in the golden set',
@@ -84,14 +87,15 @@ const BASIS = {
 type BasisKey = keyof typeof BASIS;
 
 export const USS_PROPERTY_SOURCE = {
-  checked: '2026-10-13',
+  checked: '2026-12-12',
   tables: {
     '6000.0': 'https://docs.unity.com/en-us/engine/6000.0/manual/uitoolkits/uielements/uie-uss/properties/reference',
     '6000.3': 'https://docs.unity.com/en-us/engine/6000.3/manual/uitoolkits/uielements/uie-uss/properties/reference',
     '6000.6': 'https://docs.unity.com/en-us/engine/6000.6/manual/uitoolkits/uielements/uie-uss/properties/reference',
+    '6000.7': 'https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-uss/properties/reference',
   },
   /** Row count of each table on the date above. A test holds the data to these. */
-  counts: { '6000.0': 95, '6000.3': 99, '6000.6': 102 },
+  counts: { '6000.0': 95, '6000.3': 99, '6000.6': 102, '6000.7': 127 },
 } as const;
 
 type Row = readonly [
@@ -103,12 +107,18 @@ type Row = readonly [
   basis: BasisKey,
 ];
 
-// Order and spelling follow the 6000.6 table.
+// Order and spelling follow the 6000.7 table.
 const ROWS: readonly Row[] = [
   ['align-content', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['align-items', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['align-self', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['all', '6000.0', false, 'none', 'layout', 'all'],
+  ['animation', '6000.7', false, 'none', 'none', 'timeInferred'],
+  ['animation-delay', '6000.7', false, 'none', 'none', 'timeInferred'],
+  ['animation-direction', '6000.7', false, 'none', 'none', 'timeInferred'],
+  ['animation-duration', '6000.7', false, 'none', 'none', 'timeInferred'],
+  ['animation-iteration-count', '6000.7', false, 'none', 'none', 'timeInferred'],
+  ['animation-name', '6000.7', false, 'none', 'none', 'timeInferred'],
   ['animation-play-state', '6000.6', false, 'none', 'none', 'timeInferred'],
   ['aspect-ratio', '6000.3', false, 'layout', 'layout', 'aspectRatio'],
   ['backdrop-filter', '6000.6', false, 'none', 'paint', 'effectInferred'],
@@ -135,7 +145,9 @@ const ROWS: readonly Row[] = [
   ['border-top-width', '6000.0', false, 'layout', 'layout', 'box'],
   ['border-width', '6000.0', false, 'layout', 'layout', 'box'],
   ['bottom', '6000.0', false, 'layout', 'layout', 'yoga'],
+  ['box-shadow', '6000.7', false, 'none', 'paint', 'visual67'],
   ['color', '6000.0', true, 'paint', 'paint', 'colour'],
+  ['column-gap', '6000.7', false, 'none', 'layout', 'gridAndGap'],
   ['cursor', '6000.0', false, 'paint', 'none', 'cursor'],
   ['display', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['filter', '6000.3', false, 'none', 'paint', 'measuredTextPaint'],
@@ -146,8 +158,22 @@ const ROWS: readonly Row[] = [
   ['flex-shrink', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['flex-wrap', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['font-size', '6000.0', true, 'layout', 'layout', 'textSize'],
+  ['gap', '6000.7', false, 'none', 'layout', 'gridAndGap'],
+  ['grid-auto-columns', '6000.7', false, 'none', 'layout', 'gridAndGap'],
+  ['grid-auto-flow', '6000.7', false, 'none', 'layout', 'gridAndGap'],
+  ['grid-auto-rows', '6000.7', false, 'none', 'layout', 'gridAndGap'],
+  ['grid-column', '6000.7', false, 'none', 'layout', 'gridAndGap'],
+  ['grid-column-end', '6000.7', false, 'none', 'layout', 'gridAndGap'],
+  ['grid-column-start', '6000.7', false, 'none', 'layout', 'gridAndGap'],
+  ['grid-row', '6000.7', false, 'none', 'layout', 'gridAndGap'],
+  ['grid-row-end', '6000.7', false, 'none', 'layout', 'gridAndGap'],
+  ['grid-row-start', '6000.7', false, 'none', 'layout', 'gridAndGap'],
+  ['grid-template-columns', '6000.7', false, 'none', 'layout', 'gridAndGap'],
+  ['grid-template-rows', '6000.7', false, 'none', 'layout', 'gridAndGap'],
   ['height', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['justify-content', '6000.0', false, 'layout', 'layout', 'yoga'],
+  ['justify-items', '6000.7', false, 'none', 'layout', 'gridAndGap'],
+  ['justify-self', '6000.7', false, 'none', 'layout', 'gridAndGap'],
   ['left', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['letter-spacing', '6000.0', true, 'layout', 'layout', 'measuredTextLayout'],
   ['margin', '6000.0', false, 'layout', 'layout', 'box'],
@@ -160,8 +186,7 @@ const ROWS: readonly Row[] = [
   ['min-height', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['min-width', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['opacity', '6000.0', false, 'paint', 'paint', 'colour'],
-  // Yoga is told about `hidden`, but at this Yoga version it never moves a box;
-  // what shows is the clipping, which is the CSS mapping's.
+  // Yoga receives hidden. Only clipping changes with this Yoga version.
   ['overflow', '6000.0', false, 'paint', 'paint', 'overflowInferred'],
   ['padding', '6000.0', false, 'layout', 'layout', 'box'],
   ['padding-bottom', '6000.0', false, 'layout', 'layout', 'box'],
@@ -171,6 +196,7 @@ const ROWS: readonly Row[] = [
   ['position', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['right', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['rotate', '6000.0', false, 'paint', 'paint', 'transform'],
+  ['row-gap', '6000.7', false, 'none', 'layout', 'gridAndGap'],
   ['scale', '6000.0', false, 'paint', 'paint', 'transform'],
   ['text-overflow', '6000.0', false, 'paint', 'paint', 'measuredTextPaint'],
   ['text-shadow', '6000.0', true, 'none', 'paint', 'measuredTextPaint'],
@@ -185,6 +211,7 @@ const ROWS: readonly Row[] = [
   ['-unity-animation-clip', '6000.6', false, 'none', 'none', 'timeInferred'],
   ['-unity-background-image-tint-color', '6000.0', false, 'none', 'paint', 'background'],
   ['-unity-background-scale-mode', '6000.0', false, 'paint', 'paint', 'background'],
+  ['-unity-curvature', '6000.7', false, 'none', 'paint', 'visual67'],
   ['-unity-editor-text-rendering-mode', '6000.0', true, 'none', 'paint', 'measuredTextPaint'],
   ['-unity-font', '6000.0', true, 'none', 'layout', 'textMeasureInferred'],
   ['-unity-font-definition', '6000.0', true, 'none', 'layout', 'measuredTextLayout'],
@@ -209,6 +236,7 @@ const ROWS: readonly Row[] = [
   ['white-space', '6000.0', true, 'layout', 'layout', 'measuredTextLayout'],
   ['width', '6000.0', false, 'layout', 'layout', 'yoga'],
   ['word-spacing', '6000.0', true, 'layout', 'layout', 'measuredTextLayout'],
+  ['z-index', '6000.7', false, 'none', 'paint', 'visual67'],
 ];
 
 export const USS_PROPERTIES: readonly UssProperty[] = ROWS.map(
@@ -237,8 +265,7 @@ export function ussProperty(name: string): UssProperty | undefined {
  * Chosen, not exhaustive. The first six are the renamed rows of CLAUDE.md's
  * "이름이 다른 속성" table and docs/uss-reference.md; the rest are CSS
  * shorthands or per-axis splits whose every part USS has under another name.
- * A CSS property with no USS counterpart up to Unity 6.6 (`z-index`, `box-shadow`, `gap`) is
- * deliberately absent — offering a replacement there would invent one.
+ * Omit a CSS name when Unity does not document a replacement.
  */
 export const CSS_REPLACEMENTS: Readonly<Record<string, readonly string[]>> = {
   'font-family': ['-unity-font-definition'],
@@ -254,25 +281,6 @@ export const CSS_REPLACEMENTS: Readonly<Record<string, readonly string[]>> = {
   'overflow-y': ['overflow'],
 };
 
-/*
- * Candidates to move to version-dependent, not yet facts.
- *
- * Unity's UI Toolkit team lists gradients, drop shadows and blur or
- * backdrop-style effects through standard USS properties as in development:
- * "UI Toolkit development status and next milestones – November 2025",
- * https://discussions.unity.com/t/ui-toolkit-development-status-and-next-milestones-november-2025/1698009
- * The post names no version. Unity 6.7 as the target is second-hand (a forum
- * reply). The Unity 6.7 beta USS property reference table, read on 2026-10-13
- * (126 rows), has no gradient, box-shadow or blur property — it adds other
- * things instead, recorded in docs/backlog.md under the 6.7 LTS review.
- *
- * So until a Unity reference table lists them, `box-shadow` stays an
- * undocumented name (not-uss) and `linear-gradient()` in `background-image`
- * stays a value that is not an asset reference (not-uss, render/css-map.ts).
- * When a table does, the property becomes a row here with its `since`, and the
- * gradient value moves to a version-dependent value check (docs/backlog.md).
- */
-
 /** What this preview did instead, for the properties where "not drawn" says too little. */
 const NOT_RENDERED_TEXT: Readonly<Record<string, string>> = {
   '-unity-font': 'font not loaded by this preview; the browser default is used',
@@ -286,16 +294,12 @@ const NOT_RENDERED_TEXT: Readonly<Record<string, string>> = {
   '-unity-animation-clip': 'not animated by this preview',
 };
 
-/**
- * The newest table the registry holds, which bounds every "not USS" verdict.
- * The reference version for support is Unity 6.3 LTS; 6.7 is in beta and
- * deliberately not transcribed (docs/backlog.md, "6.7 LTS 출시 시 재검토").
- */
-const REFERENCE_LABEL = `6.${Object.keys(USS_PROPERTY_SOURCE.counts).sort().at(-1)!.slice('6000.'.length)}`;
+// Use the selected reference explicitly. Directory and string order are irrelevant.
+const REFERENCE = '6000.7' satisfies UssVersion;
 
-/** `"6000.3"` -> `"Unity 6.3+"`. */
 function versionLabel(version: UssVersion): string {
-  return `Unity 6.${version.slice('6000.'.length)}+`;
+  const [major, minor] = version.split('.');
+  return `${major!.replace(/000$/, '')}.${minor}`;
 }
 
 export interface PropertyWarning {
@@ -329,7 +333,7 @@ export function propertyWarning(property: string, value: string): PropertyWarnin
     const replacements = CSS_REPLACEMENTS[property];
     return {
       message:
-        `${property}: not in the USS property reference up to Unity ${REFERENCE_LABEL}; ignored` +
+        `${property}: not in the USS property reference up to Unity ${versionLabel(REFERENCE)}; ignored` +
         (replacements === undefined ? '' : `; USS uses ${replacements.join(', ')}`),
       reason: 'not-uss',
       subject: { kind: 'property', property, value, ...(replacements === undefined ? {} : { replacements }) },
@@ -355,7 +359,7 @@ export function propertyWarning(property: string, value: string): PropertyWarnin
     return { reason: 'invalid-value', message: `${property}: USS has initial but not inherit; Unity resolved color: inherit to transparent`, subject };
   }
   const affectsLayout = known.unity === 'layout';
-  const label = known.since === '6000.0' ? '' : ` (${versionLabel(known.since)})`;
+  const label = known.since === '6000.0' ? '' : ` (Unity ${versionLabel(known.since)}+)`;
   // Drawn, but what it does to layout in Unity is not reproduced: the picture
   // looks right while the boxes may not be. Said, because a consumer judging
   // coordinates (collapsed, overflowing) must know they are not Unity's here.
