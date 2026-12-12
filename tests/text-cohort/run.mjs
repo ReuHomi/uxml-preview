@@ -116,7 +116,9 @@ const preview = await page.evaluate(async ({ docs, fonts, themes }) => {
   for (const d of docs) {
     const host = document.createElement('div');
     document.body.append(host);
-    const doc = core.parse(d.uxml, d.uss);
+    // Replay the historical generator for the published 6.0/6.3 runtime table.
+    const runtime = theme === 'runtime' ? 'UXML { -unity-text-generator: standard; }\n' : '';
+    const doc = core.parse(d.uxml, runtime + (d.uss ?? ''));
     const r = core.render(doc, host, {
       theme,
       size: { width: 800, height: 600 },

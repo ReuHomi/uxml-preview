@@ -149,7 +149,15 @@ const f = (n) => n.toFixed(2);
 
 // ---------------------------------------------------------------- S1
 for (const ws of ['nowrap', 'normal']) {
-  const style = `white-space: ${ws};`;
+  const defaults = `white-space: ${ws};`;
+  const collapsed = await measure(label('l', 'a     b     c', defaults), '', 'runtime', 'l', null);
+  const single = await measure(label('l', 'a b c', defaults), '', 'runtime', 'l', null);
+  check('S1', `6.7 default (${ws}): collapsed`, Math.abs(collapsed.content - single.content) <= 0.5,
+    `${f(collapsed.content)} vs ${f(single.content)}`);
+  check('S1', `6.7 default (${ws}): painted = box`,
+    Math.abs(collapsed.inkRight - collapsed.inkLeft - collapsed.content) <= 1,
+    `ink ${f(collapsed.inkRight - collapsed.inkLeft)}, box ${f(collapsed.content)}`);
+  const style = defaults + ' -unity-text-generator: standard;';
   const runs = await measure(label('l', 'a     b     c', style), '', 'runtime', 'l', null);
   const plain = await measure(label('l', 'a b c', style), '', 'runtime', 'l', null);
   const sp = await space(14);
@@ -170,7 +178,7 @@ for (const ws of ['nowrap', 'normal']) {
 
 // ---------------------------------------------------------------- S3
 {
-  const lead = await measure(label('l', '     lead'), '', 'runtime', 'l', null);
+  const lead = await measure(label('l', '     lead', '-unity-text-generator: standard;'), '', 'runtime', 'l', null);
   const sp = await space(14);
   check('S3', 'runtime Label is drawn in Inter (resolveFont called)', lead.fontCalls > 0, `resolveFont calls ${lead.fontCalls}`);
   check('S3', 'runtime Label leading spaces: painted after them', lead.inkLeft >= lead.left + 5 * sp - 1,
@@ -210,6 +218,35 @@ for (const ws of ['nowrap', 'normal']) {
     `ink ${f(t.inkLeft - t.left)}–${f(t.inkRight - t.left)} x ${f(t.inkTop - t.top)}–${f(t.inkBottom - t.top)}, box ${f(t.content)} x ${f(t.bottom - t.top)}`);
   check('S6', `runtime Label tab (${ws}): painted lines = measured lines`, t.paintedLines === t.measuredLines && t.measuredLines > 0,
     `painted ${t.paintedLines}, measured ${t.measuredLines}`);
+}
+
+// No host font. A 186px line fits the full viewport but wraps after scrollbar reservation.
+const scroll = readFileSync(join(ROOT, 'tests/layout/unity/6000.7.0f1/scroll-text.uxml'), 'utf8');
+const rows = await page.evaluate((source) => {
+  const core = globalThis.UxmlCore;
+  document.body.replaceChildren();
+  const r = core.render(core.parse(source), document.body, { size: { width: 800, height: 600 } });
+  try {
+    return r.document.root.children.map(view => {
+      const label = view.children[0];
+      const el = r.elements.get(label.id);
+      const box = r.boxes.get(label.id);
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rects = [...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0);
+      return { family: getComputedStyle(el).fontFamily, width: box.width, height: box.height,
+        lines: new Set(rects.map(rect => Math.round(rect.top))).size };
+    });
+  } finally {
+    r.dispose();
+  }
+}, scroll);
+check('S7', 'both scroll views are present', rows.length === 2, String(rows.length));
+for (const [index, row] of rows.entries()) {
+  const lines = index + 1;
+  check('S7', `runtime scroll viewport, ${lines} line(s)`,
+    row.family.startsWith('Arial') && row.width === (index ? 176 : 200) &&
+    row.height === lines * 16 && row.lines === lines, JSON.stringify(row));
 }
 
 await browser.close();

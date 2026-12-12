@@ -1,0 +1,17 @@
+<!--
+  Judgment probe for the lineAdvance assumption (src/render/measure.ts, PR #30 review).
+  Question: does the Advanced generator use FaceInfo.lineHeight for every face, or only for the
+  built-in default face? A face with lineHeight different from ascent - descent decides it.
+  Setup: copy C:\Windows\Fonts\arial.ttf to Assets/Fonts/Arial.ttf (do not commit it).
+  Run on the 6000.7.0f1 runtime panel, 400 by 300, scale 1. Dump faceInfo and box height.
+  Every Label has a different text (CLAUDE.md verification rule 7).
+  Expected by the current rule at 20px: adv-default 46, adv-arial-file 45, std-arial-file 46.
+  If adv-arial-file is 46, Advanced uses lineHeight for every face and the rule must change.
+-->
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement name="col" style="align-items: flex-start;">
+    <ui:Label name="adv-default" text="First line&#10;second" style="padding: 0; margin: 0; font-size: 20px; -unity-text-generator: advanced;" />
+    <ui:Label name="adv-arial-file" text="Third row&#10;fourth" style="padding: 0; margin: 0; font-size: 20px; -unity-text-generator: advanced; -unity-font-definition: url(&quot;project://database/Assets/Fonts/Arial.ttf&quot;);" />
+    <ui:Label name="std-arial-file" text="Fifth one&#10;sixth" style="padding: 0; margin: 0; font-size: 20px; -unity-text-generator: standard; -unity-font-definition: url(&quot;project://database/Assets/Fonts/Arial.ttf&quot;);" />
+  </ui:VisualElement>
+</ui:UXML>

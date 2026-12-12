@@ -1,4 +1,4 @@
-import { CJK_BREAK, EDITOR_DEFAULT_FACE_INFO, fontList, hostFontFace } from './measure';
+import { CJK_BREAK, EDITOR_DEFAULT_FACE_INFO, fontList, hostFontFace, lineAdvance, runtimeFace } from './measure';
 import type { Theme } from '../controls/theme';
 import type { FaceInfo } from './measure';
 /**
@@ -7,8 +7,9 @@ import type { FaceInfo } from './measure';
  * The DOM mirrors the element tree rather than being flattened. Nesting buys
  * two things for free that a flat list would have to reimplement: `overflow:
  * hidden` clips descendants, and painting order follows document order, so a
- * later sibling covers an earlier one — which is exactly how USS decides
- * overlap, and why no z-index is ever emitted.
+ * later sibling covers an earlier one — which is how USS decides overlap
+ * without z-index. A positive z-index is a CSS z-index (css-map.ts); a
+ * negative one moves the element ahead of its siblings in the DOM.
  *
  * Each element carries `data-uxml-node`, so a click can be traced back to a
  * model node. Phase 8 needs that, and retrofitting it would mean rewriting
@@ -20,7 +21,7 @@ import type { ComputedStyle } from '../style/resolve';
 import type { LayoutBox, LayoutPart } from '../layout/yoga';
 import { uxmlBoolean, isNonVisual, resolveControl } from '../controls/registry';
 import { decodeEntities } from '../parser/entities';
-import { toCss } from './css-map';
+import { toCss, zIndexOf } from './css-map';
 import type { CssMapOptions } from './css-map';
 import { BACKGROUND_TINT, paintImages } from './images';
 import type { Foreground } from './images';
@@ -135,7 +136,7 @@ export function paint(
     // Measured: tests/text-cohort/unity-runtime/; bundle A plan §29 — match measured glyph widths.
     host.style.fontKerning = isStandard(style) ? 'none' : 'normal';
     const font = options.fonts?.get(style);
-    const face = font?.faceInfo ?? (font === undefined ? EDITOR_DEFAULT_FACE_INFO
+    const face = font?.faceInfo ?? (font === undefined ? defaultFace(text)
       : hostFontFace(options.document, font.family, style.get('-unity-font-style')?.value));
     const leading = isStandard(style)
       ? fontPx * ((face.lineHeight ?? face.ascentLine - face.descentLine) - (face.ascentLine - face.descentLine)) / face.pointSize : 0;
@@ -193,18 +194,22 @@ export function paint(
       el.style.setProperty('justify-content', 'flex-start');
     }
     const font = options.fonts?.get(style);
-    el.style.fontFamily = fontList(font?.family);
     // Unity line advances: bundle A §29/31. CSS centres glyphs in its line
     // box; remove that leading so line zero begins at the measured content top.
-    const face = font?.faceInfo ?? (font === undefined ? EDITOR_DEFAULT_FACE_INFO
+    const face = font?.faceInfo ?? (font === undefined ? defaultFace(text)
       : hostFontFace(options.document, font.family, style.get('-unity-font-style')?.value));
     const glyphHeight = fs * (face.ascentLine - face.descentLine) / face.pointSize;
-    const advance = isStandard(style) ? fs * (face.lineHeight ?? face.ascentLine - face.descentLine) / face.pointSize : glyphHeight;
+    const whiteSpace = style.get('white-space')?.value || 'normal';
+    // A single line has no interline leading. An extra shrinkable flex child
+    // would also move the start of a centered, overflowing Button to the right.
+    const singleLine = (whiteSpace === 'nowrap' || whiteSpace === 'pre') && !text.includes('\n');
+    const advance = singleLine && font === undefined ? glyphHeight
+      : fs * lineAdvance(face, isStandard(style)) / face.pointSize;
+    el.style.fontFamily = fontList(font?.family, face);
     el.style.lineHeight = `${advance}px`;
     el.style.fontKerning = isStandard(style) ? 'none' : 'normal';
     // Measured: r1w-wrap / r1w-wrap2, bundle A plan §33: oversized
     // words break between characters, matching createDefaultMeasureText.
-    const whiteSpace = style.get('white-space')?.value || 'normal';
     if (whiteSpace === 'normal' || whiteSpace === 'pre-wrap') el.style.overflowWrap = 'anywhere';
     const preserveSpaces = isStandard(style) && !innerInput &&
       (whiteSpace === 'normal' || whiteSpace === 'nowrap');
@@ -270,9 +275,12 @@ export function paint(
     return origin?.kind === 'rule' || origin?.kind === 'inline';
   }
 
+  function defaultFace(text: string): FaceInfo {
+    return options.theme === 'editor' ? EDITOR_DEFAULT_FACE_INFO : runtimeFace(text);
+  }
+
   function isStandard(style: ComputedStyle): boolean {
-    const generator = style.get('-unity-text-generator')?.value;
-    return generator === 'standard' || (generator !== 'advanced' && options.theme !== 'editor');
+    return style.get('-unity-text-generator')?.value === 'standard';
   }
 
   function build(
@@ -436,10 +444,15 @@ export function paint(
       }
 
       host = childHost.el; hostBox = childHost.box; hostBorder = childHost.border;
-      for (const child of node.children) {
+      // Appended in document order: later siblings paint on top, which is how
+      // USS orders overlap. Measured (6000.7.0f1, m2/zindex.json): a negative
+      // z-index goes under its earlier siblings, so those children come first,
+      // lowest value first. Whether one also goes under its parent is unmeasured.
+      const order = node.children
+        .map((child, index) => ({ child, index, z: Math.min(0, zIndexOf(styles.get(child.id) ?? new Map())) }))
+        .sort((a, b) => a.z - b.z || a.index - b.index);
+      for (const { child } of order) {
         const childEl = build(child, hostBox, hostBorder, fontPx);
-        // Appended in document order: later siblings paint on top, which is
-        // how USS orders overlap.
         if (childEl !== null) host.appendChild(childEl);
       }
     }

@@ -18,6 +18,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import controls from '../layout/unity/6000.7.0f1/controls.json';
 import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -126,12 +127,11 @@ describe('examples', () => {
     }
   });
 
-  it('Text: Unity line height (#one-line 25, #three-lines 73 at 20px) and one font-fallback warning for its Korean line', () => {
+  it('Text: 6.7 runtime line heights at 20px and one font-fallback warning for its Korean line', () => {
     const e = find(/^Text:/);
     const r = draw(e.uxml, e.uss, e.files, e.panel);
     try {
-      expect(byName(r, 'one-line').height).toBe(25);
-      expect(byName(r, 'three-lines').height).toBe(73);
+      for (const line of controls.lines) expect(byName(r, line.name).height).toBe(line.h);
       expect(r.all.filter((w) => w.reason === 'font-fallback')).toHaveLength(1);
       expect(e.uss).toMatch(/letter-spacing/);
     } finally {

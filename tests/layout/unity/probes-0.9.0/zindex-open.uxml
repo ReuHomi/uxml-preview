@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- X1 open cases, not measured yet (0.9.0 X1 commit). pickedAtCenter and -panelPixels decide.
+     zo-neg: a z-index -1 child of a parent with a background. Over or under the parent?
+     zo-zero: z-index 0 on zo-p1. Does it trap zo-p1's z-index 10 child under zo-p2 (CSS does)?
+     zo-nest: zo-q1 has z-index 1, its child z-index 10, zo-q2 has z-index 2. CSS: zo-q2 on top. -->
+<ui:VisualElement name="stage">
+<ui:VisualElement name="cal-rows" class="m2-px box">
+  <ui:VisualElement class="half" style="background-color: rgb(255, 0, 0);" />
+  <ui:VisualElement class="half" style="background-color: rgb(0, 0, 255);" />
+</ui:VisualElement>
+<ui:VisualElement name="cal-grey" class="m2-px box" style="background-color: rgb(128, 128, 128);" />
+<ui:VisualElement name="zo-neg" class="m2-px pair" style="background-color: rgb(0, 0, 255);">
+  <ui:VisualElement name="zo-neg-child" class="m2-px fill" style="background-color: rgb(255, 0, 0); z-index: -1;" />
+</ui:VisualElement>
+<ui:VisualElement name="zo-zero" class="pair">
+  <ui:VisualElement name="zo-p1" class="layer" style="z-index: 0;">
+    <ui:VisualElement name="zo-p1-child" class="m2-px fill" style="background-color: rgb(255, 0, 0); z-index: 10;" />
+  </ui:VisualElement>
+  <ui:VisualElement name="zo-p2" class="m2-px layer" style="background-color: rgb(0, 0, 255);" />
+</ui:VisualElement>
+<ui:VisualElement name="zo-nest" class="pair">
+  <ui:VisualElement name="zo-q1" class="layer" style="z-index: 1;">
+    <ui:VisualElement name="zo-q1-child" class="m2-px fill" style="background-color: rgb(255, 0, 0); z-index: 10;" />
+  </ui:VisualElement>
+  <ui:VisualElement name="zo-q2" class="m2-px layer" style="background-color: rgb(0, 0, 255); z-index: 2;" />
+</ui:VisualElement>
+</ui:VisualElement>
+<ui:VisualElement name="canary" />
+</ui:UXML>

@@ -126,7 +126,8 @@ describe('layout: the probes laid out with the default measurer', () => {
 
   // [theme, extra USS, runs kept]: the 6000.0 editor is Standard, written here as the property.
   const cases: [Theme, string, boolean][] = [
-    ['runtime', '', true],
+    ['runtime', '', false],
+    ['runtime', 'Label { -unity-text-generator: standard; }', true],
     ['editor', '', false],
     ['editor', 'Label { -unity-text-generator: standard; }', true],
   ];

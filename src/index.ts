@@ -69,6 +69,7 @@ export { KNOWN_DIVERGENCES } from './known-divergences';
 export type { KnownDivergence } from './known-divergences';
 
 import { decodeEntities } from './parser/entities';
+import { resolveNamespaces } from './controls/namespace';
 import { parseUxml } from './parser/uxml';
 import { parseUss } from './parser/uss';
 import { serializeUxml } from './serializer/uxml';
@@ -433,7 +434,8 @@ export function render(
   };
 
   const expanded = expandTemplates(doc);
-  const renderDocument = expanded.document;
+  const namespaceWarnings: Warning[] = [];
+  const renderDocument = resolveNamespaces(expanded.document, namespaceWarnings);
   const resolved = resolveStyles(renderDocument, {
     theme,
     ...(options?.activeStates === undefined ? {} : { activeStates: options.activeStates }),
@@ -482,6 +484,7 @@ export function render(
     warnings: oncePerDeclaration([
       ...optionWarnings,
       ...expanded.warnings,
+      ...namespaceWarnings,
       ...fontResult.warnings.filter(w => !painted.appliedTint(w)),
       ...images.warnings,
       ...tree.warnings,

@@ -18,9 +18,8 @@
  *     preview draws Advanced, so text with spacing and no -unity-text-generator is
  *     version-dependent there.
  *   - runtime theme: none. Every box and resolved style is the same on both versions
- *     (theme-values.test.ts, first test), the empty Button 22px included. The runtime
- *     default generator is Standard on both (probe-panel/*.json unityTextGenerator), so
- *     the runtime theme measures with Standard and nothing is version-dependent.
+ *     (theme-values.test.ts, first test), the empty Button 22px included.
+ *     6.7 uses Advanced. The two older runtime probes used Standard.
  *   - ScrollView parts: the same on both versions and both themes (golden and
  *     golden-panel, 1012/1012), so no version warning either.
  */
@@ -115,13 +114,13 @@ describe('theme warnings', () => {
     }
   });
 
-  it('runtime: spacing raises nothing, and text is measured with the standard generator', () => {
+  it('runtime: spacing raises nothing, and 6.7 measures text with the advanced generator', () => {
     const seen: TextContext[] = [];
     const r = draw('runtime', '<ui:Label name="s" text="a b" />', '#s { letter-spacing: 3px; }', seen);
     try {
       expect(versionWarnings(r)).toEqual([]);
       expect(seen.length).toBeGreaterThan(0);
-      for (const c of seen) expect(c.textGenerator).toBe('standard');
+      for (const c of seen) expect(c.textGenerator).toBe('advanced');
     } finally {
       r.dispose();
     }

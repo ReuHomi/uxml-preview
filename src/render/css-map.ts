@@ -4,10 +4,14 @@
  * Layout is Yoga's; this file only handles what a box looks like once its
  * rectangle is known. Two rules matter more than the rest:
  *
- *   - `z-index` is never emitted. USS has no such property, and overlap is
- *     decided by sibling order with later siblings on top. The painter nests
- *     elements in tree order, which reproduces that exactly. Emitting a
- *     z-index would silently diverge from Unity the moment anything overlaps.
+ *   - Without `z-index`, overlap is decided by sibling order with later
+ *     siblings on top; the painter nests elements in tree order, which
+ *     reproduces that. From 6.7 a positive `z-index` is emitted as CSS: the
+ *     6000.7.0f1 dump (m2/zindex.json) lifts a child over its parent's later
+ *     sibling, which is what CSS does when no ancestor has a z-index. A
+ *     negative one is never emitted: CSS would drop it under its parent's
+ *     background. The painter orders it first among its siblings instead
+ *     (`zIndexOf`, paint.ts).
  *   - `box-sizing: border-box` is emitted unconditionally, because USS behaves
  *     that way with or without a declaration.
  */
@@ -135,8 +139,7 @@ export function assetPath(value: string): { form: 'url' | 'resource'; path: stri
 }
 
 type Gradient =
-  | { kind: 'linear'; css: string; stops: number }
-  | { kind: 'radial' }
+  | { kind: 'linear' | 'radial'; css: string; stops: number }
   | { kind: 'unreadable'; problem: string };
 
 /** Splits at commas that are not inside parentheses. */
@@ -217,6 +220,12 @@ function isColor(text: string): boolean {
 }
 const STOP_POSITION = /^-?(\d+\.?\d*|\.\d+)(%|px)$/;
 
+/** The integer `z-index` of a style; 0 for `auto`, unset or a value that is not an integer. */
+export function zIndexOf(style: ComputedStyle): number {
+  const raw = style.get('z-index')?.value?.trim();
+  return raw !== undefined && /^-?\d+$/.test(raw) ? Number(raw) : 0;
+}
+
 /**
  * Purpose:      give every stop an explicit % position by the CSS rule (first 0%,
  *               last 100%, a position below an earlier one is raised to it, runs
@@ -251,6 +260,42 @@ function placeStops(stops: readonly string[]): string[] | null {
   return colors.map((color, i) => `${color} ${Math.round(at[i]! * 1000) / 1000}%`);
 }
 
+const RADIAL_SHAPES = new Set(['ellipse', 'circle']);
+const RADIAL_EXTENTS = new Set(['closest-side', 'closest-corner', 'farthest-side', 'farthest-corner']);
+const POSITION_KEYWORDS = new Set(['top', 'right', 'bottom', 'left', 'center']);
+
+/**
+ * Purpose:      the first part of a radial-gradient(): `true` for a shape/extent/position
+ *               head the Unity 6.7 manual lists, `false` when the part is a color stop,
+ *               otherwise why it is not readable.
+ * Manual ("Set background images", read 2026-12-12): shape ellipse (circle), extent
+ * closest-side | closest-corner | farthest-side | farthest-corner, `at <position>` of one or
+ * two keywords or percentages. Explicit radii are not listed.
+ */
+function radialHead(head: string): boolean | string {
+  const words = head.split(' ');
+  const first = words[0] ?? '';
+  if (!RADIAL_SHAPES.has(first) && !RADIAL_EXTENTS.has(first) && first !== 'at') {
+    // A length or number first is a radius, which the manual does not list.
+    if (/^-?[\d.]/.test(first)) return `"${head}" gives a radius; the Unity 6.7 manual lists only shape, extent and position`;
+    return isColor(words.slice(0, -1).join(' ') || first) || isColor(head) ? false
+      : `"${head}" is not a shape (ellipse, circle), an extent or "at <position>"`;
+  }
+  const at = words.indexOf('at');
+  const before = at < 0 ? words : words.slice(0, at);
+  const position = at < 0 ? [] : words.slice(at + 1);
+  const shapes = before.filter((w) => RADIAL_SHAPES.has(w));
+  const extents = before.filter((w) => RADIAL_EXTENTS.has(w));
+  if (shapes.length > 1 || extents.length > 1 || shapes.length + extents.length !== before.length) {
+    return `"${head}" is not a shape (ellipse, circle) with an optional extent`;
+  }
+  if (at >= 0 && (position.length < 1 || position.length > 2
+    || !position.every((w) => POSITION_KEYWORDS.has(w) || /^-?(\d+\.?\d*|\.\d+)%$/.test(w)))) {
+    return `"${head}" is not "at" with one or two position keywords or percentages`;
+  }
+  return true;
+}
+
 /**
  * Purpose:      a gradient function in background-image -> what to draw, or
  *               why not. `null` when the value is not a gradient function.
@@ -263,16 +308,21 @@ export function readGradient(value: string): Gradient | null {
   const match = /^([a-z-]+)\((.*)\)$/is.exec(value.trim());
   if (match === null) return null;
   const name = match[1]!.toLowerCase();
-  if (name === 'radial-gradient') return { kind: 'radial' };
   if (name === 'repeating-linear-gradient' || name === 'repeating-radial-gradient') {
     return { kind: 'unreadable', problem: `${name}() is not in the Unity 6.7 manual` };
   }
-  if (name !== 'linear-gradient') return null;
+  if (name !== 'linear-gradient' && name !== 'radial-gradient') return null;
+  const kind = name === 'linear-gradient' ? 'linear' : 'radial';
 
   const parts = topLevelCommas(match[2]!);
   const head = parts[0] ?? '';
   let direction: string | null = null;
-  if (/^-?(\d+\.?\d*|\.\d+)(deg|turn|rad|grad)$/.test(head)) direction = head;
+  if (kind === 'radial') {
+    const problem = radialHead(head);
+    if (problem === false) direction = null;
+    else if (problem === true) direction = head;
+    else return { kind: 'unreadable', problem };
+  } else if (/^-?(\d+\.?\d*|\.\d+)(deg|turn|rad|grad)$/.test(head)) direction = head;
   else if (/^to\b/.test(head)) {
     const sides = head.split(' ').slice(1);
     const v = sides.filter((x) => SIDES_V.has(x));
@@ -296,12 +346,12 @@ export function readGradient(value: string): Gradient | null {
       return { kind: 'unreadable', problem: `"${position}" is not a % or px stop position` };
     }
   }
-  if (stops.length <= 4) return { kind: 'linear', css: `linear-gradient(${parts.join(', ')})`, stops: stops.length };
+  if (stops.length <= 4) return { kind, css: `${name}(${parts.join(', ')})`, stops: stops.length };
   // Measured 2026-12-12 (6000.7.0f1, m2/gradient-five.json): Unity places all the stops
   // first, then keeps the first four ("BackgroundGradient has 5 stops; only the first 4
   // are kept"); computed style `red 0%, yellow 25%, green 50%, blue 75%`.
   const kept = placeStops(stops)?.slice(0, 4) ?? stops.slice(0, 4);
-  return { kind: 'linear', css: `linear-gradient(${[...(direction === null ? [] : [direction]), ...kept].join(', ')})`, stops: stops.length };
+  return { kind, css: `${name}(${[...(direction === null ? [] : [direction]), ...kept].join(', ')})`, stops: stops.length };
 }
 
 /**
@@ -396,6 +446,10 @@ export function toCss(
     if (parsed?.kind === 'px') out[property] = `${parsed.value * size / 100}px`;
   }
 
+  // USS 6.7 (m2/zindex.json): see the file header. 0 is left out too: in CSS it
+  // starts a stacking context, which nothing measured shows Unity doing.
+  const z = zIndexOf(style);
+  if (z > 0) out['z-index'] = String(z);
   if (value('display') === 'none') out['display'] = 'none';
   if (value('overflow') === 'hidden') out['overflow'] = 'hidden';
 
@@ -481,7 +535,10 @@ export function toCss(
     // USS (Unity 6.7 manual, "Set background images"): linear-gradient() is a
     // background-image value from 6.7 and follows the CSS grammar. Measured
     // 2026-12-12 on 6000.7.0f1: tests/layout/unity/6000.7.0f1/m2/gradient*.json.
-    if (gradient.kind === 'linear') {
+    if (gradient.kind === 'linear' || gradient.kind === 'radial') {
+      // Measured (m2/gradient-radial*.json): radial-gradient() matches CSS, the
+      // default extent farthest-corner included, and `circle` stays a circle
+      // although the manual says it is coerced to an ellipse.
       out['background-image'] = gradient.css;
       // Measured 2026-12-12 (m2/gradient.json): Unity fills the whole element rect
       // once, under a transparent border, and neither background-size nor the
@@ -490,7 +547,9 @@ export function toCss(
       out['background-repeat'] = 'no-repeat';
       // Measured 2026-10-15 (tests/contract-060/value-judgements.test.ts):
       // 6000.0.40f1 and 6000.3.25f1 draw their warning icon for this value.
-      warn('unsupported-property', `background-image: linear-gradient() needs Unity 6.7+; 6000.0 and 6000.3 show their warning icon instead`, {
+      warn('unsupported-property', gradient.kind === 'linear'
+        ? `background-image: linear-gradient() needs Unity 6.7+; 6000.0 and 6000.3 show their warning icon instead`
+        : `background-image: radial-gradient() needs Unity 6.7+`, {
         reason: 'version-dependent', ...about('background-image'),
       });
       if (gradient.stops > 4) {
@@ -498,11 +557,7 @@ export function toCss(
           reason: 'invalid-value', ...about('background-image'),
         });
       }
-    } else if (gradient.kind === 'radial') {
-      warn('unsupported-property', `background-image (Unity 6.7+): radial-gradient() not drawn by this preview`, {
-        reason: 'not-rendered', ...about('background-image'),
-      });
-    } else {
+    } else if (gradient.kind === 'unreadable') {
       warn('unsupported-property', `background-image: "${image}" ignored; ${gradient.problem}`, {
         reason: 'invalid-value', ...about('background-image'),
       });

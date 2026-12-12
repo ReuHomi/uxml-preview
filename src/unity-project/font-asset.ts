@@ -14,6 +14,12 @@ export const KNOWN_FONT_ASSET_FORMATS: readonly KnownFontAssetFormat[] = [
     version: '1.1.0',
     measuredOn: ['6000.0.40f1', '6000.3.25f1'],
   },
+  {
+    scriptFileId: 19001,
+    scriptGuid: '0000000000000000e000000000000000',
+    version: '1.2.0',
+    measuredOn: ['6000.7.0f1'],
+  },
 ];
 
 const SCRIPT = /^\{fileID: (0|[1-9]\d*), guid: ([0-9a-f]{32}), type: (-?\d+)\}(?![\s\S])/;

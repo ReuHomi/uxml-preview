@@ -252,14 +252,14 @@ export const THEME_USS: string = `${PANEL_TEXT_DEFAULTS_SELECTOR} {
 .unity-button:focus { border-color: #7baefa; }
 ${SLIDER_COMMON}${SLIDER_EDITOR}${CHECK_COMMON}${CHECK_EDITOR}${PROGRESS_COMMON}${PROGRESS_EDITOR}`;
 
-// probe-panel/*.json: Standard on both 6000.0.40f1 and 6000.3.25f1.
-// Editor probe-editor-070/*.json changes Standard -> Advanced; retain the 6.3 default.
+// Runtime switched from Standard to Advanced. See tests/layout/unity/6000.7.0f1/text.json.
+export const RUNTIME_TEXT_VERSION = '6000.7.0f1';
 export const THEME_SHEETS: Readonly<Record<Theme, string>> = {
   editor: THEME_USS,
   runtime: `${PANEL_TEXT_DEFAULTS_SELECTOR} {
   font-size: 14px;
   color: #1b1b1b;
-  -unity-text-generator: standard;
+  -unity-text-generator: advanced;
 }
 .unity-disabled { opacity: 0.5; }
 .unity-label {
