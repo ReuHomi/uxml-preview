@@ -158,7 +158,45 @@ function topLevelCommas(text: string): string[] {
 
 const SIDES_V = new Set(['top', 'bottom']);
 const SIDES_H = new Set(['left', 'right']);
-const COLOR = /^(#[0-9a-f]{3,4}|#[0-9a-f]{6}|#[0-9a-f]{8}|rgba?\([^()]*\)|[a-z]+)$/i;
+/**
+ * USS color keywords, Unity 6.7 manual "USS color keywords" (148 names, read 2026-12-12):
+ * https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-uss/properties/color-keywords
+ */
+const COLOR_KEYWORDS = new Set([
+  'aliceblue', 'antiquewhite', 'aqua', 'aquamarine', 'azure', 'beige', 'bisque', 'black',
+  'blanchedalmond', 'blue', 'blueviolet', 'brown', 'burlywood', 'cadetblue', 'chartreuse',
+  'chocolate', 'coral', 'cornflowerblue', 'cornsilk', 'crimson', 'cyan', 'darkblue', 'darkcyan',
+  'darkgoldenrod', 'darkgray', 'darkgreen', 'darkgrey', 'darkkhaki', 'darkmagenta', 'darkolivegreen',
+  'darkorange', 'darkorchid', 'darkred', 'darksalmon', 'darkseagreen', 'darkslateblue',
+  'darkslategray', 'darkslategrey', 'darkturquoise', 'darkviolet', 'deeppink', 'deepskyblue',
+  'dimgray', 'dimgrey', 'dodgerblue', 'firebrick', 'floralwhite', 'forestgreen', 'gainsboro',
+  'ghostwhite', 'gold', 'gray', 'green', 'goldenrod', 'greenyellow', 'grey', 'honeydew', 'hotpink',
+  'indianred', 'indigo', 'ivory', 'khaki', 'lavender', 'lavenderblush', 'lawngreen', 'lemonchiffon',
+  'lightblue', 'lightcoral', 'lightcyan', 'lightgoldenrodyellow', 'lightgray', 'lightgreen',
+  'lightgrey', 'lightpink', 'lightsalmon', 'lightseagreen', 'lightskyblue', 'lightslategray',
+  'lightslategrey', 'lightsteelblue', 'lightyellow', 'lime', 'limegreen', 'linen', 'magenta',
+  'maroon', 'mediumaquamarine', 'mediumblue', 'mediumorchid', 'mediumpurple', 'mediumseagreen',
+  'mediumslateblue', 'mediumspringgreen', 'mediumturquoise', 'mediumvioletred', 'midnightblue',
+  'mintcream', 'mistyrose', 'moccasin', 'navajowhite', 'navy', 'oldlace', 'olive', 'olivedrab',
+  'orange', 'orangered', 'orchid', 'palegoldenrod', 'palegreen', 'paleturquoise', 'palevioletred',
+  'papayawhip', 'peachpuff', 'peru', 'pink', 'plum', 'powderblue', 'purple', 'rebeccapurple', 'red',
+  'rosybrown', 'royalblue', 'saddlebrown', 'salmon', 'sandybrown', 'seagreen', 'seashell', 'sienna',
+  'silver', 'skyblue', 'slateblue', 'slategray', 'slategrey', 'snow', 'springgreen', 'steelblue',
+  'tan', 'teal', 'thistle', 'tomato', 'transparent', 'turquoise', 'violet', 'wheat', 'white',
+  'whitesmoke', 'yellow', 'yellowgreen',
+]);
+const NUMBER = /^-?(\d+\.?\d*|\.\d+)$/;
+
+/** A color a gradient stop may hold: a keyword, #hex (3, 4, 6, 8), rgb() of 3 numbers or rgba() of 4. */
+function isColor(text: string): boolean {
+  if (/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(text)) return true;
+  const fn = /^(rgba?)\(([^()]*)\)$/i.exec(text);
+  if (fn !== null) {
+    const args = fn[2]!.split(',').map((x) => x.trim());
+    return args.length === (fn[1]!.toLowerCase() === 'rgba' ? 4 : 3) && args.every((x) => NUMBER.test(x));
+  }
+  return COLOR_KEYWORDS.has(text.toLowerCase());
+}
 const STOP_POSITION = /^-?(\d+\.?\d*|\.\d+)(%|px)$/;
 
 /**
@@ -235,7 +273,7 @@ export function readGradient(value: string): Gradient | null {
     const split = stop.endsWith(')') ? -1 : stop.lastIndexOf(' ');
     const color = split < 0 ? stop : stop.slice(0, split);
     const position = split < 0 ? null : stop.slice(split + 1);
-    if (!COLOR.test(color)) return { kind: 'unreadable', problem: `"${stop}" is not a color with an optional % or px position` };
+    if (!isColor(color)) return { kind: 'unreadable', problem: `"${stop}" is not a color with an optional % or px position` };
     if (position !== null && !STOP_POSITION.test(position)) {
       return { kind: 'unreadable', problem: `"${position}" is not a % or px stop position` };
     }
