@@ -190,12 +190,15 @@ describe('values Unity reads differently from a browser', () => {
     }
   });
 
-  it('linear-gradient — the warning says Unity shows its warning icon', () => {
+  // 0.9.0 P (decision 2026-12-12, 종훈: "허용: 6.7 기준으로 교체"): the reference is Unity 6.7,
+  // where linear-gradient() is valid, so `not-uss` is no longer true. The 6000.0/6000.3
+  // measurement above is kept: the warning still says those versions show the icon.
+  it('linear-gradient — the warning says Unity 6.0/6.3 show their warning icon', () => {
     const r = draw('<ui:VisualElement name="a" />', '#a { background-image: linear-gradient(red, blue); }');
     try {
       const ws = aboutProperty(r.warnings, 'background-image');
       expect(ws).toHaveLength(1);
-      expect(ws[0]!.reason).toBe('not-uss');
+      expect(ws[0]!.reason).toBe('version-dependent');
       expect(ws[0]!.message).toMatch(/icon/i);
     } finally {
       r.dispose();
