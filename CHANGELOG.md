@@ -24,6 +24,10 @@
 - `font-size: <percent>` is a percentage of the parent's size (Unity 6.7). The warning says that
   6000.0 and 6000.3 read it as pixels (`version-dependent`).
 - `flex: <length>` alone is `0 1 <length>`, not `1 1 <length>`.
+- `z-index` is drawn (X1), as measured on 6000.7.0f1 (`m2/zindex.json`): a positive value is a CSS
+  `z-index`, so a child can rise over its parent's later sibling; a negative value is painted first
+  among its siblings. `0`, nested values and a negative value against the parent's background are
+  unmeasured (`probes-0.9.0/zindex-open.uxml`).
 - `gap: var(--g)` is split after the variable is substituted, so `--g: 4px 16px` gives two gaps
   (Unity 6000.7.0f1, `m2/gap-var.json`).
 - A gradient stop color that is not a color (`bleu`, `rgb(bad)`) is not drawn and is `invalid-value`.
