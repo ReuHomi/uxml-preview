@@ -10,7 +10,7 @@
  *   - editor window: 6000.0.40f1 measures 0 with any generator; 6000.3.25f1 measures one
  *     line (15) with the advanced generator (its default, g-plain; and g-adv) and 0 with
  *     standard (g-std).
- * Decision: the runtime theme draws 0 and does not warn. The editor theme draws the
+ * The 6.7 runtime draws a 17px line for Advanced and 0 for Standard. The editor theme draws the
  * base version's value (6000.3.25f1) and, where the versions differ (advanced), raises
  * `version-dependent` naming both heights. Under standard the versions agree: 0, no warning.
  *
@@ -20,6 +20,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import controls from '../layout/unity/6000.7.0f1/controls.json';
 import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -80,8 +81,7 @@ describe('GroupBox text=" " — what the dumps say', () => {
 
 for (const theme of ['runtime', 'editor'] as const) {
   describe(`GroupBox text=" " — ${theme} theme`, () => {
-    // The editor theme draws the base version (6000.3.25f1); the runtime dumps agree across versions.
-    const unity = dump('6000.3.25f1', theme);
+    const unity = theme === 'runtime' ? controls.whitespace : dump('6000.3.25f1', theme);
 
     it('the GroupBox is as high as Unity draws it', () => {
       const r = draw(theme);

@@ -1,0 +1,41 @@
+{
+  "whitespace": [
+    {"name":"col","path":"col","x":0,"y":0,"w":300,"h":231},
+    {"name":"ws-plain","path":"col/ws-plain","x":2,"y":4,"w":294,"h":25},
+    {"name":"ws-std","path":"col/ws-std","x":2,"y":35,"w":294,"h":8},
+    {"name":"ws-adv","path":"col/ws-adv","x":2,"y":49,"w":294,"h":25},
+    {"name":"g-plain","path":"col/g-plain","x":4,"y":82,"w":292,"h":35},
+    {"name":"","path":"col/g-plain/Label[0]","x":9,"y":82,"w":283,"h":25},
+    {"name":"g-std","path":"col/g-std","x":4,"y":125,"w":292,"h":18},
+    {"name":"","path":"col/g-std/Label[0]","x":9,"y":125,"w":283,"h":8},
+    {"name":"g-adv","path":"col/g-adv","x":4,"y":151,"w":292,"h":35},
+    {"name":"","path":"col/g-adv/Label[0]","x":9,"y":151,"w":283,"h":25},
+    {"name":"b-space","path":"col/b-space","x":4,"y":190,"w":292,"h":39}
+  ],
+  "clamp": [
+    {"name":"cs-label","path":"col-start/cs-label","x":2,"y":4,"w":94,"h":24,"type":"Label","style":{"whiteSpace":"NoWrap"}},
+    {"name":"cs-te","path":"col-start/cs-te","x":0,"y":30,"w":61,"h":23,"type":"TextElement","style":{"whiteSpace":"Normal"}},
+    {"name":"cs-button","path":"col-start/cs-button","x":4,"y":55,"w":92,"h":38,"type":"Button","style":{"whiteSpace":"NoWrap"}},
+    {"name":"cs-wrap","path":"col-start/cs-wrap","x":2,"y":99,"w":64,"h":56,"type":"Label","style":{"whiteSpace":"Normal"}},
+    {"name":"cs-ellipsis","path":"col-start/cs-ellipsis","x":2,"y":161,"w":94,"h":24,"type":"Label","style":{"whiteSpace":"NoWrap"}},
+    {"name":"st-label","path":"col-stretch/st-label","x":2,"y":191,"w":94,"h":21,"type":"Label","style":{"whiteSpace":"NoWrap"}},
+    {"name":"row-label","path":"row/row-label","x":2,"y":217,"w":94,"h":20,"type":"Label","style":{"whiteSpace":"NoWrap"}},
+    {"name":"rh-label","path":"row-hidden/rh-label","x":2,"y":286,"w":94,"h":20,"type":"Label","style":{"whiteSpace":"NoWrap"}}
+  ],
+  "absolute": {"name":"abs-normal","path":"col/abs-host/abs-normal","x":2,"y":4,"w":170,"h":24},
+  "lines": [
+    {"name":"one-line","path":"VisualElement[0]/one-line","x":0,"y":0,"w":75,"h":23},
+    {"name":"three-lines","path":"VisualElement[0]/three-lines","x":0,"y":23,"w":105,"h":69}
+  ],
+  "fields": [
+    {"name":"tf-plain","path":"col/tf-plain","x":4,"y":2,"w":292,"h":38},
+    {"name":"tf-label","path":"col/tf-label","x":4,"y":44,"w":292,"h":38},
+    {"name":"tf-value","path":"col/tf-value","x":4,"y":86,"w":292,"h":38},
+    {"name":"tf-placeholder","path":"col/tf-placeholder","x":4,"y":128,"w":292,"h":38},
+    {"name":"tf-multiline","path":"col/tf-multiline","x":4,"y":170,"w":292,"h":54},
+    {"name":"tf-password","path":"col/tf-password","x":4,"y":228,"w":292,"h":38},
+    {"name":"tf-disabled","path":"col/tf-disabled","x":4,"y":270,"w":292,"h":38},
+    {"name":"tf-auto","path":"free/tf-auto","x":4,"y":312,"w":58,"h":38},
+    {"name":"tf-auto-empty","path":"free/tf-auto-empty","x":4,"y":354,"w":26,"h":38}
+  ]
+}

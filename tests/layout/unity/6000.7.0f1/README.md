@@ -40,5 +40,71 @@ in `settings`. The first label reported Standard at 14 px with NotInter-Regular
 on 6.3 and Advanced at 14 px with a null font definition on 6.7.
 The graphics group height changed from 270 to 265. The Korean variant with
 Pretendard kept its height of 270. The separate `text-size` label changed from
-93 by 33 to 86 by 31. Isolate the generator and font in further measurements
-before changing the runtime defaults.
+93 by 33 to 86 by 31.
+
+## Runtime text measurements
+
+Codex Astra 6.3 measured the runtime panel in Play mode on 2026-12-12 (KST).
+The Windows editor, graphics API and scale were the same as above.
+Two 400 by 300 runs agreed on all boxes in 37 inputs. Two 800 by 600 runs
+agreed on the 43 inputs they shared. The last run also included the scroll test.
+
+1. Use the panel probe above with the runtime theme. Copy `text.uxml` and the
+   golden `settings` pair into the test project. Keep the original settings USS.
+   Add `Label { padding: 0; margin: 0; }` only for the text probe.
+2. Test each font with the generator unset, `advanced` and `standard`.
+   Apply the declarations to `.column` or `.settings`. Leave the font unset for
+   `auto`. Otherwise set `-unity-font-definition` to a project URL under
+   `Assets/Fonts` for Inter-Regular.ttf, Inter.asset or Pretendard-Regular.otf.
+   Apply Hover to the button with class `force-hover`. Capture the 400 by 300 panel.
+3. For each string and size in `text.json`, place a Label with zero margin and
+   padding in a column with `align-items: flex-start`. Capture the default and
+   explicit Standard runs. Use the UXML line feed entity for embedded newlines.
+4. At 800 by 600, run `c-whitespace`, `c07-TextField`, `g-clamp`, and `c-edge`
+   from `../probes-0.7.0`. Run `scroll-text.uxml` and the first two Labels in
+   the playground text example at 20px with zero padding and margin.
+5. Run `pnpm exec vitest run tests/layout/runtime-text.test.ts tests/golden/runtime-versions.test.ts`.
+   Run `pnpm test:text` with the fonts and browser in `tests/text-cohort/README.md`.
+
+`text.json` contains selected Unity box measurements in px. The matrix uses
+width for plain and runs and height for all other dimensions. Graphics is the
+GroupBox height in settings. The scripts and Latin rows contain heights.
+`controls.json` contains selected layout rectangles. The scroll test checks
+the label after layout. MeasureTextSize gave 186 by 16 in both views.
+The label used 200 by 16 without overflow and 176 by 32 with overflow.
+The default and hovered buttons kept the same height. The background changed
+from #bcbcbc to #d1d1d1. The border changed from #959595 to #808080.
+
+The default generator was Advanced. Standard retained runs of spaces and gave
+a blank Label a zero text height. Advanced gave a blank Label 17px at 14px.
+An empty Label had no text height. With either generator the graphics group
+was 265px with the default face and 270px with each project font.
+
+The default font definition was null. The loaded TextCore faces below match
+the height series. We infer the face from those measurements. The probe did
+not identify a face for each individual glyph.
+
+| Face | Point size | Ascent | Descent | Line height |
+| --- | ---: | ---: | ---: | ---: |
+| Arial SDF | 90 | 81.47461 | -19.0722656 | 103.491211 |
+| Malgun Gothic SDF | 90 | 97.9541 | -21.75293 | 119.707031 |
+
+## Results with the 6.7 runtime defaults
+
+| Panel | Coordinates within 0.5 px | Elements with all four matches | Cases with all matches |
+| --- | ---: | ---: | ---: |
+| 6000.7.0f1 | 1121/1148 | 268/287 | 38/42 |
+
+The 65 corrected values are all vertical coordinates or heights in `settings`.
+The remaining 27 differences are 12 in inventory, 2 in percent-without-parent-size,
+7 in settings and 6 in settings-ko. The test replays the earlier comparison and
+checks the remaining keys against `runtime-differences.json`. The fixed-width
+measurement excludes the four cases marked for text or resources.
+
+On Windows, Chrome 158.0.8127.108 gave 38px for the 60px Korean label, as did
+Unity. It gave 56px for the Japanese and mixed labels. Unity gave 57px.
+The single fallback face cannot reproduce every mixed run. On the 119 script
+heights per generator, Advanced matched 112 and Standard matched 108.
+The test pins the signed errors for each string and size. The maximum errors
+were 1px and 3px. Recheck these rows when per-run font selection changes.
+The browser can substitute another font if Arial or the fallback is absent.

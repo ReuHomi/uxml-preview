@@ -28,6 +28,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import controls from '../layout/unity/6000.7.0f1/controls.json';
 import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -99,8 +100,10 @@ for (const theme of ['runtime', 'editor'] as const) {
     });
 
     it('with the default measurer, a no-wrap Label and Button in 100px are one line clipped to the box', () => {
-      for (const version of VERSIONS) {
-        const dump = readDump(version, theme);
+      for (const version of theme === 'runtime' ? ['6000.7.0f1'] : VERSIONS) {
+        const dump = theme === 'runtime'
+          ? { metadata: { panel: { width: 800, height: 600 } }, elements: controls.clamp }
+          : readDump(version, theme);
         const doc = parse(PROBE);
         const r = render(doc, document.createElement('div'), { theme, size: dump.metadata.panel, measureText: createDefaultMeasureText(document) });
         try {

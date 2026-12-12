@@ -37,7 +37,8 @@ function fontWarnings(theme: Theme, faceInfo: FaceInfo | undefined, uss = ''): n
 
 describe('T3 — a host font without FaceInfo under the Standard generator', () => {
   it('runtime (standard): warned', () => {
-    expect(fontWarnings('runtime', undefined)).toBeGreaterThan(0);
+    expect(fontWarnings('runtime', undefined, 'Label { -unity-text-generator: standard; }')).toBeGreaterThan(0);
+    expect(fontWarnings('runtime', undefined)).toBe(0);
   });
   it('editor with an author standard generator: warned', () => {
     expect(fontWarnings('editor', undefined, 'Label { -unity-text-generator: standard; }')).toBeGreaterThan(0);
@@ -46,7 +47,7 @@ describe('T3 — a host font without FaceInfo under the Standard generator', () 
     expect(fontWarnings('editor', undefined)).toBe(0);
   });
   it('with a FaceInfo: not warned', () => {
-    expect(fontWarnings('runtime', FACE)).toBe(0);
+    expect(fontWarnings('runtime', FACE, 'Label { -unity-text-generator: standard; }')).toBe(0);
   });
 });
 

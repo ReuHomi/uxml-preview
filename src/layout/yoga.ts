@@ -28,7 +28,7 @@ import { DEFAULT_THEME, verticalScrollbarWidth } from '../controls/theme';
 import type { ComputedValue, DeclarationLocator } from '../style/resolve';
 import { INITIAL, parseLength, parseNumber } from '../render/values';
 import type { Length } from '../render/values';
-import { textHeight, EDITOR_DEFAULT_FACE_INFO } from '../render/measure';
+import { runtimeFace, textHeight, EDITOR_DEFAULT_FACE_INFO } from '../render/measure';
 import type { FaceInfo } from '../render/measure';
 import type { Foreground } from '../render/images';
 import { decodeEntities } from '../parser/entities';
@@ -418,8 +418,7 @@ export function layoutDocument(
 
   function measure(yg: YogaNode, text: string, style: ComputedStyle, node: ElementNode, partName?: string): void {
     const generator = read(style, '-unity-text-generator');
-    const textGenerator = generator === 'standard' || generator === 'advanced'
-      ? generator : theme === 'runtime' ? 'standard' : 'advanced';
+    const textGenerator = generator === 'standard' ? 'standard' : 'advanced';
     if (style.has('-unity-text-generator') && generator !== 'standard' && generator !== 'advanced') {
       warnMeasurement(node, style, '-unity-text-generator', 'invalid-value',
         `-unity-text-generator: ${generator} is invalid; measured as ${textGenerator}`);
@@ -427,7 +426,7 @@ export function layoutDocument(
     // Measured: tests/layout/unity/<version>/{probe-panel,probe-editor-070}/c-whitespace.json.
     const whitespaceText = text.length > 0 && text.trim() === '' &&
       ['Label', 'Button', 'GroupBox'].includes(node.name.local);
-    if (whitespaceText && (theme === 'runtime' || textGenerator === 'standard')) {
+    if (whitespaceText && textGenerator === 'standard') {
       yg.setMeasureFunc(() => ({ width: 0, height: 0 }));
       return;
     }
@@ -455,6 +454,7 @@ export function layoutDocument(
       context.whiteSpace = context.whiteSpace === 'normal' ? 'pre-wrap' : 'pre';
     }
     const font = options.fonts?.get(style);
+    if (theme === 'runtime' && font === undefined) context.faceInfo = runtimeFace(text);
     if (font !== undefined) {
       context.fontFamily = font.family;
       const face = font.faceInfo;
@@ -609,11 +609,11 @@ export function layoutDocument(
         const missingGlyphs = code >= 0x3040 && code <= 0x30ff ? 'kana'
           : (code >= 0x3400 && code <= 0x4dbf) || (code >= 0x4e00 && code <= 0x9fff) ? 'han' : 'hangul';
         const script = { hangul: 'Hangul', han: 'Han (CJK ideographs)', kana: 'Kana' }[missingGlyphs];
-        // Unity dumps: tests/text-cohort/unity-runtime/*/ (NotInter-Regular) vs unity/*/ (Inter-Regular SDF).
+        // The runtime fallback metrics are from a Windows panel, not a host font guarantee.
         // Hangul height: both panels (results.json inter-ko); Han/Kana: editor only (docs/design/0.7.0-cjk-text.md result 3).
         warnings.push({
           kind: 'unsupported-property', reason: 'font-fallback', node: node.id,
-          message: `The ${theme === 'runtime' ? 'runtime default font (NotInter-Regular)' : 'editor default font (Inter-Regular SDF)'} has no glyphs for ${script}; Unity draws it with a fallback font whose height can differ (measured 1–4px taller).` +
+          message: `The ${theme === 'runtime' ? 'runtime default font (Arial SDF)' : 'editor default font (Inter-Regular SDF)'} has no glyphs for ${script}; Unity draws it with a fallback font whose height can differ (measured 1–4px taller).` +
             (missingGlyphs === 'hangul' ? '' : " Unity's box width was measured 6–87px narrower than this preview's (10–32px font sizes); this preview's width depends on the device's fallback font." +
               (theme === 'runtime' ? ' These figures were measured in the editor panel; the runtime panel has not been measured for them.' : '')),
           subject: { kind: 'property', property: '-unity-font-definition', value: '', affectsLayout: true, missingGlyphs },

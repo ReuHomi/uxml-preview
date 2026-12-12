@@ -42,6 +42,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import controls from '../layout/unity/6000.7.0f1/controls.json';
 import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -254,7 +255,7 @@ for (const theme of ['runtime', 'editor'] as const) {
         { theme, size: dump.metadata.panel, measureText: createDefaultMeasureText(document) });
       try {
         const b = r.boxes.get(named(r.document!.root).get('abs-normal')!.id)!;
-        expect(b.height, 'one line').toBe(at(dump, 'col/abs-host/abs-normal').h);
+        expect(b.height, 'one line').toBe(theme === 'runtime' ? controls.absolute.h : at(dump, 'col/abs-host/abs-normal').h);
         expect(b.width, 'its natural width, past the 100px host').toBeGreaterThan(100);
       } finally {
         r.dispose();

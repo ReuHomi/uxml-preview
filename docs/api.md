@@ -135,7 +135,7 @@ interface Warning {
 - `unityEffect` — Unity가 이 값을 적용하지 못할 때 실제로 일어나는 일, 측정한 버전과 함께:
   - `unstyled-from-here` — 그 요소와 그 뒤의 모든 요소가 스타일을 잃는다(앞선 형제는 유지)
   - `file-inline-dropped` — 그 UXML 파일의 인라인 스타일이 전부 버려진다
-- `missingGlyphs` — `font-fallback`에서: 기본 폰트(에디터 패널 Inter, 런타임 패널 NotInter-Regular)에 없는 문자 체계(`hangul` · `han` · `kana`)
+- `missingGlyphs` — `font-fallback`에서: 기본 폰트(에디터 패널 Inter, 6.7 런타임 패널 Arial SDF)에 없는 문자 체계(`hangul` · `han` · `kana`)
 - `applied` — 예약 필드. 현재 이 값을 쓰는 등록표 행은 없다
 
 ### `at`
@@ -189,4 +189,4 @@ USS 위치의 `url`·`from`은 그 시트를 위해 `resolveImport`가 받은 �
 
   판정 규칙(C1–C9)의 원본은 `readFontAsset`의 JSDoc이다. TextMeshPro 에셋은 `m_Version`이 같고 `m_Script`가 달라 `not-a-font-asset`이다.
 - `KNOWN_FONT_ASSET_FORMATS` — 읽을 수 있는 형식의 표. 행마다 `scriptFileId`·`scriptGuid`·`version`과 그 행을 증명한 픽스처의 Unity 버전
-  `measuredOn`. 지금 한 행: Text Core `1.1.0`, 6000.0.40f1·6000.3.25f1. 행은 그 버전에서 잰 픽스처가 있을 때만 더한다
+  `measuredOn`. TextCore `1.1.0`은 6000.0.40f1·6000.3.25f1에서, `1.2.0`은 6000.7.0f1에서 확인했다. 행은 그 버전에서 잰 픽스처가 있을 때만 더한다

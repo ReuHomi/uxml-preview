@@ -73,11 +73,11 @@ describe('font-fallback message by theme', () => {
     }
   });
 
-  it('runtime: the runtime default font, NotInter-Regular, never the editor font', () => {
+  it('runtime: the 6.7 runtime default font, Arial SDF, never the editor font', () => {
     const ws = fallbackWarnings('runtime');
     expect(ws).toHaveLength(3);
     for (const w of ws) {
-      expect(w.message).toMatch(/^The runtime default font \(NotInter-Regular\) has no glyphs for /);
+      expect(w.message).toMatch(/^The runtime default font \(Arial SDF\) has no glyphs for /);
       expect(w.message).not.toMatch(/editor default font/i);
       expect(w.message).not.toMatch(/(?<!Not)Inter-Regular SDF/);
       expect(w.message).toMatch(/1–4px taller/);
