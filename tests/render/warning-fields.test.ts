@@ -313,19 +313,19 @@ describe('one warning per declaration', () => {
   });
 
   it('an inline declaration points into the UXML text', () => {
-    const body = '<ui:VisualElement style="width: 10px; z-index: 3" />';
+    const body = '<ui:VisualElement style="width: 10px; -unity-curvature: 3" />';
     const source = uxml(body);
     const w = only(warningsOf(body), 'unsupported-property');
     expect(w.reason).toBe('not-rendered');
-    expect(w.subject).toMatchObject({ property: 'z-index', since: '6000.7', affectsLayout: false });
-    expect(w.at).toEqual({ in: 'uxml', span: { start: source.indexOf('z-index'), end: source.indexOf('3"') + 1 } });
+    expect(w.subject).toMatchObject({ property: '-unity-curvature', since: '6000.7', affectsLayout: false });
+    expect(w.at).toEqual({ in: 'uxml', span: { start: source.indexOf('-unity-curvature'), end: source.indexOf('3"') + 1 } });
   });
 
   it('two instances of one template report its inline declaration once, by file', () => {
     const doc = parse(
       uxml('<ui:Template name="Card" src="card.uxml" /><ui:Instance template="Card" /><ui:Instance template="Card" />'),
       undefined,
-      { resolveImport: (url) => (url === 'card.uxml' ? uxml('<ui:VisualElement style="z-index: 1" />') : null) },
+      { resolveImport: (url) => (url === 'card.uxml' ? uxml('<ui:VisualElement style="-unity-curvature: 1" />') : null) },
     );
     const container = document.createElement('div');
     const result = render(doc, container, {
