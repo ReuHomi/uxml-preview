@@ -2,8 +2,8 @@
  "total": 1394,
  "preserved": 423,
  "merged": 797,
- "reclassified": 14,
- "deleted": 160,
+ "reclassified": 11,
+ "deleted": 163,
  "deletedTargets": {
   "control-fallback:ProgressBar": 5,
   "control-fallback:RadioButton": 12,
@@ -31,6 +31,7 @@
   "property:background-position": 2,
   "property:background-repeat": 2,
   "property:background-size": 3,
+  "property:box-shadow": 3,
   "property:column-gap": 2,
   "property:gap": 3,
   "property:row-gap": 2,
@@ -38,7 +39,6 @@
  },
  "reclassifiedTargets": {
   "property:backdrop-filter (reason not-uss -> not-rendered)": 2,
-  "property:box-shadow (reason not-uss -> not-rendered)": 3,
   "property:filter (reason not-uss -> not-rendered)": 2,
   "property:overflow-wrap (kind version-dependent -> unsupported-property)": 2,
   "property:word-break (kind version-dependent -> unsupported-property)": 3,

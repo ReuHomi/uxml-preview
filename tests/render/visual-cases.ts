@@ -136,8 +136,7 @@ export const VISUAL_CASES: VisualCase[] = [
   {
     name: 'visual-warnings-not-in-uss',
     question:
-      'Do box-shadow and the CSS-only properties outline, text-transform and border-style warn ' +
-      'instead of being emitted?',
+      'Does box-shadow draw while outline, text-transform and border-style warn?',
     uxml: wrap('  <ui:VisualElement name="visual-warnings-not-in-uss-box" />'),
     uss:
       '#visual-warnings-not-in-uss-box {\n' +

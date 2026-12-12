@@ -186,6 +186,8 @@ const ALLOWED_DELETIONS = new Set([
   'property:background-size',
   'property:background-position',
   'property:background-repeat',
+  // 6000.7.0f1/m2/box-shadow.json: the preview now draws a single shadow.
+  'property:box-shadow',
   'property:aspect-ratio',
   // 0.9.0 L: the 0.5.0 warning (and the 6.7 "not drawn" one) said this preview does not
   // lay out gap; Yoga lays it out now (tests/layout/gap.test.ts). Unlike aspect-ratio

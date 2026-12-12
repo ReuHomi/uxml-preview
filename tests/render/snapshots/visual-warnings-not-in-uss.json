@@ -1,13 +1,13 @@
 {
   "elements": {
     "visual-warnings-not-in-uss-box": {
+      "box-shadow": "0 0 4px rgb(0, 0, 0)",
       "box-sizing": "border-box",
       "color": "rgb(210, 210, 210)",
       "font-size": "12px"
     }
   },
   "warnings": [
-    "unsupported-property: box-shadow (Unity 6.7+): not drawn by this preview",
     "unsupported-property: outline: not in the USS property reference up to Unity 6.7; ignored",
     "unsupported-property: text-transform: not in the USS property reference up to Unity 6.7; ignored",
     "unsupported-property: border-style: not in the USS property reference up to Unity 6.7; ignored"
