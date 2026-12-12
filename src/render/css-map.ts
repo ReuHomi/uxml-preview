@@ -52,6 +52,12 @@ export interface CssMapOptions {
   resolveAsset?: ResolveAsset | undefined;
   /** Points a value-level warning at the declaration it came from. */
   locate?: DeclarationLocator | undefined;
+  /**
+   * This style's font size in pixels, resolved against the parent
+   * (`resolveFontPx`). A percentage cannot be resolved from one style alone;
+   * without it a percentage is painted as pixels, as 6000.0 and 6000.3 read it.
+   */
+  fontPx?: number | undefined;
 }
 
 export interface CssMapResult {
@@ -127,6 +133,159 @@ export function assetPath(value: string): { form: 'url' | 'resource'; path: stri
   return match === null ? null : { form: match[1] as 'url' | 'resource', path: match[3]! };
 }
 
+type Gradient =
+  | { kind: 'linear'; css: string; stops: number }
+  | { kind: 'radial' }
+  | { kind: 'unreadable'; problem: string };
+
+/** Splits at commas that are not inside parentheses. */
+function topLevelCommas(text: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '(') depth++;
+    else if (c === ')') depth--;
+    else if (c === ',' && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts.map((p) => p.trim().replace(/\s+/g, ' '));
+}
+
+const SIDES_V = new Set(['top', 'bottom']);
+const SIDES_H = new Set(['left', 'right']);
+/**
+ * USS color keywords, Unity 6.7 manual "USS color keywords" (148 names, read 2026-12-12):
+ * https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-uss/properties/color-keywords
+ */
+const COLOR_KEYWORDS = new Set([
+  'aliceblue', 'antiquewhite', 'aqua', 'aquamarine', 'azure', 'beige', 'bisque', 'black',
+  'blanchedalmond', 'blue', 'blueviolet', 'brown', 'burlywood', 'cadetblue', 'chartreuse',
+  'chocolate', 'coral', 'cornflowerblue', 'cornsilk', 'crimson', 'cyan', 'darkblue', 'darkcyan',
+  'darkgoldenrod', 'darkgray', 'darkgreen', 'darkgrey', 'darkkhaki', 'darkmagenta', 'darkolivegreen',
+  'darkorange', 'darkorchid', 'darkred', 'darksalmon', 'darkseagreen', 'darkslateblue',
+  'darkslategray', 'darkslategrey', 'darkturquoise', 'darkviolet', 'deeppink', 'deepskyblue',
+  'dimgray', 'dimgrey', 'dodgerblue', 'firebrick', 'floralwhite', 'forestgreen', 'gainsboro',
+  'ghostwhite', 'gold', 'gray', 'green', 'goldenrod', 'greenyellow', 'grey', 'honeydew', 'hotpink',
+  'indianred', 'indigo', 'ivory', 'khaki', 'lavender', 'lavenderblush', 'lawngreen', 'lemonchiffon',
+  'lightblue', 'lightcoral', 'lightcyan', 'lightgoldenrodyellow', 'lightgray', 'lightgreen',
+  'lightgrey', 'lightpink', 'lightsalmon', 'lightseagreen', 'lightskyblue', 'lightslategray',
+  'lightslategrey', 'lightsteelblue', 'lightyellow', 'lime', 'limegreen', 'linen', 'magenta',
+  'maroon', 'mediumaquamarine', 'mediumblue', 'mediumorchid', 'mediumpurple', 'mediumseagreen',
+  'mediumslateblue', 'mediumspringgreen', 'mediumturquoise', 'mediumvioletred', 'midnightblue',
+  'mintcream', 'mistyrose', 'moccasin', 'navajowhite', 'navy', 'oldlace', 'olive', 'olivedrab',
+  'orange', 'orangered', 'orchid', 'palegoldenrod', 'palegreen', 'paleturquoise', 'palevioletred',
+  'papayawhip', 'peachpuff', 'peru', 'pink', 'plum', 'powderblue', 'purple', 'rebeccapurple', 'red',
+  'rosybrown', 'royalblue', 'saddlebrown', 'salmon', 'sandybrown', 'seagreen', 'seashell', 'sienna',
+  'silver', 'skyblue', 'slateblue', 'slategray', 'slategrey', 'snow', 'springgreen', 'steelblue',
+  'tan', 'teal', 'thistle', 'tomato', 'transparent', 'turquoise', 'violet', 'wheat', 'white',
+  'whitesmoke', 'yellow', 'yellowgreen',
+]);
+const NUMBER = /^-?(\d+\.?\d*|\.\d+)$/;
+
+/** A color a gradient stop may hold: a keyword, #hex (3, 4, 6, 8), rgb() of 3 numbers or rgba() of 4. */
+function isColor(text: string): boolean {
+  if (/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(text)) return true;
+  const fn = /^(rgba?)\(([^()]*)\)$/i.exec(text);
+  if (fn !== null) {
+    const args = fn[2]!.split(',').map((x) => x.trim());
+    return args.length === (fn[1]!.toLowerCase() === 'rgba' ? 4 : 3) && args.every((x) => NUMBER.test(x));
+  }
+  return COLOR_KEYWORDS.has(text.toLowerCase());
+}
+const STOP_POSITION = /^-?(\d+\.?\d*|\.\d+)(%|px)$/;
+
+/**
+ * Purpose:      give every stop an explicit % position by the CSS rule (first 0%,
+ *               last 100%, a position below an earlier one is raised to it, runs
+ *               without one are spread evenly between their neighbours).
+ * Ensures:      null when a stop has a px position: that needs the element size,
+ *               and Unity's handling of it is unmeasured.
+ */
+function placeStops(stops: readonly string[]): string[] | null {
+  const colors: string[] = [];
+  const at: Array<number | null> = [];
+  for (const stop of stops) {
+    const split = stop.endsWith(')') ? -1 : stop.lastIndexOf(' ');
+    const position = split < 0 ? null : stop.slice(split + 1);
+    if (position !== null && !position.endsWith('%')) return null;
+    colors.push(split < 0 ? stop : stop.slice(0, split));
+    at.push(position === null ? null : Number.parseFloat(position));
+  }
+  if (at[0] === null) at[0] = 0;
+  if (at[at.length - 1] === null) at[at.length - 1] = 100;
+  let max = -Infinity;
+  for (let i = 0; i < at.length; i++) {
+    if (at[i] !== null) { max = Math.max(max, at[i]!); at[i] = max; }
+  }
+  for (let i = 1; i < at.length; i++) {
+    if (at[i] !== null) continue;
+    let j = i;
+    while (at[j] === null) j++;
+    const from = at[i - 1]!;
+    const step = (at[j]! - from) / (j - i + 1);
+    for (let k = i; k < j; k++) at[k] = from + step * (k - i + 1);
+  }
+  return colors.map((color, i) => `${color} ${Math.round(at[i]! * 1000) / 1000}%`);
+}
+
+/**
+ * Purpose:      a gradient function in background-image -> what to draw, or
+ *               why not. `null` when the value is not a gradient function.
+ * Ensures:      `css` is the value with whitespace normalized; nothing else
+ *               changes, because the Unity 6.7 manual says the grammar
+ *               follows CSS, except that past four stops every stop is placed
+ *               first and only the first four are kept, as Unity does. Only the forms that manual lists are accepted.
+ */
+export function readGradient(value: string): Gradient | null {
+  const match = /^([a-z-]+)\((.*)\)$/is.exec(value.trim());
+  if (match === null) return null;
+  const name = match[1]!.toLowerCase();
+  if (name === 'radial-gradient') return { kind: 'radial' };
+  if (name === 'repeating-linear-gradient' || name === 'repeating-radial-gradient') {
+    return { kind: 'unreadable', problem: `${name}() is not in the Unity 6.7 manual` };
+  }
+  if (name !== 'linear-gradient') return null;
+
+  const parts = topLevelCommas(match[2]!);
+  const head = parts[0] ?? '';
+  let direction: string | null = null;
+  if (/^-?(\d+\.?\d*|\.\d+)(deg|turn|rad|grad)$/.test(head)) direction = head;
+  else if (/^to\b/.test(head)) {
+    const sides = head.split(' ').slice(1);
+    const v = sides.filter((x) => SIDES_V.has(x));
+    const h = sides.filter((x) => SIDES_H.has(x));
+    if (sides.length < 1 || sides.length > 2 || v.length > 1 || h.length > 1 || v.length + h.length !== sides.length) {
+      return { kind: 'unreadable', problem: `"${head}" is not a side or corner` };
+    }
+    direction = head;
+  } else if (/^-?[\d.]/.test(head)) {
+    return { kind: 'unreadable', problem: `"${head}" is not an angle with a unit (deg, turn, rad, grad)` };
+  }
+
+  const stops = direction === null ? parts : parts.slice(1);
+  if (stops.length < 2) return { kind: 'unreadable', problem: 'a gradient needs at least two color stops' };
+  for (const stop of stops) {
+    const split = stop.endsWith(')') ? -1 : stop.lastIndexOf(' ');
+    const color = split < 0 ? stop : stop.slice(0, split);
+    const position = split < 0 ? null : stop.slice(split + 1);
+    if (!isColor(color)) return { kind: 'unreadable', problem: `"${stop}" is not a color with an optional % or px position` };
+    if (position !== null && !STOP_POSITION.test(position)) {
+      return { kind: 'unreadable', problem: `"${position}" is not a % or px stop position` };
+    }
+  }
+  if (stops.length <= 4) return { kind: 'linear', css: `linear-gradient(${parts.join(', ')})`, stops: stops.length };
+  // Measured 2026-12-12 (6000.7.0f1, m2/gradient-five.json): Unity places all the stops
+  // first, then keeps the first four ("BackgroundGradient has 5 stops; only the first 4
+  // are kept"); computed style `red 0%, yellow 25%, green 50%, blue 75%`.
+  const kept = placeStops(stops)?.slice(0, 4) ?? stops.slice(0, 4);
+  return { kind: 'linear', css: `linear-gradient(${[...(direction === null ? [] : [direction]), ...kept].join(', ')})`, stops: stops.length };
+}
+
 /**
  * Purpose:      one element's computed style -> CSS declarations.
  * Deps/Effects: calls `resolveAsset` for background images; warnings are
@@ -194,8 +353,9 @@ export function toCss(
   }
 
   const fontSize = parseLength(value('font-size') ?? '12px').length;
-  const size = fontSize?.kind === 'px' || fontSize?.kind === 'percent' ? fontSize.value : 12;
-  // Unity t2-percent.json: percentage font sizes are absolute pixels.
+  const size = options.fontPx ?? (fontSize?.kind === 'px' || fontSize?.kind === 'percent' ? fontSize.value : 12);
+  // Measured 2026-12-12 (6000.7.0f1, m2/godot-font-size-percent.json): a percentage
+  // is of the parent size. Paint the same pixels the layout measured.
   if (fontSize?.kind === 'percent') out['font-size'] = `${size}px`;
   // Paint cancels letter spacing on advanced-generator spaces and the final
   // character; CSS alone would include those extra gaps.
@@ -284,7 +444,38 @@ export function toCss(
   if (transforms.length > 0) out['transform'] = transforms.join(' ');
 
   const image = value('background-image');
-  if (image !== undefined && image !== 'none') {
+  const gradient = image === undefined ? null : readGradient(image);
+  if (gradient !== null) {
+    // USS (Unity 6.7 manual, "Set background images"): linear-gradient() is a
+    // background-image value from 6.7 and follows the CSS grammar. Measured
+    // 2026-12-12 on 6000.7.0f1: tests/layout/unity/6000.7.0f1/m2/gradient*.json.
+    if (gradient.kind === 'linear') {
+      out['background-image'] = gradient.css;
+      // Measured 2026-12-12 (m2/gradient.json): Unity fills the whole element rect
+      // once, under a transparent border, and neither background-size nor the
+      // tint colour changes a gradient.
+      out['background-origin'] = 'border-box';
+      out['background-repeat'] = 'no-repeat';
+      // Measured 2026-10-15 (tests/contract-060/value-judgements.test.ts):
+      // 6000.0.40f1 and 6000.3.25f1 draw their warning icon for this value.
+      warn('unsupported-property', `background-image: linear-gradient() needs Unity 6.7+; 6000.0 and 6000.3 show their warning icon instead`, {
+        reason: 'version-dependent', ...about('background-image'),
+      });
+      if (gradient.stops > 4) {
+        warn('unsupported-property', `background-image: ${gradient.stops} color stops; Unity 6.7 keeps the first four and drops the rest, and so does this preview`, {
+          reason: 'invalid-value', ...about('background-image'),
+        });
+      }
+    } else if (gradient.kind === 'radial') {
+      warn('unsupported-property', `background-image (Unity 6.7+): radial-gradient() not drawn by this preview`, {
+        reason: 'not-rendered', ...about('background-image'),
+      });
+    } else {
+      warn('unsupported-property', `background-image: "${image}" ignored; ${gradient.problem}`, {
+        reason: 'invalid-value', ...about('background-image'),
+      });
+    }
+  } else if (image !== undefined && image !== 'none') {
     const asset = assetPath(image);
     if (asset === null) {
       // Not an asset this host failed to find — `linear-gradient()` and the

@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- PR #29 review 2: does gap expand after var() substitution? Items are 20x20 boxes, no text.
+     Each block: a 200 px row (or column) with two items. The second item's offset gives the gap. -->
+<ui:VisualElement name="gv-plain" class="row" style="gap: 4px 16px;">
+  <ui:VisualElement name="gv-plain-1" class="item" /><ui:VisualElement name="gv-plain-2" class="item" />
+</ui:VisualElement>
+<ui:VisualElement name="gv-var" class="row g">
+  <ui:VisualElement name="gv-var-1" class="item" /><ui:VisualElement name="gv-var-2" class="item" />
+</ui:VisualElement>
+<ui:VisualElement name="gv-var-col" class="col g">
+  <ui:VisualElement name="gv-var-col-1" class="item" /><ui:VisualElement name="gv-var-col-2" class="item" />
+</ui:VisualElement>
+<ui:VisualElement name="gv-var-override" class="row g over">
+  <ui:VisualElement name="gv-var-override-1" class="item" /><ui:VisualElement name="gv-var-override-2" class="item" />
+</ui:VisualElement>
+<ui:VisualElement name="gv-plain-override" class="row plain over">
+  <ui:VisualElement name="gv-plain-override-1" class="item" /><ui:VisualElement name="gv-plain-override-2" class="item" />
+</ui:VisualElement>
+<ui:VisualElement name="gv-var-one" class="row one">
+  <ui:VisualElement name="gv-var-one-1" class="item" /><ui:VisualElement name="gv-var-one-2" class="item" />
+</ui:VisualElement>
+<ui:VisualElement name="canary" style="width: 33px; height: 3px;" />
+</ui:UXML>

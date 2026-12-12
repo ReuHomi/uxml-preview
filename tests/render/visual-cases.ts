@@ -149,10 +149,10 @@ export const VISUAL_CASES: VisualCase[] = [
   },
   {
     name: 'visual-warnings-version-dependent',
-    // Unity 6.7 adds gap. Word-break remains absent. The preview lays out aspect-ratio.
-    // The case name stays so its history stays readable.
+    // Unity 6.7 adds gap. Word-break remains absent. The preview lays out aspect-ratio
+    // and, from 0.9.0 (L), gap. The case name stays so its history stays readable.
     question:
-      'Does gap warn as unsupported and word-break as unknown while aspect-ratio stays silent?',
+      'Do gap and aspect-ratio stay silent, both laid out, while word-break warns as unknown?',
     uxml: wrap('  <ui:VisualElement name="visual-warnings-version-dependent-box" />'),
     uss:
       '#visual-warnings-version-dependent-box {\n' +

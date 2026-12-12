@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- G conflict A11: does an unreadable value (align-items: bogus) win over an earlier valid one? Alone, with a canary. -->
+<ui:VisualElement name="iv-box" class="a">
+  <ui:VisualElement name="iv-child" />
+</ui:VisualElement>
+<ui:VisualElement name="iv-ref" class="a ref">
+  <ui:VisualElement name="iv-ref-child" />
+</ui:VisualElement>
+<ui:VisualElement name="canary" />
+</ui:UXML>
