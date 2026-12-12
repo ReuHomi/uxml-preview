@@ -22,6 +22,8 @@ import { uxmlBoolean, isNonVisual, resolveControl } from '../controls/registry';
 import { decodeEntities } from '../parser/entities';
 import { toCss } from './css-map';
 import type { CssMapOptions } from './css-map';
+import { BACKGROUND_TINT, paintImages } from './images';
+import type { Foreground } from './images';
 import { INITIAL, parseLength } from './values';
 
 export const NODE_ATTRIBUTE = 'data-uxml-node';
@@ -41,12 +43,14 @@ export const PART_ATTRIBUTE = 'data-uxml-part';
 export const PART_OWNER_ATTRIBUTE = 'data-uxml-part-owner';
 
 export interface PaintResult {
+  appliedTint: (warning: Warning) => boolean;
   warnings: Warning[];
   /** Painted element per model node, for hit-testing and for tests. */
   elements: Map<NodeId, HTMLElement>;
 }
 
 export interface PaintOptions extends CssMapOptions {
+  images?: ReadonlyMap<NodeId, Foreground>;
   document: Document;
   checkedNodes?: ReadonlySet<NodeId>;
   theme?: Theme;
@@ -68,6 +72,10 @@ export function paint(
 ): PaintResult {
   const warnings: Warning[] = [];
   const elements = new Map<NodeId, HTMLElement>();
+  // One rule can match both white and multicolor icons. Keep its warning
+  // unless every use of that declaration could be painted.
+  const tints = new Map<string, boolean>();
+  const tintKey = (w: Pick<Warning, 'at' | 'sourceDocument'>) => JSON.stringify([w.sourceDocument, w.at]);
 
   /**
    * The parent's left and top border widths, in pixels.
@@ -309,10 +317,30 @@ export function paint(
 
     const { spec } = resolveControl(node);
     const text = node.attributes.find((a) => a.name === 'text')?.value;
+    const drawsText = spec.hasText && text !== undefined && text.length > 0;
+    const tint = style.get(BACKGROUND_TINT);
+    if (css.background?.url.startsWith('data:image/svg+xml') && style.get('overflow')?.value === 'hidden'
+        && node.children.some(child => !isNonVisual(child))) {
+      warnings.push({
+        kind: 'unsupported-property', reason: 'not-rendered', node: node.id,
+        subject: { kind: 'property', property: 'overflow', affectsLayout: false },
+        message: 'The preview uses a box clip. A Unity vector background can clip children to its shape.',
+      });
+    }
+    // Text painting can replace the contents of the element. Keep its native
+    // background and the coverage warning until it has a separate text layer.
+    const applied = paintImages(el, css, drawsText ? undefined : tint?.value, options.images?.get(node.id));
+    if (tint && options.locate) {
+      const location = options.locate(tint.origin);
+      if (location.at) {
+        const key = tintKey(location);
+        tints.set(key, applied && tints.get(key) !== false);
+      }
+    }
+
     // Measured: f-states.json rb-child / te-child retain their file children.
     const childrenSizeText = ['TextElement', 'RepeatButton'].includes(node.name.local) &&
       node.children.some((child) => !isNonVisual(child));
-    const drawsText = spec.hasText && text !== undefined && text.length > 0;
     if (drawsText) paintText(el, decodeEntities(text), style, css);
     if (!drawsText || childrenSizeText) {
       // Match Yoga's file-child host: owner when declared, otherwise the last
@@ -426,5 +454,6 @@ export function paint(
     container.appendChild(rootEl);
   }
 
-  return { warnings, elements };
+  return { warnings, elements, appliedTint: w => w.reason === 'not-rendered' &&
+    w.subject?.kind === 'property' && w.subject.property === BACKGROUND_TINT && tints.get(tintKey(w)) === true };
 }

@@ -7,7 +7,7 @@
 import { SaxesParser } from 'saxes';
 
 export type SvgResult =
-  | { ok: true; url: string; width?: number; height?: number; aspectRatio?: number; whiteOnly: boolean }
+  | { ok: true; url: string; stretchUrl?: string; width?: number; height?: number; aspectRatio?: number; whiteOnly: boolean }
   | { ok: false; reason: 'invalid' | 'unsafe' | 'unsupported' | 'limit'; detail: string };
 
 type Failure = Extract<SvgResult, { ok: false }>;
@@ -177,6 +177,7 @@ export function prepareSvg(source: string): SvgResult {
   const refs: { id: string; clip: boolean }[] = [];
   let namespace = '';
   let size: ReturnType<typeof dimensions> = {};
+  let stretchRoot: string | undefined;
   let whiteOnly = true;
   let nodes = 0;
   let attributes = 0;
@@ -234,7 +235,13 @@ export function prepareSvg(source: string): SvgResult {
       if (ids.has(a.id)) reject('invalid', 'duplicate id');
       ids.set(a.id, tag);
     }
-    if (!parent) size = dimensions(a);
+    if (!parent) {
+      size = dimensions(a);
+      // CSS background-size alone still letterboxes an SVG with a viewBox.
+      // Only the stretch variant can override the original aspect policy.
+      const box = a.viewBox ?? (size.width && size.height ? '0 0 ' + size.width + ' ' + size.height : undefined);
+      if (box && a.preserveAspectRatio !== 'none') stretchRoot = box;
+    }
     const frame = {
       tag, fill: a.fill ?? parent?.fill ?? 'black', stroke: a.stroke ?? parent?.stroke ?? 'none',
       inClip, inDefs: tag === 'defs' || !!parent?.inDefs,
@@ -260,8 +267,15 @@ export function prepareSvg(source: string): SvgResult {
       const target = ids.get(id);
       if (!target || !(clip ? target === 'clipPath' : gradients.has(target))) reject('invalid', 'local reference');
     }
-    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(out.join(''));
-    return { ok: true, url, whiteOnly, ...size };
+    const encode = (xml: string) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    const xml = out.join('');
+    const url = encode(xml);
+    if (!stretchRoot) return { ok: true, url, whiteOnly, ...size };
+    // The header has already passed attribute validation and XML escaping.
+    const end = xml.indexOf('>');
+    const head = xml.slice(0, end).replace(/ (preserveAspectRatio|viewBox)="[^"]*"/g, '');
+    const stretchUrl = encode(head + ' viewBox="' + stretchRoot + '" preserveAspectRatio="none"' + xml.slice(end));
+    return { ok: true, url, stretchUrl, whiteOnly, ...size };
   } catch (error) {
     if (!(error instanceof Refusal)) throw error;
     return { ok: false, reason: error.reason, detail: error.detail };
