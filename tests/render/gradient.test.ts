@@ -100,7 +100,9 @@ describe('beyond the manual: warned, never silent', () => {
   it('a fifth stop is dropped and warned, as Unity 6000.7.0f1 does (m2/gradient-five.json)', () => {
     const value = 'linear-gradient(90deg, red, yellow, green, blue, black)';
     const r = draw(value);
-    expect(r.css['background-image']).toBe('linear-gradient(90deg, red, yellow, green, blue)');
+    // Replaced 2026-12-12 with the dump's computed style (owner's decision card): Unity places
+    // all five stops first, then keeps four. Was 'linear-gradient(90deg, red, yellow, green, blue)'.
+    expect(r.css['background-image']).toBe('linear-gradient(90deg, red 0%, yellow 25%, green 50%, blue 75%)');
     const over = r.warnings.filter((w) => w.reason === 'invalid-value');
     expect(over).toHaveLength(1);
     expect(over[0]!.message).toMatch(/four/);

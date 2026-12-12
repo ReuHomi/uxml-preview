@@ -162,12 +162,46 @@ const COLOR = /^(#[0-9a-f]{3,4}|#[0-9a-f]{6}|#[0-9a-f]{8}|rgba?\([^()]*\)|[a-z]+
 const STOP_POSITION = /^-?(\d+\.?\d*|\.\d+)(%|px)$/;
 
 /**
+ * Purpose:      give every stop an explicit % position by the CSS rule (first 0%,
+ *               last 100%, a position below an earlier one is raised to it, runs
+ *               without one are spread evenly between their neighbours).
+ * Ensures:      null when a stop has a px position: that needs the element size,
+ *               and Unity's handling of it is unmeasured.
+ */
+function placeStops(stops: readonly string[]): string[] | null {
+  const colors: string[] = [];
+  const at: Array<number | null> = [];
+  for (const stop of stops) {
+    const split = stop.endsWith(')') ? -1 : stop.lastIndexOf(' ');
+    const position = split < 0 ? null : stop.slice(split + 1);
+    if (position !== null && !position.endsWith('%')) return null;
+    colors.push(split < 0 ? stop : stop.slice(0, split));
+    at.push(position === null ? null : Number.parseFloat(position));
+  }
+  if (at[0] === null) at[0] = 0;
+  if (at[at.length - 1] === null) at[at.length - 1] = 100;
+  let max = -Infinity;
+  for (let i = 0; i < at.length; i++) {
+    if (at[i] !== null) { max = Math.max(max, at[i]!); at[i] = max; }
+  }
+  for (let i = 1; i < at.length; i++) {
+    if (at[i] !== null) continue;
+    let j = i;
+    while (at[j] === null) j++;
+    const from = at[i - 1]!;
+    const step = (at[j]! - from) / (j - i + 1);
+    for (let k = i; k < j; k++) at[k] = from + step * (k - i + 1);
+  }
+  return colors.map((color, i) => `${color} ${Math.round(at[i]! * 1000) / 1000}%`);
+}
+
+/**
  * Purpose:      a gradient function in background-image -> what to draw, or
  *               why not. `null` when the value is not a gradient function.
  * Ensures:      `css` is the value with whitespace normalized; nothing else
  *               changes, because the Unity 6.7 manual says the grammar
- *               follows CSS, except that stops after the fourth are dropped as
- *               Unity drops them. Only the forms that manual lists are accepted.
+ *               follows CSS, except that past four stops every stop is placed
+ *               first and only the first four are kept, as Unity does. Only the forms that manual lists are accepted.
  */
 export function readGradient(value: string): Gradient | null {
   const match = /^([a-z-]+)\((.*)\)$/is.exec(value.trim());
@@ -206,10 +240,12 @@ export function readGradient(value: string): Gradient | null {
       return { kind: 'unreadable', problem: `"${position}" is not a % or px stop position` };
     }
   }
-  // Measured 2026-12-12: tests/layout/unity/6000.7.0f1/m2/gradient-five.json — Unity keeps
-  // the first four stops ("BackgroundGradient has 5 stops; only the first 4 are kept").
-  const kept = direction === null ? parts.slice(0, 4) : parts.slice(0, 5);
-  return { kind: 'linear', css: `linear-gradient(${kept.join(', ')})`, stops: stops.length };
+  if (stops.length <= 4) return { kind: 'linear', css: `linear-gradient(${parts.join(', ')})`, stops: stops.length };
+  // Measured 2026-12-12 (6000.7.0f1, m2/gradient-five.json): Unity places all the stops
+  // first, then keeps the first four ("BackgroundGradient has 5 stops; only the first 4
+  // are kept"); computed style `red 0%, yellow 25%, green 50%, blue 75%`.
+  const kept = placeStops(stops)?.slice(0, 4) ?? stops.slice(0, 4);
+  return { kind: 'linear', css: `linear-gradient(${[...(direction === null ? [] : [direction]), ...kept].join(', ')})`, stops: stops.length };
 }
 
 /**

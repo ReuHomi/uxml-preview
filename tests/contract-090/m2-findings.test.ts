@@ -7,6 +7,8 @@
  *
  *   gradient-five.json      5 stops: Unity keeps the first 4 ("BackgroundGradient has 5 stops;
  *                           only the first 4 are kept"). in-r = (0,0,255) = the 4th stop.
+ *                           Computed style: red 0%, yellow 25%, green 50%, blue 75% (positions
+ *                           from all five stops); centre pixel (1,248,7).
  *   godot-selected.json     :selected matches a checked Toggle: t-selected 150 px like t-checked.
  *   godot-font-size-percent.json  font-size: 50% under a 20 px parent resolves to 10 px.
  *                           (6000.0.40f1 and 6000.3.25f1 read it as 50 px: t2-percent.json.)
@@ -51,7 +53,9 @@ function box(r: RenderResult, name: string) {
 describe('gradient-five: Unity keeps the first four stops', () => {
   it('draws the first four and warns that the rest are dropped', () => {
     const g = readGradient('linear-gradient(90deg, red, yellow, green, blue, black)');
-    expect(g).toEqual({ kind: 'linear', css: 'linear-gradient(90deg, red, yellow, green, blue)', stops: 5 });
+    // Replaced 2026-12-12 (owner's decision card): the first version of this line misread
+    // gradient-five.json. Its computed style keeps the five-stop positions.
+    expect(g).toEqual({ kind: 'linear', css: 'linear-gradient(90deg, red 0%, yellow 25%, green 50%, blue 75%)', stops: 5 });
   });
   it('four stops are drawn as written', () => {
     const g = readGradient('linear-gradient(90deg, red, yellow, green, blue)');
