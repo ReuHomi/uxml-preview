@@ -16,6 +16,28 @@ import type { NodeId, Warning } from '../model/types';
 import type { ComputedStyle, DeclarationLocator } from '../style/resolve';
 import { decodeEntities } from '../parser/entities';
 import { parseLength } from './values';
+import type { SvgResult } from '../svg';
+
+/** Dimensions are the imported asset's natural size, in panel units. */
+export interface ImageAsset {
+  url: string;
+  stretchUrl?: string;
+  width?: number;
+  height?: number;
+  aspectRatio?: number;
+  /** Set only when the visible paint is white. Tint can then use the alpha channel. */
+  whiteOnly?: boolean;
+}
+
+export type ResolveAsset = (path: string, form: 'url' | 'resource') => string | ImageAsset | SvgResult | null;
+
+export function imageAsset(result: ReturnType<ResolveAsset>): ImageAsset | null {
+  if (!result) return null;
+  if (typeof result === 'string') return { url: result };
+  return 'url' in result && result.url ? result : null;
+}
+
+export const MISSING_IMAGE = 'repeating-linear-gradient(45deg, rgba(255,0,255,0.35) 0 6px, rgba(0,0,0,0) 6px 12px)';
 
 export interface CssMapOptions {
   /**
@@ -27,12 +49,13 @@ export interface CssMapOptions {
    * file path, which silently draws the wrong image whenever a same-named
    * file happens to sit alongside it — or resolves nothing at all.
    */
-  resolveAsset?: ((path: string, form: 'url' | 'resource') => string | null) | undefined;
+  resolveAsset?: ResolveAsset | undefined;
   /** Points a value-level warning at the declaration it came from. */
   locate?: DeclarationLocator | undefined;
 }
 
 export interface CssMapResult {
+  background?: ImageAsset;
   declarations: Record<string, string>;
   warnings: Warning[];
 }
@@ -71,7 +94,7 @@ const HORIZONTAL: Readonly<Record<string, string>> = {
  * golden set can judge this. Scheduled for the Step 6 eye check (S1 plan §1,
  * criterion 3) rather than left to look settled.
  */
-const SCALE_MODE: Readonly<Record<string, string>> = {
+export const SCALE_MODE: Readonly<Record<string, string>> = {
   'stretch-to-fill': '100% 100%',
   'scale-and-crop': 'cover',
   'scale-to-fit': 'contain',
@@ -116,6 +139,7 @@ export function toCss(
   options: CssMapOptions = {},
 ): CssMapResult {
   const out: Record<string, string> = {};
+  let background: ImageAsset | null = null;
   const warnings: Warning[] = [];
   const value = (property: string): string | undefined => style.get(property)?.value;
 
@@ -274,18 +298,20 @@ export function toCss(
       });
     } else {
       const { form, path } = asset;
-      const url = options.resolveAsset?.(path, form) ?? null;
-      if (url === null) {
+      const result = options.resolveAsset?.(path, form) ?? null;
+      background = imageAsset(result);
+      if (background === null) {
         // A checkerboard rather than nothing: a missing image that leaves no
         // trace is indistinguishable from an element that was never drawn.
-        out['background-image'] =
-          'repeating-linear-gradient(45deg, rgba(255,0,255,0.35) 0 6px, ' +
-          'rgba(0,0,0,0) 6px 12px)';
-        warn('asset-unresolved', `background-image: "${path}" was not resolved`, {
+        out['background-image'] = MISSING_IMAGE;
+        if (result && typeof result !== 'string' && 'ok' in result && !result.ok) {
+          warn('unsupported-property', `background-image: "${path}" (${result.reason}: ${result.detail})`, {
+            reason: 'not-rendered', ...about('background-image'),
+          });
+        } else warn('asset-unresolved', `background-image: "${path}" was not resolved`, {
           subject: { kind: 'asset', path, form },
         });
       } else {
-        out['background-image'] = `url("${url}")`;
         out['background-repeat'] = value('background-repeat') ?? 'no-repeat';
         out['background-position'] = value('background-position') ?? 'center';
 
@@ -305,9 +331,11 @@ export function toCss(
           );
         }
         out['background-size'] = declared ?? mapped ?? SCALE_MODE[DEFAULT_SCALE_MODE]!;
+        const src = out['background-size'] === '100% 100%' ? background.stretchUrl ?? background.url : background.url;
+        out['background-image'] = `url("${src}")`;
       }
     }
   }
 
-  return { declarations: out, warnings };
+  return { declarations: out, warnings, ...(background && { background }) };
 }

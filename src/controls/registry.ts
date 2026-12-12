@@ -151,9 +151,8 @@ const CONTROLS: Readonly<Record<string, ControlSpec>> = {
   // Measured: a2-hook.json in both versions' panel/editor probes.
   Label: { hasText: true, classes: ['unity-text-element', 'unity-label'], parts: [] },
   Button: { hasText: true, classes: ['unity-text-element', 'unity-button'], parts: [] },
-  // Image draws a texture, not text. Its picture reaches this renderer through
-  // `background-image` in USS, which `resolveAsset` can turn into something a
-  // browser will load; a texture assigned from C# has no path to follow here.
+  // render/images.ts resolves the foreground before Yoga. A texture assigned
+  // only from C# has no source path in the document.
   Image: { hasText: false, classes: ['unity-image'], parts: [] },
   /**
    * Four elements from one tag. The names below are observed in

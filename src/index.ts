@@ -80,6 +80,9 @@ import type { LayoutBox, MeasureText } from './layout/yoga';
 import { createDefaultMeasureText } from './render/measure';
 import { paint } from './render/paint';
 import { resolveFonts } from './render/fonts';
+import { resolveImages } from './render/images';
+import type { ResolveAsset } from './render/css-map';
+export type { ImageAsset, ResolveAsset } from './render/css-map';
 import type { ResolveFont } from './render/fonts';
 
 // ---------------------------------------------------------------------------
@@ -292,6 +295,9 @@ export interface RenderOptions {
    * USS background images look like `url("project://database/Assets/foo.png")`
    * or `resource("foo")`. Browsers cannot load these, so the host application
    * must map them to real URLs. Return `null` to draw a placeholder instead.
+   * An Image source is resolved before layout. Return an ImageAsset with
+   * natural dimensions for auto size, or a prepareSvg result from the
+   * optional svg entry. A string remains a trusted, host-supplied URL.
    *
    * `form` says which of the two `path` came from — `'url'` is a path
    * (project-relative or absolute), `'resource'` is a Unity Resources-folder
@@ -300,7 +306,7 @@ export interface RenderOptions {
    * paths will resolve `resource("foo")` against whatever happens to sit at
    * that path — the wrong image, silently, if one exists there at all.
    */
-  resolveAsset?: (path: string, form: 'url' | 'resource') => string | null;
+  resolveAsset?: ResolveAsset;
 
   /** Panel size in pixels. Defaults to the container's client size. */
   size?: { width: number; height: number };
@@ -440,7 +446,9 @@ export function render(
     resolved.styles, resolved.warnings, locate, options?.resolveFont, resolved.partStyles,
   );
 
+  const images = resolveImages(renderDocument.root, resolved.styles, options?.resolveAsset, locate, ownerDocument);
   const tree = layoutDocument(renderDocument.root, resolved.styles, resolved.partStyles, {
+    images: images.byNode,
     theme,
     size,
     measureText,
@@ -460,6 +468,7 @@ export function render(
       theme,
       fonts: fontResult.fonts,
       resolveAsset: options?.resolveAsset,
+      images: images.byNode,
       locate,
     });
   } catch (error) {
@@ -473,7 +482,8 @@ export function render(
     warnings: oncePerDeclaration([
       ...optionWarnings,
       ...expanded.warnings,
-      ...fontResult.warnings,
+      ...fontResult.warnings.filter(w => !painted.appliedTint(w)),
+      ...images.warnings,
       ...tree.warnings,
       ...painted.warnings,
     ]),

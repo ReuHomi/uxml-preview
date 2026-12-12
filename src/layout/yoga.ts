@@ -30,6 +30,7 @@ import { INITIAL, parseLength, parseNumber } from '../render/values';
 import type { Length } from '../render/values';
 import { textHeight, EDITOR_DEFAULT_FACE_INFO } from '../render/measure';
 import type { FaceInfo } from '../render/measure';
+import type { Foreground } from '../render/images';
 import { decodeEntities } from '../parser/entities';
 
 let engine: Yoga | null = null;
@@ -88,6 +89,7 @@ export type MeasureText = (
 ) => TextMetrics;
 
 export interface LayoutOptions {
+  images?: ReadonlyMap<NodeId, Foreground>;
   /** Built-in theme; defaults to 'runtime'. */
   theme?: Theme;
   fonts?: ReadonlyMap<ComputedStyle, { family: string; faceInfo?: FaceInfo }>;
@@ -632,6 +634,21 @@ export function layoutDocument(
       }
       measure(yg, text, style, node);
       return;
+    }
+
+    // A Yoga measure function is legal only on a leaf. Children of an Image
+    // stay in the normal layout tree. Never size a box from its background.
+    const foreground = options.images?.get(node.id);
+    const image = foreground?.asset;
+    if (image && !node.children.some(child => !isNonVisual(child))) {
+      if (foreground.ratio) yg.setAspectRatio(foreground.ratio);
+      const axis = (n: number | undefined, available: number, mode: MeasureMode) => {
+        const natural = n && n > 0 && Number.isFinite(n) ? n : 0;
+        return mode === MeasureMode.AtMost ? Math.min(available, natural) : natural;
+      };
+      yg.setMeasureFunc((w, wm, h, hm) => ({
+        width: axis(image.width, w, wm), height: axis(image.height, h, hm),
+      }));
     }
 
     // `<Style src="…">` names a stylesheet; it is not something on screen.
