@@ -22,6 +22,7 @@
 
 import { readFileSync } from 'node:fs';
 import controls from '../layout/unity/6000.7.0f1/controls.json';
+import { RUNTIME_63_USS, runtime63Font } from '../contract-090/runtime-63';
 import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -99,6 +100,30 @@ for (const theme of ['runtime', 'editor'] as const) {
     });
   });
 }
+
+// 6.3 regression (kept apart from the 6.7 values): replay each older runtime panel with its
+// Standard generator and NotInter face. Only an explicit `advanced` differs. The old panels
+// measured blank Advanced text as 0 (probe-panel/c-whitespace.json ws-adv 8, g-adv 18);
+// 6.7 draws a line (controls.json ws-adv 25, g-adv 35). The preview follows 6.7.
+describe('text " " in a Label or Button — older runtime panels, replayed', () => {
+  for (const version of ['6000.0.40f1', '6000.3.25f1']) {
+    it(`${version}: only the explicit advanced elements and their parent differ`, () => {
+      const unity = dump(version, 'runtime');
+      const r = render(parse(PROBE, RUNTIME_63_USS), document.createElement('div'),
+        { theme: 'runtime', size: { width: 800, height: 600 }, measureText: createDefaultMeasureText(), resolveFont: runtime63Font });
+      try {
+        const differ = NAMED.filter((n) => {
+          const b = r.boxes.get(nodeByName(r.document!.root, n).id)!;
+          const u = byName(unity, n);
+          return b.width !== u.w || b.height !== u.h;
+        });
+        expect(differ).toEqual(['col', 'ws-adv', 'g-adv']);
+      } finally {
+        r.dispose();
+      }
+    });
+  }
+});
 
 describe('text " " in a Label or Button — warnings', () => {
   it('runtime: none', () => {

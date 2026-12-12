@@ -43,6 +43,7 @@
 
 import { readFileSync } from 'node:fs';
 import controls from '../layout/unity/6000.7.0f1/controls.json';
+import { RUNTIME_63_USS, runtime63Font } from '../contract-090/runtime-63';
 import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -261,5 +262,20 @@ for (const theme of ['runtime', 'editor'] as const) {
         r.dispose();
       }
     });
+
+    if (theme === 'runtime') {
+      it('C2: the 6.3 runtime panel, replayed with Standard and NotInter, keeps its one-line height', () => {
+        const dump = readDump(BASE, theme, 'c-edge');
+        const r = render(parse(readFileSync(join(PROBES, 'c-edge.uxml'), 'utf8'), RUNTIME_63_USS), document.createElement('div'),
+          { theme, size: dump.metadata.panel, measureText: createDefaultMeasureText(document), resolveFont: runtime63Font });
+        try {
+          const b = r.boxes.get(named(r.document!.root).get('abs-normal')!.id)!;
+          expect(b.height, 'one line').toBe(at(dump, 'col/abs-host/abs-normal').h);
+          expect(b.width, 'its natural width, past the 100px host').toBeGreaterThan(100);
+        } finally {
+          r.dispose();
+        }
+      });
+    }
   });
 }
