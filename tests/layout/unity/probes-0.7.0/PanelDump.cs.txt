@@ -45,7 +45,7 @@ namespace UxmlPreview.Probe
         static UIDocument _doc;
         static PanelSettings _ps;
         static string _current;
-        static int _ticks, _written, _expected;
+        static int _ticks, _written, _expected, _startFrame;
         static int _w = 800, _h = 600;
         static bool _editorSkin;
 
@@ -168,10 +168,26 @@ namespace UxmlPreview.Probe
                 var sheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(Path.ChangeExtension(_current, ".uss"));
                 if (sheet != null) _doc.rootVisualElement.styleSheets.Add(sheet);
                 _ticks = 0;
+                _startFrame = Time.frameCount;
                 return;
             }
             if (_ticks == 2) ForceStates(_doc.rootVisualElement);
-            if (_ticks < SettleTicks) return;
+            // An editor update can run without a player frame. In 6000.7 this
+            // produced NaN boxes even after 20 ticks. Wait for the panel itself.
+            var rect = _doc.rootVisualElement.layout;
+            if (_ticks < SettleTicks || Time.frameCount - _startFrame < 5 ||
+                rect.width != _w || rect.height != _h)
+            {
+                if (_ticks >= 3000)
+                {
+                    Debug.LogError("[panel] no stable layout for " + _current);
+                    EditorApplication.update -= Tick;
+                    EditorApplication.Exit(5);
+                    return;
+                }
+                EditorApplication.QueuePlayerLoopUpdate();
+                return;
+            }
             Write(Path.GetFileNameWithoutExtension(_current), _doc.rootVisualElement);
             // -panelPng <dir>: also save what the panel drew, for judging rule 5 (a person
             // comparing pictures). The JSON is unchanged.
@@ -283,7 +299,7 @@ namespace UxmlPreview.Probe
             for (var t = te.GetType(); t != null; t = t.BaseType)
             {
                 var p = t.GetProperty("renderedText", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-                if (p != null) { try { return p.GetValue(te) as string; } catch (System.Exception) { return null; } }
+                if (p != null && p.PropertyType == typeof(string)) { try { return p.GetValue(te) as string; } catch (System.Exception) { return null; } }
             }
             return null;
         }
