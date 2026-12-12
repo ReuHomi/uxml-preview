@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- G conflict A14: flex with one number, flex with one length. Read flexGrow/flexShrink/flexBasis in the style dump. -->
+<ui:VisualElement name="fx-row" style="flex-direction: row; width: 300px; height: 20px;">
+  <ui:VisualElement name="fx-number" class="n" />
+  <ui:VisualElement name="fx-length" class="l" />
+  <ui:VisualElement name="fx-fixed" style="width: 100px; flex-shrink: 0;" />
+</ui:VisualElement>
+<ui:VisualElement name="canary" />
+</ui:UXML>

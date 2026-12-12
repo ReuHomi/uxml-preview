@@ -1,24 +1,23 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-<!-- 0.9.0 P judgment case for tests/render/gradient.test.ts. Screenshot on Unity 6000.7.0f1 (M2):
-     colors are not in a coordinate dump. Each box is 80x40 on a white panel. The manual
-     ("Set background images") says nothing about the cases marked UNKNOWN. -->
-<ui:VisualElement style="flex-direction: row; flex-wrap: wrap; background-color: white; width: 400px;">
-  <ui:VisualElement name="gr-to-bottom" style="width: 80px; height: 40px; margin: 4px; background-image: linear-gradient(to bottom, red, blue);" />
-  <ui:VisualElement name="gr-default" style="width: 80px; height: 40px; margin: 4px; background-image: linear-gradient(red, blue);" />
-  <ui:VisualElement name="gr-corner" style="width: 80px; height: 40px; margin: 4px; background-image: linear-gradient(to bottom right, red, blue);" />
-  <ui:VisualElement name="gr-45deg" style="width: 80px; height: 40px; margin: 4px; background-image: linear-gradient(45deg, red, blue);" />
-  <ui:VisualElement name="gr-turn" style="width: 80px; height: 40px; margin: 4px; background-image: linear-gradient(0.25turn, red, blue);" />
-  <ui:VisualElement name="gr-px" style="width: 80px; height: 40px; margin: 4px; background-image: linear-gradient(90deg, red 10px, blue 70px);" />
-  <ui:VisualElement name="gr-four" style="width: 80px; height: 40px; margin: 4px; background-image: linear-gradient(90deg, red, yellow, green, blue);" />
-  <!-- UNKNOWN: a fifth stop (drawn, ignored, or truncated?) -->
-  <ui:VisualElement name="gr-five" style="width: 80px; height: 40px; margin: 4px; background-image: linear-gradient(90deg, red, yellow, green, blue, black);" />
-  <!-- UNKNOWN: does it fill under the border, or only the padding box? (preview: border box) -->
-  <ui:VisualElement name="gr-border" style="width: 80px; height: 40px; margin: 4px; border-width: 8px; border-color: rgba(0, 0, 0, 0.3); background-image: linear-gradient(90deg, red, blue);" />
-  <!-- UNKNOWN: interpolation space (sRGB as CSS, or linear?) and alpha -->
-  <ui:VisualElement name="gr-alpha" style="width: 80px; height: 40px; margin: 4px; background-image: linear-gradient(90deg, rgba(255, 0, 0, 1), rgba(0, 0, 255, 0));" />
-  <!-- UNKNOWN: does background-size apply to a gradient? (preview: no) -->
-  <ui:VisualElement name="gr-size" style="width: 80px; height: 40px; margin: 4px; background-size: 20px 20px; background-image: linear-gradient(90deg, red, blue);" />
-  <!-- UNKNOWN: does the tint color multiply a gradient? (preview: no) -->
-  <ui:VisualElement name="gr-tint" style="width: 80px; height: 40px; margin: 4px; -unity-background-image-tint-color: rgb(0, 255, 0); background-image: linear-gradient(90deg, white, black);" />
+<!-- 0.9.0 P judgment case (tests/layout/unity/m2.test.ts). Forms the Unity 6.7 manual lists. Dump with -panelPixels. -->
+<ui:VisualElement name="stage">
+<!-- Calibration (dumper r4 PixelAt): red top half, blue bottom half, then mid grey. -->
+<ui:VisualElement name="cal-rows" class="m2-px box">
+  <ui:VisualElement class="half" style="background-color: rgb(255, 0, 0);" />
+  <ui:VisualElement class="half" style="background-color: rgb(0, 0, 255);" />
 </ui:VisualElement>
+<ui:VisualElement name="cal-grey" class="m2-px box" style="background-color: rgb(128, 128, 128);" />
+<ui:VisualElement name="gr-to-bottom" class="m2-px box" />
+<ui:VisualElement name="gr-default" class="m2-px box" />
+<ui:VisualElement name="gr-to-right" class="m2-px box" />
+<ui:VisualElement name="gr-90deg" class="m2-px box" />
+<ui:VisualElement name="gr-quarter-turn" class="m2-px box" />
+<ui:VisualElement name="gr-px-stops" class="m2-px box" />
+<ui:VisualElement name="gr-four" class="m2-px box" />
+<ui:VisualElement name="gr-border" class="m2-px box" />
+<ui:VisualElement name="gr-mid" class="m2-px box" />
+<ui:VisualElement name="gr-size" class="m2-px box" />
+<ui:VisualElement name="gr-tint" class="m2-px box" />
+</ui:VisualElement>
+<ui:VisualElement name="canary" />
 </ui:UXML>

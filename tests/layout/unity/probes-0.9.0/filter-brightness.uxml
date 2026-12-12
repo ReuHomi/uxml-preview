@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- UNKNOWN: brightness() is in the 6.6 What is new page but not on the 6.7 built-in list. Alone, with a canary. -->
+<ui:VisualElement name="stage">
+<!-- Calibration (dumper r4 PixelAt): red top half, blue bottom half, then mid grey. -->
+<ui:VisualElement name="cal-rows" class="m2-px box">
+  <ui:VisualElement class="half" style="background-color: rgb(255, 0, 0);" />
+  <ui:VisualElement class="half" style="background-color: rgb(0, 0, 255);" />
+</ui:VisualElement>
+<ui:VisualElement name="cal-grey" class="m2-px box" style="background-color: rgb(128, 128, 128);" />
+<ui:VisualElement name="f-brightness" class="m2-px box" />
+</ui:VisualElement>
+<ui:VisualElement name="canary" />
+</ui:UXML>

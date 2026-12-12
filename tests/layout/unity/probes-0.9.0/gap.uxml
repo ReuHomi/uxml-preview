@@ -2,32 +2,32 @@
 <!-- 0.9.0 L judgment case for tests/layout/gap.test.ts. Dump on Unity 6000.7.0f1 (M2).
      Each block repeats one test case with inline styles; items are 20x20 boxes, no text.
      The tests read their values from the Unity 6.7 manual; this dump decides them. -->
-<ui:VisualElement name="g-col" style="width: 200px; align-items: flex-start; align-self: flex-start; gap: 10px;">
+<ui:VisualElement name="g-col" style="flex-shrink: 0; width: 200px; align-items: flex-start; align-self: flex-start; gap: 10px;">
   <ui:VisualElement name="g-col-1" style="width: 20px; height: 20px; flex-shrink: 0;" />
   <ui:VisualElement name="g-col-2" style="width: 20px; height: 20px; flex-shrink: 0;" />
   <ui:VisualElement name="g-col-3" style="width: 20px; height: 20px; flex-shrink: 0;" />
 </ui:VisualElement>
-<ui:VisualElement name="g-colrow" style="width: 200px; align-items: flex-start; row-gap: 7px; column-gap: 50px;">
+<ui:VisualElement name="g-colrow" style="flex-shrink: 0; width: 200px; align-items: flex-start; row-gap: 7px; column-gap: 50px;">
   <ui:VisualElement name="g-colrow-1" style="width: 20px; height: 20px; flex-shrink: 0;" />
   <ui:VisualElement name="g-colrow-2" style="width: 20px; height: 20px; flex-shrink: 0;" />
 </ui:VisualElement>
-<ui:VisualElement name="g-row" style="width: 200px; flex-direction: row; align-items: flex-start; column-gap: 6px; row-gap: 50px;">
+<ui:VisualElement name="g-row" style="flex-shrink: 0; width: 200px; flex-direction: row; align-items: flex-start; column-gap: 6px; row-gap: 50px;">
   <ui:VisualElement name="g-row-1" style="width: 20px; height: 20px; flex-shrink: 0;" />
   <ui:VisualElement name="g-row-2" style="width: 20px; height: 20px; flex-shrink: 0;" />
   <ui:VisualElement name="g-row-3" style="width: 20px; height: 20px; flex-shrink: 0;" />
 </ui:VisualElement>
-<ui:VisualElement name="g-wrap" style="width: 200px; height: 60px; flex-direction: row; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 4px 80px;">
+<ui:VisualElement name="g-wrap" style="flex-shrink: 0; width: 200px; height: 60px; flex-direction: row; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 4px 80px;">
   <ui:VisualElement name="g-wrap-1" style="width: 20px; height: 20px; flex-shrink: 0;" />
   <ui:VisualElement name="g-wrap-2" style="width: 20px; height: 20px; flex-shrink: 0;" />
   <ui:VisualElement name="g-wrap-3" style="width: 20px; height: 20px; flex-shrink: 0;" />
   <ui:VisualElement name="g-wrap-4" style="width: 20px; height: 20px; flex-shrink: 0;" />
 </ui:VisualElement>
-<ui:VisualElement name="g-override" style="width: 200px; align-items: flex-start; gap: 10px; row-gap: 2px;">
+<ui:VisualElement name="g-override" style="flex-shrink: 0; width: 200px; align-items: flex-start; gap: 10px; row-gap: 2px;">
   <ui:VisualElement name="g-override-1" style="width: 20px; height: 20px; flex-shrink: 0;" />
   <ui:VisualElement name="g-override-2" style="width: 20px; height: 20px; flex-shrink: 0;" />
 </ui:VisualElement>
 <!-- Not in the tests yet: what a percent gap is a percent of. -->
-<ui:VisualElement name="g-pct" style="width: 200px; height: 100px; flex-direction: row; align-items: flex-start; column-gap: 10%;">
+<ui:VisualElement name="g-pct" style="flex-shrink: 0; width: 200px; height: 100px; flex-direction: row; align-items: flex-start; column-gap: 10%;">
   <ui:VisualElement name="g-pct-1" style="width: 20px; height: 20px; flex-shrink: 0;" />
   <ui:VisualElement name="g-pct-2" style="width: 20px; height: 20px; flex-shrink: 0;" />
 </ui:VisualElement>
