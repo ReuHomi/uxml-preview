@@ -64,7 +64,8 @@ describe('selectors', () => {
   });
 
   it(':root is reported as a difference from CSS that matches Unity, not a version question', () => {
-    const w = only(warningsOf('<ui:VisualElement />', ':root { --a: 1px; }'), 'version-dependent');
+    // 0.9.0 U2 (decision 2026-12-13): its own kind; it was `version-dependent` for compatibility.
+    const w = only(warningsOf('<ui:VisualElement />', ':root { --a: 1px; }'), 'uss-differs-from-css');
     expect(fields(w)).toEqual({
       reason: 'matches-unity',
       subject: { kind: 'selector', selector: ':root', fragment: ':root' },

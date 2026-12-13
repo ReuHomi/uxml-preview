@@ -496,10 +496,10 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
     if (!reportedRoot && hasRootPseudo(flat.rule)) {
       reportedRoot = true;
       warnings.push({
-        kind: 'version-dependent',
-        // Not a version difference: USS :root means something else than CSS
-        // :root, and this preview does what Unity does. Kept as a warning so
-        // an author porting CSS is told; the kind stays for compatibility.
+        // USS :root means something else than CSS :root, and this preview does what
+        // Unity does. Kept as a warning so an author porting CSS is told. It was
+        // `version-dependent` until 0.9.0 (U2, decision 2026-12-13).
+        kind: 'uss-differs-from-css',
         message:
           ':root matched the element this stylesheet is attached to — the document ' +
           'root, or the TemplateContainer of a template',
