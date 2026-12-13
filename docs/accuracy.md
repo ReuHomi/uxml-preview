@@ -107,7 +107,7 @@ G3-11은 Unity `CloneTree`가 순환 템플릿에서 `StackOverflowException`을
 | yoga-layout 버전 차이 | 2 | 2026-08-02 판정·등록 |
 | **미해결** | **1** | wrap된 컨테이너 높이. 유니티의 규칙을 특정하지 못했다 |
 
-이 집합 밖에서 wrap 사례 하나가 측정됐고 결과가 다르다(0.9.0, `m2/y-wrap-inset.json`). 폭 180px인 한 줄짜리 `column` wrap 컨테이너에서 Unity는 자식 `cs-a`와 `cs-b`를 컨테이너 폭(178px, 180px)까지 늘리고, 미리보기는 줄의 폭(0px, 2px)까지만 늘린다. 고정 테스트는 두 요소의 x만 확인한다. 크기 차이라서 좌표 보정으로는 고칠 수 없다(`KNOWN_DIVERGENCES`의 `wrap-container-height`).
+이 집합 밖에서 측정된 wrap 사례 중 하나는 결과가 다르다(0.9.0, `m2/y-wrap-inset.json`). 폭 180px인 한 줄짜리 `column` wrap 컨테이너에서 Unity는 자식 `cs-a`와 `cs-b`를 컨테이너 폭(178px, 180px)까지 늘리고, 미리보기는 줄의 폭(0px, 2px)까지만 늘린다. 고정 테스트는 두 요소의 x만 확인한다. 크기 차이라서 좌표 보정으로는 고칠 수 없다(`KNOWN_DIVERGENCES`의 `wrap-container-height`).
 
 텍스트 기인 9건의 근거: 대표 화면 Footer는 고정 폭 안에서 유연한 패널과 96px
 ActionBar가 경계를 나누는데, 그 경계를 라벨의 min-content 폭이 민다. **양쪽 엔진 다**

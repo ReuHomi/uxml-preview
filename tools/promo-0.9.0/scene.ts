@@ -160,7 +160,7 @@ window.seek = (t: number) => {
   const cap = t < T_USS ? ['Write UXML and USS. See the screen in your browser.', '']
     : t < svgDone ? ['<b>SVG icons</b>: a static subset, checked by prepareSvg and tinted like a white Unity icon.', '']
     : t < T_BOX ? ['<b>Unity 6.7</b> is the reference. box-shadow, gradients and gap are drawn as measured on 6000.7.0f1.', '']
-    : ['<b>1121 / 1148</b> coordinates within 0.5 px of a Unity 6.7 runtime panel', 'Yoga lays it out, the same engine UI Toolkit uses. Every difference is named in the docs.'];
+    : ['<b>1121 / 1148</b> coordinates within 0.5 px of a Unity 6.7 runtime panel', 'Yoga lays it out, the same engine UI Toolkit uses. Every difference is listed in the docs.'];
   caption.innerHTML = `${cap[0]}${cap[1] ? `<small>${cap[1]}</small>` : ''}`;
   const capIn = t < T_USS ? span(t, 0.6, 1.0) * (1 - span(t, T_USS - 0.3, T_USS))
     : t < svgDone ? span(t, T_TYPE - 0.2, T_TYPE + 0.2) * (1 - span(t, svgDone - 0.25, svgDone))

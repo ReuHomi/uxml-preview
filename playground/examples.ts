@@ -151,7 +151,7 @@ Label { color: rgb(232, 235, 242); font-size: 20px; }
     linear-gradient uses the first 4 stops; radial-gradient fills to the
     farthest corner; box-shadow draws one shadow (m2/gradient*.json,
     m2/box-shadow*.json). z-index stacks like CSS (m2/zindex*.json):
-    the first card has z-index: 1, so it is on top of the later one.
+    the first card has z-index: 1, so it is on top of the following one.
     Remove it and sibling order decides again.
   -->
   <ui:VisualElement class="demo">
