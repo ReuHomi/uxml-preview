@@ -137,6 +137,11 @@ The adjacent JSON files are the original dumps. The repository excludes the font
 | t-line-advance (Arial) | 46 | 46 | 46 |
 | t-line-advance-jua | 46 | 45 | 46 |
 
+For the editor check, run the same Jua probe in a new process with
+`-panelSkin editor`. The raw output is `t-line-advance-jua-editor.json`.
+The default Inter label measures 49 px. Jua measures 45 px with Advanced
+and 46 px with Standard, as on the runtime panel.
+
 At 20 px, Jua has a first-line span of 20 px and a line advance of 25 px.
 Advanced rounds the total up. Standard takes the floor and adds 1 px.
 The 6.3 Advanced tests replay the ascent-to-descent span as the line advance.
@@ -147,6 +152,10 @@ Use one process per sample. Put one Label in a column with align-items set to
 flex-start. Set margin and padding to zero. Use the runtime default for Advanced
 and set -unity-text-generator to standard in USS for Standard.
 `script-heights-r4.json` records the Label heights in size order.
+The `script-heights/` folder contains the 238 raw PanelDump files.
+Each file name gives the generator, zero-based string index and font size.
+The test rebuilds the table from these files. It also checks the SHA-256
+of their UTF-8 contents in file name order with LF line endings.
 All 238 heights match the historical table. No signed error changed.
 
 ### Isolated runtime text measurements (2026-12-13 KST)
