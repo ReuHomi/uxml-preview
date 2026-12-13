@@ -124,7 +124,11 @@ const preview = await page.evaluate(async ({ docs, fonts, themes }) => {
       size: { width: 800, height: 600 },
       resolveFont: (path) => {
         const f = byFile[path.split('/').pop()];
-        return f === undefined ? null : { family: f.family, faceInfo: f.faceInfo };
+        if (f === undefined) return null;
+        // Replay Advanced on the 6.3 editor. Standard on the runtime panel uses the full face.
+        const faceInfo = theme === 'runtime' ? f.faceInfo
+          : { ...f.faceInfo, lineHeight: f.faceInfo.ascentLine - f.faceInfo.descentLine };
+        return { family: f.family, faceInfo };
       },
     });
     const walk = (n) => {

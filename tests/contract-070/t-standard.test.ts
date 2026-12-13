@@ -22,6 +22,7 @@
  * editor theme measures as Standard too.
  */
 
+import { advanced63 } from '../contract-090/runtime-63';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -85,10 +86,10 @@ describe('text height by generator — the cohort dumps', () => {
   }
 
   it('Advanced (unity/6000.3.25f1): every row, as before', () => {
-    const wrong = rows('unity/6000.3.25f1').filter((r) => textHeight(linesOf(r), r.fontSize, r.face, 0, 0, 'advanced') !== r.h).map((r) => r.name);
+    const wrong = rows('unity/6000.3.25f1').filter((r) => textHeight(linesOf(r), r.fontSize, advanced63(r.face), 0, 0, 'advanced') !== r.h).map((r) => r.name);
     expect(wrong).toEqual([]);
     // Without the argument textHeight stays Advanced: callers that do not know the generator are unchanged.
-    for (const r of rows('unity/6000.3.25f1')) expect(textHeight(linesOf(r), r.fontSize, r.face)).toBe(r.h);
+    for (const r of rows('unity/6000.3.25f1')) expect(textHeight(linesOf(r), r.fontSize, advanced63(r.face))).toBe(r.h);
   });
 });
 

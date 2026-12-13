@@ -70,6 +70,7 @@ for (const file of Object.keys(FONTS)) if (!fontDir || !existsSync(join(fontDir,
 
 const UNITY = join(ROOT, 'tests', 'layout', 'unity');
 const dump = (theme, probe) => JSON.parse(readFileSync(join(UNITY, '6000.3.25f1', theme === 'runtime' ? 'probe-panel' : 'probe-editor-070', `${probe}.json`), 'utf8').replace(/\bNaN\b/g, 'null'));
+const dump67 = (theme, name) => JSON.parse(readFileSync(join(UNITY, '6000.7.0f1', 't2', theme === 'runtime' ? 'panel' : 'editor', `${name}.json`), 'utf8'));
 const probe = (name) => readFileSync(join(UNITY, 'probes-0.7.0', `${name}.uxml`), 'utf8');
 
 const { chromium } = await import('playwright-core');
@@ -87,7 +88,7 @@ await page.route('http://measure.test/**', (route) => {
 await page.goto('http://measure.test/');
 
 /** Boxes of the named elements, and of a text part found by its text, drawn with the default measurer. */
-const draw = (uxml, theme, partText, paintedOf, uss = '') => page.evaluate(async ({ uxml, theme, partText, paintedOf, uss, fonts }) => {
+const draw = (uxml, theme, partText, paintedOf, uss = '', t2Panel = false) => page.evaluate(async ({ uxml, theme, partText, paintedOf, uss, fonts, t2Panel }) => {
   for (const f of Object.values(fonts)) await document.fonts.load(`14px "${f.family}"`, 'Ag\u3086\u6625\ud558');
   const core = globalThis.UxmlCore;
   await core.loadLayoutEngine();
@@ -97,9 +98,10 @@ const draw = (uxml, theme, partText, paintedOf, uss = '') => page.evaluate(async
   // On :root, so it is inherited like Unity's panel default: a `*` rule would hit a TextField's inner text
   // directly and override the font the field inherits (r1w-long kotf).
   // The reference dumps predate the 6.7 runtime switch to Advanced.
-  const generator = theme === 'runtime' ? '-unity-text-generator: standard;' : '';
-  const r = core.render(core.parse(uxml, `:root { ${generator} -unity-font-definition: url("project://database/Assets/Fonts/Inter-Regular.ttf"); } ${uss}`), host,
-    { theme, size: { width: 800, height: 600 }, resolveFont: (path) => {
+  const generator = theme === 'runtime' && !t2Panel ? '-unity-text-generator: standard;' : '';
+  const font = (!t2Panel || theme !== 'runtime') ? '-unity-font-definition: url("project://database/Assets/Fonts/Inter-Regular.ttf");' : '';
+  const r = core.render(core.parse(uxml, `:root { ${generator} ${font} } ${uss}`), host,
+    { theme, size: t2Panel ? { width: 400, height: 300 } : { width: 800, height: 600 }, resolveFont: (path) => {
       const file = Object.keys(fonts).find((k) => path.endsWith(k)) ?? 'Inter-Regular.ttf';
       return { family: fonts[file].family, faceInfo: fonts[file].face };
     } });
@@ -152,7 +154,7 @@ const draw = (uxml, theme, partText, paintedOf, uss = '') => page.evaluate(async
   }
   r.dispose();
   return boxes;
-}, { uxml, theme, partText, paintedOf, uss, fonts: FONTS });
+}, { uxml, theme, partText, paintedOf, uss, fonts: FONTS, t2Panel });
 
 const rows = [];
 const judge = (label, ours, unity) => {
@@ -212,7 +214,10 @@ for (const theme of ['runtime', 'editor']) {
 // Unity evidence, never from the result of the renderer under test.
 const m2Path = join(UNITY, '6000.7.0f1', 'm2', 'godot-font-size-percent.json');
 const m2 = existsSync(m2Path) ? JSON.parse(readFileSync(m2Path, 'utf8')) : null;
+console.log('T2 regression — Unity 6.3 pixel replay and percentage controls');
 const percent = probe('t2-percent');
+const rows67 = [];
+const rows63 = [];
 if (m2) {
   const half = Number(m2.elements.find(e => e.name === 'fs-percent').style.fontSize);
   if (m2.metadata.unityVersion !== '6000.7.0f1' || half !== 10) throw new Error('Unexpected M2 font-size probe');
@@ -247,12 +252,48 @@ for (const theme of ['runtime', 'editor']) {
     const css = ours[`${name}#css`] ?? [];
     const okCss = parseFloat(css[0]) === size && (spacing === 0 ? css[1] === 'normal' || parseFloat(css[1]) === 0 : parseFloat(css[1]) === spacing);
     const okBox = ours[name] !== undefined && ours[name][1] === e.h && Math.abs(ours[name][0] - e.w) <= e.w * 0.01;
-    rows.push(okCss && okBox);
+    rows63.push(okCss && okBox);
+
     console.log(`${okCss && okBox ? 'ok  ' : 'FAIL'} ${theme} T2 ${name}: painted font-size ${css[0]}, letter-spacing ${css[1]} (Unity ${size}px, ${spacing}px); box ${ours[name]?.join('x')}, Unity ${e.w}x${e.h}`);
+  }
+
+}
+
+console.log('T2 Unity 6.7 — distinct strings');
+for (const theme of ['runtime', 'editor']) {
+  const distinct = dump67(theme, 't2-percent-distinct');
+  const repeated = dump67(theme, 't2-percent');
+  if (distinct.metadata.unityVersion !== '6000.7.0f1' || repeated.metadata.unityVersion !== '6000.7.0f1') {
+    throw new Error(`Unexpected 6.7 T2 dump version for ${theme}`);
+  }
+  const distinctProbe = readFileSync(join(UNITY, 'probes-0.9.0', 't2-percent-distinct.uxml'), 'utf8');
+  // The 6.7 runtime dump uses Unity's default Advanced generator. The 6.3
+  // replay uses Standard. Use system Arial for the 6.7 runtime and Inter for the editor.
+  const measured = await draw(distinctProbe, theme, undefined, true, '', true);
+  for (const name of ['pc200', 'pc50', 'pc200-ls', 'px20', 'px10', 'theme200', 'nest200']) {
+    const e = distinct.elements.find((x) => x.name === name);
+    const r = repeated.elements.find((x) => x.name === name);
+    if (!e || !r) throw new Error(`Missing ${name} from 6.7 T2 dump (${theme})`);
+    const unitySize = Number(e.style.fontSize);
+    const unitySpacing = unitySize * Number(e.style.letterSpacing ?? 0) / 100;
+    const css = measured[`${name}#css`] ?? [];
+    const oursSpacing = css[1] === 'normal' ? 0 : parseFloat(css[1]);
+    const okStyle = parseFloat(css[0]) === unitySize && oursSpacing === unitySpacing;
+    const box = measured[name];
+    const okBox = box !== undefined && box[1] === e.h && Math.abs(box[0] - e.w) <= e.w * 0.01;
+    const ok = okStyle && okBox;
+    rows67.push(ok);
+    const repeatedBox = `${r.w}x${r.h}`;
+    const distinctBox = `${e.w}x${e.h}`;
+    const solo = repeatedBox === distinctBox ? 'same' : 'different';
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${theme} T2 6.7 ${name}: painted font-size ${css[0]}, letter-spacing ${css[1]} (Unity ${unitySize}px, ${unitySpacing}px); box ${box?.join('x')}, Unity distinct ${distinctBox}, repeated ${repeatedBox} (${solo})`);
   }
 }
 
 await browser.close();
 const failed = rows.filter((ok) => !ok).length;
-console.log(`measure real: ${rows.length - failed}/${rows.length}`);
-process.exit(failed === 0 ? 0 : 1);
+const failed67 = rows67.filter((ok) => !ok).length;
+const failed63 = rows63.filter((ok) => !ok).length;
+console.log(`measure real other checks: ${rows.length - failed}/${rows.length}`);
+console.log(`measure real 6.7: ${rows67.length - failed67}/${rows67.length}; regression 6.3: ${rows63.length - failed63}/${rows63.length}`);
+process.exit(failed === 0 && failed67 === 0 && failed63 === 0 ? 0 : 1);
