@@ -76,9 +76,10 @@
     "golden:emit": "node --experimental-strip-types --no-warnings scripts/emit-golden-cases.mjs",
     "template:emit": "node --experimental-strip-types --no-warnings scripts/emit-template-cases.mjs",
     "golden:update": "node scripts/update-golden.mjs",
+    "check:consumer-types": "node scripts/check-consumer-types.mjs",
     "check:self-reference": "node scripts/check-self-reference.mjs",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run check:self-reference && npm run typecheck && npm run test && npm run build"
+    "prepublishOnly": "npm run check:self-reference && npm run typecheck && npm run test && npm run build && npm run check:consumer-types"
   },
   "dependencies": {
     "saxes": "^6.0.0",
