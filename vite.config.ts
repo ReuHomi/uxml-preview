@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dts from 'vite-plugin-dts';
@@ -52,6 +53,22 @@ export default defineConfig(({ command }) => ({
             include: [resolve(here, 'src')],
             entryRoot: resolve(here, 'src'),
             outDir: resolve(here, 'dist'),
+            // A consumer on `moduleResolution: NodeNext` needs the extension on every
+            // relative import in a .d.ts (TS2834; Astra's 0.9.0 review, 30 errors). The
+            // source keeps the extensionless form the Bundler setting allows.
+            // Checked by `pnpm check:consumer-types`.
+            beforeWriteFile: (filePath, content) => ({
+              filePath,
+              content: content.replace(
+                /(from\s+|import\()(['"])(\.{1,2}\/[^'"]*?)\2/g,
+                (whole, lead: string, quote: string, spec: string) => {
+                  if (/\.(js|mjs|cjs|json)$/.test(spec)) return whole;
+                  const target = resolve(dirname(filePath), spec);
+                  const withExt = existsSync(`${target}.d.ts`) || !existsSync(target) ? `${spec}.js` : `${spec}/index.js`;
+                  return `${lead}${quote}${withExt}${quote}`;
+                },
+              ),
+            }),
           }),
         ]
       : [],
