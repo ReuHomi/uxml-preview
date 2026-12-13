@@ -18,6 +18,11 @@
 
 ### Changed (measured on Unity 6000.7.0f1, M2 dumps in tests/layout/unity/6000.7.0f1/m2/)
 
+- Children of a wrapping container keep their cross-axis margins (Y). yoga-layout 3.2.1 drops the
+  leading margin of a `flex-start` child and centres the border box of a `center` child in the
+  multi-line pass; Unity applies the margins (`m2/y-wrap-margin.json`, and the 8 px offset in every
+  M2 pixel-stage dump). The preview corrects the boxes after layout. `wrap-reverse` is measured for
+  rows; `center` under `wrap-reverse` is not corrected (unmeasured).
 - A gradient with more than four stops keeps the first four, as Unity does. Unity places all the
   stops first (five stops: 0/25/50/75/100%), so the four keep those positions.
 - `:selected` matches what `:checked` matches. Unity does not document it, so it is still warned.

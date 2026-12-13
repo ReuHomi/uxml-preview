@@ -1,0 +1,46 @@
+/* Y probe. Each container is 180 px wide. Different sizes per box, so no two boxes can be confused. */
+#stage { flex-direction: row; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; width: 400px; }
+#stage > * { width: 180px; margin-right: 10px; margin-bottom: 6px; background-color: rgb(230, 230, 230); }
+.row { flex-direction: row; }
+.wrap { flex-wrap: wrap; align-content: flex-start; }
+#canary { width: 33px; height: 3px; }
+
+/* Row, wrap, flex-start. rs-c goes to a second line. */
+#row-start { align-items: flex-start; }
+#rs-a { width: 60px; height: 20px; margin-top: 6px; margin-bottom: 2px; margin-left: 3px; }
+#rs-b { width: 50px; height: 30px; }
+#rs-c { width: 120px; height: 10px; margin-top: 4px; }
+
+/* Column, wrap, flex-start. The cross axis is horizontal: margin-left. */
+#col-start { flex-direction: column; align-items: flex-start; height: 60px; }
+#cs-a { width: 40px; height: 30px; margin-left: 5px; }
+#cs-b { width: 30px; height: 25px; }
+#cs-c { width: 44px; height: 20px; margin-left: 9px; }
+
+/* align-self: flex-start in a stretch container. */
+#self-start { align-items: stretch; }
+#ss-a { width: 40px; height: 20px; margin-top: 7px; align-self: flex-start; }
+#ss-b { width: 45px; height: 36px; margin-top: 3px; }
+
+/* One line only, and a percent margin (5 % of 180 px = 9 px in CSS). */
+#single { align-items: flex-start; }
+#sg-a { width: 70px; height: 16px; margin-top: 5%; }
+
+/* wrap-reverse, flex-start. */
+#reverse { flex-wrap: wrap-reverse; align-items: flex-start; height: 50px; }
+#rv-a { width: 100px; height: 12px; margin-top: 6px; margin-bottom: 1px; }
+#rv-b { width: 100px; height: 14px; margin-top: 2px; }
+
+/* Centre with unequal margins (Yoga 3.2.1 centres the border box; CSS centres the margin box). */
+#center { align-items: center; }
+#ce-a { width: 40px; height: 20px; margin-top: 10px; }
+#ce-b { width: 46px; height: 40px; }
+
+/* Relative top inset together with the margin. Two different insets in one line. */
+#inset { align-items: flex-start; }
+#in-a { width: 40px; height: 20px; margin-top: 6px; top: 4px; }
+#in-b { width: 48px; height: 26px; margin-top: 2px; top: 3px; }
+
+/* Control: no wrap, flex-start. Yoga applies the margin here. */
+#nowrap { align-items: flex-start; }
+#nw-a { width: 52px; height: 18px; margin-top: 8px; }
