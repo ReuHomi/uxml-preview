@@ -1,0 +1,28 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- Astra 0.9.0 review, item 1: an Instance placed directly in a slot.
+     Boxes only, no text. Templates: g-slot-instance/ (copied by dump-solo.sh).
+     i-direct: an Instance child with slot="body", directly in the Instance.
+     i-wrap:   the same Instance inside a VisualElement that has slot="body".
+     i-plain:  an Instance child with no slot (content-container case).
+     i-undecl: an Instance child with slot="body" whose template is not declared. -->
+<ui:Template name="Card" src="g-slot-instance/g-slot-card.uxml" />
+<ui:Template name="Badge" src="g-slot-instance/g-slot-badge.uxml" />
+<ui:VisualElement name="stage">
+  <ui:Instance template="Card" name="i-direct">
+    <ui:Instance template="Badge" name="b-direct" slot="body" />
+  </ui:Instance>
+  <ui:Instance template="Card" name="i-wrap">
+    <ui:VisualElement name="wrap" slot="body" style="padding: 2px;">
+      <ui:Instance template="Badge" name="b-wrap" />
+    </ui:VisualElement>
+  </ui:Instance>
+  <ui:Instance template="Card" name="i-plain">
+    <ui:Instance template="Badge" name="b-plain" />
+  </ui:Instance>
+  <ui:Instance template="Card" name="i-undecl">
+    <ui:Instance template="Nope" name="b-undecl" slot="body" />
+    <ui:VisualElement name="after-undecl" slot="body" style="width: 9px; height: 5px;" />
+  </ui:Instance>
+</ui:VisualElement>
+<ui:VisualElement name="canary" style="width: 33px; height: 3px;" />
+</ui:UXML>
