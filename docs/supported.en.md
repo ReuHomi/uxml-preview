@@ -82,7 +82,7 @@ More control renderers are for the bundles after 0.7.0's first.
 | `<AttributeOverrides>` | verified | overrides ordinary attributes on **every** duplicate target with that `element-name`. A missing target is reported as `override-target-missing` with the names that do exist. A `style` override is reported as `override-style-ignored` and not applied — Unity ignores it during import (measured); this is not a preview limit |
 | Template cycles | not implemented | not expanded; blocked fail-closed and the whole path reported as `template-cycle` |
 | Slots | supported (0.9.0) | a `slot="X"` child goes into the `slot-name="X"` element; other children go into the `content-container` element (the first one if there are more). An unknown slot name goes to the content container, as in Unity, and is reported as `template-slot-unsupported` (`invalid-value`). Measured on 6000.7.0f1 (`m2/g-template-slots.json`) |
-| `<Template path=…>` | same as Unity | 6000.7.0f1 does not read `path=`. The preview draws Unity's `Unknown Template: 'name'` Label and reports `template-not-declared` |
+| `<Template path=…>` | same as Unity | 6000.7.0f1 does not read `path=`. The preview draws Unity's `Unknown Template: 'name'` Label and reports `template-not-declared`. An Instance of a template with no declaration at all is dropped with its children, as in Unity (`m2/g-template-undeclared.json`) |
 
 A template `src` of `Packages/...` is treated as relative to the declaring file and fails in
 the measured case. UXML in an embedded package, physically present under

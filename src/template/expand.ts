@@ -86,6 +86,8 @@ interface LoadedTemplate {
   from: string | null;
   document: UxmlDocument;
   declarations: Map<string, TemplateDeclaration>;
+  /** Names declared with `path=` and no `src`: Unity 6.7 keeps the Instance but does not read the file. */
+  pathOnly: Set<string>;
 }
 
 interface SourceMap {
@@ -132,6 +134,18 @@ function templateDeclarations(document: UxmlDocument): Map<string, TemplateDecla
     declarations.set(name, { name, src, node: child });
   }
   return declarations;
+}
+
+function pathOnlyDeclarations(document: UxmlDocument): Set<string> {
+  const names = new Set<string>();
+  for (const child of document.root.children) {
+    if (child.name.local !== 'Template') continue;
+    const name = decodedAttribute(child, 'name');
+    const src = decodedAttribute(child, 'src');
+    if (name === undefined || name.length === 0 || (src !== undefined && src.length > 0)) continue;
+    if (decodedAttribute(child, 'path') !== undefined) names.add(name);
+  }
+  return names;
 }
 
 function cacheKey(url: string, from: string | null): string {
@@ -470,6 +484,7 @@ function loadTemplate(
     from,
     document: parsed,
     declarations: templateDeclarations(parsed),
+    pathOnly: pathOnlyDeclarations(parsed),
   };
   context.cache.set(key, record);
   return record;
@@ -533,7 +548,8 @@ function cloneSourceNode(
   for (const child of source.children) {
     if (child.name.local === 'Template' || child.name.local === 'Style') continue;
     if (child.name.local === 'Instance') {
-      result.children.push(expandInstance(child, context, containing, sourceMap, depth + 1));
+      const expanded = expandInstance(child, context, containing, sourceMap, depth + 1);
+      if (expanded !== null) result.children.push(expanded);
       continue;
     }
     if (child.name.local === 'AttributeOverrides') continue;
@@ -567,7 +583,8 @@ function cloneTemplateChildren(
   for (const child of record.document.root.children) {
     if (child.name.local === 'Template' || child.name.local === 'Style') continue;
     if (child.name.local === 'Instance') {
-      container.children.push(expandInstance(child, context, record, sourceMap, depth + 1));
+      const expanded = expandInstance(child, context, record, sourceMap, depth + 1);
+      if (expanded !== null) container.children.push(expanded);
       continue;
     }
     if (child.name.local === 'AttributeOverrides') continue;
@@ -583,7 +600,7 @@ function expandInstance(
   containing: LoadedTemplate | null,
   sourceMap: SourceMap,
   depth: number,
-): ElementNode {
+): ElementNode | null {
   const container = syntheticNode(
     context.nextId(),
     { prefix: instance.name.prefix, local: 'TemplateContainer' },
@@ -611,27 +628,36 @@ function expandInstance(
     containing === null || containing.url.length === 0 ? undefined : containing.url;
   const declaration = containing?.declarations.get(templateName ?? '');
   if (declaration === undefined) {
-    // USS: Unity puts a Label in place of a template it cannot find. `<Template path=...>`
-    // is not read on 6000.7.0f1, so it ends here too (m2/g-template-slots.json, i-path).
-    container.children.push(
-      syntheticNode(
-        context.nextId(),
-        { prefix: instance.name.prefix, local: 'Label' },
-        [{ name: 'text', value: escapeAttribute(`Unknown Template: '${templateName ?? ''}'`), span: emptySpan() }],
-        [],
-        undefined,
-      ),
-    );
+    const pathOnly = templateName !== undefined && containing?.pathOnly.has(templateName) === true;
     addWarning(
       context.warnings,
       'template-not-declared',
-      `Instance${templateName === undefined ? '' : ` template "${templateName}"`} has no matching Template declaration`,
+      pathOnly
+        ? `Instance template "${templateName}" is declared with path=, which Unity does not read; Unity shows "Unknown Template: '${templateName}'"`
+        : `Instance${templateName === undefined ? '' : ` template "${templateName}"`} has no matching Template declaration`,
       instance,
       sourceDocument,
       {
         reason: 'invalid-value',
         ...(templateName === undefined ? {} : { subject: { kind: 'name', name: templateName } }),
       },
+    );
+    if (!pathOnly) {
+      // USS: Unity drops an Instance of an undeclared template, with its children, at import
+      // (6000.7.0f1, m2/g-template-undeclared.json: no TemplateContainer, no child).
+      sourceMap.nodes.delete(instance.id);
+      return null;
+    }
+    // USS: a `<Template path=...>` Instance keeps its TemplateContainer, which holds Unity's
+    // "Unknown Template" Label (6000.7.0f1, m2/g-template-slots.json, i-path).
+    container.children.push(
+      syntheticNode(
+        context.nextId(),
+        { prefix: instance.name.prefix, local: 'Label' },
+        [{ name: 'text', value: escapeAttribute(`Unknown Template: '${templateName}'`), span: emptySpan() }],
+        [],
+        undefined,
+      ),
     );
     return container;
   }
@@ -738,6 +764,7 @@ export function expandTemplates(document: UxmlDocument): TemplateExpansion {
     from: null,
     document,
     declarations: templateDeclarations(document),
+    pathOnly: pathOnlyDeclarations(document),
   };
   const sourceMap: SourceMap = { nodes: new Map([[document.root.id, document.root.id]]) };
   const root: ElementNode = {
@@ -756,7 +783,8 @@ export function expandTemplates(document: UxmlDocument): TemplateExpansion {
   for (const child of document.root.children) {
     if (child.name.local === 'Template' || child.name.local === 'Style') continue;
     if (child.name.local === 'Instance') {
-      root.children.push(expandInstance(child, context, entry, sourceMap, 0));
+      const expanded = expandInstance(child, context, entry, sourceMap, 0);
+      if (expanded !== null) root.children.push(expanded);
       continue;
     }
     if (child.name.local === 'AttributeOverrides') continue;
