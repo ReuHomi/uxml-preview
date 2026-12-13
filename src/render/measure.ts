@@ -37,14 +37,10 @@ export function runtimeFace(text: string): FaceInfo {
     ? MALGUN : ARIAL;
 }
 
-// Assumption (unmeasured): Advanced uses lineHeight only for the built-in Arial face and
-// ascent - descent for every other face. Every other measured face has lineHeight equal to
-// ascent - descent (Inter, Pretendard, Malgun Gothic, Noto Sans KR), so the dumps cannot tell
-// this rule from "Advanced always uses lineHeight". A host face with Arial's values but not
-// this object also gets ascent - descent. Judged by tests/layout/unity/6000.7.0f1/t-line-advance.uxml.
-export function lineAdvance(face: FaceInfo, standard: boolean): number {
-  const span = face.ascentLine - face.descentLine;
-  return standard || face === ARIAL ? face.lineHeight ?? span : span;
+// Jua and both Arial sources use lineHeight on the 6000.7.0f1 runtime panel.
+// See tests/layout/unity/6000.7.0f1/t-line-advance.json.
+export function lineAdvance(face: FaceInfo): number {
+  return face.lineHeight ?? (face.ascentLine - face.descentLine);
 }
 
 export function textHeight(
@@ -54,7 +50,7 @@ export function textHeight(
 ): number {
   const standard = generator === 'standard';
   const height = fontSize * (face.ascentLine - face.descentLine) / face.pointSize
-    + (lines - 1) * fontSize * lineAdvance(face, standard) / face.pointSize
+    + (lines - 1) * fontSize * lineAdvance(face) / face.pointSize
     + paragraphBreaks * paragraphSpacing * fontSize / 100;
   return standard ? Math.floor(height) + 1 : Math.ceil(height);
 }
@@ -115,7 +111,7 @@ export function createDefaultMeasureText(doc?: Document): MeasureText {
     let face = style.faceInfo;
     if (face === ARIAL && style.textGenerator === 'advanced' && /^ +$/.test(text) &&
         style.whiteSpace !== 'pre' && style.whiteSpace !== 'pre-wrap') {
-      return { width: 0, height: Math.ceil(style.fontSize * lineAdvance(face, false) / face.pointSize) };
+      return { width: 0, height: Math.ceil(style.fontSize * lineAdvance(face) / face.pointSize) };
     }
     if (face === undefined && style.fontFamily !== undefined && context !== null) {
       face = hostFontFace(doc, style.fontFamily, style.fontStyle, context);

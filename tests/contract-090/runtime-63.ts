@@ -1,4 +1,4 @@
-import { EDITOR_DEFAULT_FACE_INFO } from '../../src/index';
+import { EDITOR_DEFAULT_FACE_INFO, type FaceInfo } from '../../src/index';
 import type { ResolveFont } from '../../src/render/fonts';
 
 /**
@@ -11,3 +11,8 @@ import type { ResolveFont } from '../../src/render/fonts';
 export const RUNTIME_63_USS =
   ':root { -unity-text-generator: standard; -unity-font-definition: url("project://database/Assets/Fonts/NotInter-Regular.ttf"); }\n';
 export const runtime63Font: ResolveFont = () => ({ family: 'NotInter-Regular', faceInfo: EDITOR_DEFAULT_FACE_INFO });
+
+// The 6.3 editor used the ascent-to-descent span for Advanced line advance.
+export function advanced63(face: FaceInfo): FaceInfo {
+  return { ...face, lineHeight: face.ascentLine - face.descentLine };
+}
