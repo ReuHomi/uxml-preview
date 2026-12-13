@@ -91,6 +91,14 @@
   (Unity 6000.7.0f1, `m2/gap-var.json`).
 - A gradient stop color that is not a color (`bleu`, `rgb(bad)`) is not drawn and is `invalid-value`.
 - `linear-gradient()` is no longer reported as `not-uss`. `radial-gradient()` is drawn (X2).
+- An `Instance` written directly inside another `Instance`, with or without `slot`, is expanded. It was
+  dropped. When the children of an Instance hold another expanded Instance, Unity finds none of the outer
+  template's slots: the slot children go to the content container and the error lists no slots. The
+  preview does the same (`m2/g-slot-instance.json`; measured with an inner template that has no slots).
+- A slot child keeps the namespace bindings of the file it is written in, the `Instance` element included.
+  It took the bindings of the template that receives it (`m2/g-slot-ns-a/b/c.json`).
+- The declaration files give each relative import its `.js` extension, so a consumer on
+  `moduleResolution: NodeNext` type-checks without TS2834. `pnpm check:consumer-types` checks this.
 
 ## 0.8.0 — 2026-11-18
 

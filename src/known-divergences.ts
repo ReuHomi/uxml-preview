@@ -52,7 +52,10 @@ export const KNOWN_DIVERGENCES: readonly KnownDivergence[] = [
     detail:
       "Unity's own rule for sizing a container whose children wrap is not yet " +
       'identified, so there is no confirmed target to match. Tracked in ' +
-      'docs/accuracy.md as the one unresolved divergence.',
+      'docs/accuracy.md as the one unresolved divergence. One case is measured ' +
+      '(6000.7.0f1, m2/y-wrap-inset.json): in a one-line column wrap container ' +
+      '180px wide, Unity stretches its children to the container width (178 and ' +
+      '180px); the preview stretches them to the width of the line (0 and 2px).',
   },
   {
     id: 'yoga-percent-without-parent-size',
