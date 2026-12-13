@@ -351,9 +351,7 @@ Unity 6.7 LTS: repeat the measurement, then add one row and one fixture.
 
 ## 0.9.0 T 검토에서 남긴 것 (PR #30)
 
-- `lineAdvance`의 Advanced 행간 규칙은 가정이다. 기본 Arial face에만 lineHeight를 쓴다.
-  판정 프로브는 `tests/layout/unity/6000.7.0f1/t-line-advance.uxml`이다. 다음 6.7 런타임 덤프에서 판정한다.
-- `text.uxml`은 같은 글자열("Abc")을 24번 쓰고, 글자 체계 높이 표는 문자열마다 7번 쓴다(검증 규율 7).
-  요소 하나만 남긴 단독 덤프로 값이 같은지 확인해야 한다.
+- Unity 6.7 런타임에서 Arial과 Jua의 행간을 실측했다. 두 생성기 모두 lineHeight를 사용한다.
+- 글자 체계 높이 238건을 각각 별도 프로세스에서 측정했다. 기존 높이와 다른 행은 없다.
 - `text.json`·`controls.json`은 원본 덤프에서 고른 값이다. 원본 PanelDump를 저장소에 넣는다.
 - 런타임 기본 글꼴은 Unity가 OS 글꼴로 고른다. 미리보기는 Windows 메트릭(Arial, Malgun Gothic)을 쓰고 경고하지 않는다.
