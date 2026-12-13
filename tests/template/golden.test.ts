@@ -64,9 +64,6 @@ describe('template expansion against Unity 6000.0.40f1', () => {
       const observedKnown = new Set<string>();
       expect(ours.warnings.some((warning) => warning.includes('<TemplateContainer>'))).toBe(false);
       for (const [name, expected] of Object.entries(unity.elements)) {
-        // Slots are deliberately unsupported: Unity places this child, while
-        // the preview omits it and emits template-slot-unsupported.
-        if (fixture.id === 'G3-12' && name === 'slot-content') continue;
         const actual = ours.elements[name];
         if (actual === undefined) {
           mismatches.push(`${name}: missing`);

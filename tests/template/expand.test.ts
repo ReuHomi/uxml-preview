@@ -277,36 +277,34 @@ describe('render-only template expansion', () => {
     expect(warning?.reason).toBe('matches-unity');
   });
 
-  it('omits slot children and emits a diagnostic with definitions and descriptors', () => {
+  it('places a slot child in the element with that slot-name, without a warning', () => {
     const source = host(
       '<ui:Template name="Window" src="window.uxml" /><ui:Instance template="Window"><ui:Label name="body" slot="content" /></ui:Instance>',
     );
     const template = host('<ui:VisualElement name="window"><ui:VisualElement name="content" slot-name="content" /></ui:VisualElement>');
     const document = parse(source, undefined, { resolveImport: (url) => (url === 'window.uxml' ? template : null) });
     const expanded = expandTemplates(document);
-    expect(named(expanded.document.root, 'body')).toBeNull();
-    const warning = expanded.warnings.find((item) => item.kind === 'template-slot-unsupported');
-    expect(warning?.message).toContain('content');
-    expect(warning?.message).toContain('<Label name="body" slot="content">');
+    expect(named(expanded.document.root, 'content')?.children.map((child) => child.attributes.find((a) => a.name === 'name')?.value)).toEqual(['body']);
+    expect(expanded.warnings.some((item) => item.kind === 'template-slot-unsupported')).toBe(false);
+    expect(serialize(document).uxml).toBe(source);
   });
 
-  it('diagnoses a slot child even when its template source is unavailable', () => {
+  it('reports an unavailable template, not its slot children', () => {
     const source = host(
       '<ui:Template name="Missing" src="missing.uxml" /><ui:Instance template="Missing"><ui:Label slot="content" /></ui:Instance>',
     );
     const expanded = expandTemplates(parse(source, undefined, { resolveImport: () => null }));
-    expect(expanded.warnings.some((warning) => warning.kind === 'template-slot-unsupported')).toBe(true);
+    expect(expanded.warnings.some((warning) => warning.kind === 'template-src-unresolved')).toBe(true);
+    expect(expanded.warnings.some((warning) => warning.kind === 'template-slot-unsupported')).toBe(false);
   });
 
-  it('diagnoses a slot definition even when the Instance supplies no child', () => {
+  it('says nothing about a slot definition that no child uses', () => {
     const source = host('<ui:Template name="Window" src="window.uxml" /><ui:Instance template="Window" />');
     const template = host('<ui:VisualElement slot-name="title" />');
     const expanded = expandTemplates(
       parse(source, undefined, { resolveImport: (url) => (url === 'window.uxml' ? template : null) }),
     );
-    const warning = expanded.warnings.find((item) => item.kind === 'template-slot-unsupported');
-    expect(warning?.message).toContain('title');
-    expect(warning?.message).toContain('children not placed: (none)');
+    expect(expanded.warnings).toEqual([]);
   });
 
   it('reports undeclared, unresolved package, and depth failures explicitly', () => {

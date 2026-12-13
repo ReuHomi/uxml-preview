@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- G follow-up: an Instance whose template name has no <Template> declaration at all.
+     g-template-slots showed "Unknown Template: 'Old'" for a path= declaration. Does a missing
+     declaration give the same Label? Does an Instance child survive next to it? -->
+<ui:VisualElement name="stage">
+  <ui:Instance template="Nowhere" name="u-none">
+    <ui:VisualElement name="u-child" style="width: 21px; height: 9px;" />
+  </ui:Instance>
+</ui:VisualElement>
+<ui:VisualElement name="canary" style="width: 33px; height: 3px;" />
+</ui:UXML>
