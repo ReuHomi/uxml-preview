@@ -3,11 +3,11 @@
   <ui:VisualElement name="screen" class="screen">
     <ui:VisualElement name="sidebar" class="sidebar">
       <ui:Label name="app-title" text="Settings" class="app-title" />
-      <ui:Button name="nav-general" text="General" class="nav" />
-      <ui:Button name="nav-display" text="Display" class="nav nav--active" />
-      <ui:Button name="nav-audio" text="Audio" class="nav" />
-      <ui:Button name="nav-controls" text="Controls" class="nav" />
-      <ui:Button name="nav-account" text="Account" class="nav" />
+      <ui:Button name="nav-general" class="nav"><ui:VisualElement class="nav-icon i-general" /><ui:Label text="General" class="nav-text" /></ui:Button>
+      <ui:Button name="nav-display" class="nav nav--active"><ui:VisualElement class="nav-icon i-display" /><ui:Label text="Display" class="nav-text" /></ui:Button>
+      <ui:Button name="nav-audio" class="nav"><ui:VisualElement class="nav-icon i-audio" /><ui:Label text="Audio" class="nav-text" /></ui:Button>
+      <ui:Button name="nav-controls" class="nav"><ui:VisualElement class="nav-icon i-controls" /><ui:Label text="Controls" class="nav-text" /></ui:Button>
+      <ui:Button name="nav-account" class="nav"><ui:VisualElement class="nav-icon i-account" /><ui:Label text="Account" class="nav-text" /></ui:Button>
       <ui:VisualElement class="grow" />
       <ui:Box name="profile" class="profile">
         <ui:VisualElement class="identity">
