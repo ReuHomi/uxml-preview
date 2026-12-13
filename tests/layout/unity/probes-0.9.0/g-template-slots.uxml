@@ -1,0 +1,28 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- G (A20, A21): template slots, content-container and the legacy path= attribute.
+     Boxes only, no text. Templates: g-template-slots/ (the same-name folder, copied by dump-solo.sh).
+     i-slots: two named slots, one plain child, one child whose slot name does not exist.
+     i-path:  a template declared with path= instead of src=.
+     i-two:   a template with two content-container elements.
+     i-outer: a template whose content-container is a nested Instance. -->
+<ui:Template name="Win" src="g-template-slots/g-tmpl-window.uxml" />
+<ui:Template name="Old" path="g-template-slots/g-tmpl-old.uxml" />
+<ui:Template name="Two" src="g-template-slots/g-tmpl-two-cc.uxml" />
+<ui:Template name="Outer" src="g-template-slots/g-tmpl-outer.uxml" />
+<ui:VisualElement name="stage">
+  <ui:Instance template="Win" name="i-slots">
+    <ui:VisualElement name="c-title" slot="title" style="width: 20px; height: 10px;" />
+    <ui:VisualElement name="c-side" slot="side" style="width: 12px; height: 14px;" />
+    <ui:VisualElement name="c-plain" style="width: 22px; height: 16px;" />
+    <ui:VisualElement name="c-nomatch" slot="missing" style="width: 18px; height: 8px;" />
+  </ui:Instance>
+  <ui:Instance template="Old" name="i-path" />
+  <ui:Instance template="Two" name="i-two">
+    <ui:VisualElement name="c-two" style="width: 24px; height: 12px;" />
+  </ui:Instance>
+  <ui:Instance template="Outer" name="i-outer">
+    <ui:VisualElement name="c-outer" style="width: 26px; height: 11px;" />
+  </ui:Instance>
+</ui:VisualElement>
+<ui:VisualElement name="canary" style="width: 33px; height: 3px;" />
+</ui:UXML>
