@@ -1,0 +1,177 @@
+.screen {
+    --accent: #4F6D8F;
+    width: 800px;
+    height: 600px;
+    flex-direction: row;
+    background-color: #F7F7F5;
+    color: #23262B;
+    font-size: 13px;
+    -unity-font-definition: url("project://database/Assets/Fonts/Inter-Regular.ttf");
+}
+.grow { flex-grow: 1; }
+
+/* sidebar */
+.sidebar {
+    width: 196px;
+    padding: 22px 14px 16px 14px;
+    background-color: #EFEFEC;
+    border-right-width: 1px;
+    border-color: #E3E3DF;
+}
+.app-title {
+    font-size: 17px;
+    -unity-font-definition: url("project://database/Assets/Fonts/Inter-SemiBold.ttf");
+    margin: 0 0 16px 8px;
+    padding: 0;
+}
+.nav {
+    height: 32px;
+    margin: 0 0 2px 0;
+    padding: 0 10px 0 36px;
+    border-width: 0;
+    border-left-width: 2px;
+    border-radius: 6px;
+    border-color: transparent;
+    background-color: transparent;
+    color: #5F646C;
+    -unity-text-align: middle-left;
+    flex-direction: row;
+    align-items: center;
+}
+.nav-text {
+    margin: 0;
+    padding: 0;
+}
+.nav-icon {
+    position: absolute;
+    left: 10px;
+    top: 7px;
+    width: 18px;
+    height: 18px;
+}
+.nav--active {
+    background-color: #E3E4E0;
+    border-left-color: var(--accent);
+    color: #1E2125;
+    -unity-font-definition: url("project://database/Assets/Fonts/Inter-SemiBold.ttf");
+}
+.profile {
+    padding: 12px;
+    border-width: 1px;
+    border-radius: 8px;
+    border-color: #E3E3DF;
+    background-color: #F7F7F5;
+}
+.identity { flex-direction: row; align-items: center; margin-bottom: 10px; }
+.avatar {
+    width: 30px;
+    height: 30px;
+    margin-right: 9px;
+    border-radius: 15px;
+    background-color: var(--accent);
+    align-items: center;
+    justify-content: center;
+}
+.avatar-text { font-size: 11px; color: #FFFFFF; padding: 0; -unity-font-definition: url("project://database/Assets/Fonts/Inter-SemiBold.ttf"); }
+.profile-name { font-size: 12px; padding: 0; -unity-font-definition: url("project://database/Assets/Fonts/Inter-SemiBold.ttf"); }
+.caption { font-size: 11px; color: #7A7F87; padding: 0; white-space: nowrap; }
+.cloud { margin: 0 0 6px 0; }
+.cloud .unity-progress-bar__container { min-height: 6px; max-height: 6px; }
+.cloud .unity-progress-bar__background { border-width: 0; border-radius: 3px; background-color: #E3E3DF; }
+.cloud .unity-progress-bar__progress { margin: 0; border-radius: 3px; background-color: var(--accent); }
+
+/* main */
+.main { flex-grow: 1; padding: 22px 28px 18px 28px; }
+.page-title { font-size: 20px; padding: 0; -unity-font-definition: url("project://database/Assets/Fonts/Inter-SemiBold.ttf"); }
+.page-subtitle { font-size: 12px; color: #7A7F87; padding: 0; margin: 2px 0 14px 0; }
+.group { margin: 0 0 12px 0; padding: 0; }
+.heading { font-size: 10px; color: #8A8F96; padding: 0; margin: 0 0 2px 0; -unity-font-definition: url("project://database/Assets/Fonts/Inter-SemiBold.ttf"); }
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 46px;
+    border-bottom-width: 1px;
+    border-color: #E6E6E2;
+}
+.row--last { border-bottom-width: 0; }
+.row-label { padding: 0; }
+.row-desc { font-size: 11px; color: #8A8F96; padding: 0; margin-top: 1px; }
+
+/* toggle */
+.unity-toggle { margin: 0; }
+.unity-toggle__checkmark {
+    width: 16px;
+    height: 16px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: #C9CBC6;
+    background-color: #FFFFFF;
+}
+.unity-toggle__input:checked > .unity-toggle__checkmark { background-color: var(--accent); border-color: var(--accent); }
+
+/* segmented */
+.segmented { flex-direction: row; padding: 2px; border-radius: 7px; background-color: #EAEAE6; }
+.seg { margin: 0; }
+.seg .unity-radio-button__checkmark-background { display: none; }
+.seg .unity-radio-button__input { padding: 3px 11px; border-radius: 5px; border-width: 1px; border-color: transparent; }
+.seg .unity-radio-button__text { margin: 0; font-size: 12px; color: #6B7079; }
+.seg .unity-radio-button__input:checked { background-color: #FFFFFF; border-color: #DADBD6; }
+.seg .unity-radio-button__input:checked > .unity-radio-button__text { color: #1E2125; }
+
+/* sliders */
+.control-slider { width: 220px; margin: 0; }
+.unity-base-slider__tracker { height: 4px; margin-top: -2px; border-width: 0; border-radius: 2px; background-color: #DCDDD8; }
+.unity-base-slider__dragger {
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border-width: 2px;
+    border-radius: 7px;
+    border-color: #FFFFFF;
+    background-color: var(--accent);
+}
+.unity-base-slider__text-field { width: 44px; margin-left: 10px; }
+
+/* text input */
+.control-field { width: 180px; margin: 0; }
+.unity-base-text-field__input {
+    padding: 4px 8px;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: #D5D6D2;
+    background-color: #FFFFFF;
+    color: #23262B;
+}
+
+/* stepper */
+.stepper { flex-direction: row; align-items: center; }
+.step {
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    padding: 0;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: #D5D6D2;
+    background-color: #FFFFFF;
+    color: #3B3F45;
+    -unity-text-align: middle-center;
+}
+.step-value { width: 52px; padding: 0; -unity-text-align: middle-center; }
+
+/* footer */
+.footer { flex-direction: row; align-items: center; padding-top: 14px; border-top-width: 1px; border-color: #E6E6E2; }
+.btn {
+    height: 32px;
+    margin: 0 0 0 8px;
+    padding: 0 16px;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: #D5D6D2;
+    background-color: #FFFFFF;
+    color: #23262B;
+}
+.btn--ghost { border-color: transparent; background-color: transparent; color: #6B7079; }
+.btn--primary { border-color: var(--accent); background-color: var(--accent); color: #FFFFFF; -unity-font-definition: url("project://database/Assets/Fonts/Inter-SemiBold.ttf"); }

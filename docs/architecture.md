@@ -1,7 +1,7 @@
 # Architecture
 
 > **마지막 갱신 2026-08-15(0.5.0).** 데이터 흐름과 모듈 경계는 지금도 같지만, 그 뒤에 더해진 것 —
-> `resolveFont`·FaceInfo 글자 높이(0.6.0), 템플릿 전개 모듈 — 은 이 문서에 없다. 공개 API는
+> `resolveFont`·FaceInfo 글자 높이(0.6.0), 템플릿 전개 모듈, `uxml-preview/svg` 진입점(0.9.0) — 은 이 문서에 없다. 공개 API는
 > [API](api.md)가 최신이다.
 
 ## 데이터 흐름
@@ -83,7 +83,7 @@ Yoga가 계산한 좌표에 `position: absolute` div를 배치하고, 시각 속
 
 **주의**
 - 모든 요소에 `box-sizing: border-box` (USS는 항상 border-box 동작)
-- `z-index`를 출력하지 않는다 (USS에 없음, 형제 순서로 결정)
+- `z-index`는 Unity 6.7의 정수 값만 CSS `z-index`로 출력한다(0.9.0, 6000.7.0f1 실측이 CSS 쌓임 규칙과 같다). 패널 루트에 `isolation: isolate`를 둔다. 값이 없으면 형제 순서로 결정된다
 
 **DOM은 트리 모양으로 중첩한다. 평탄화하지 않는다.**
 중첩하면 문서 순서가 곧 페인팅 순서라 "뒤 형제가 위"가 저절로 맞고,

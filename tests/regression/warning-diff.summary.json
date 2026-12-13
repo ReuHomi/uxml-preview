@@ -1,9 +1,9 @@
 {
  "total": 1394,
- "preserved": 423,
+ "preserved": 416,
  "merged": 797,
- "reclassified": 9,
- "deleted": 165,
+ "reclassified": 15,
+ "deleted": 166,
  "deletedTargets": {
   "control-fallback:ProgressBar": 5,
   "control-fallback:RadioButton": 12,
@@ -36,9 +36,11 @@
   "property:gap": 3,
   "property:row-gap": 2,
   "property:z-index": 2,
+  "slot": 1,
   "theme": 31
  },
  "reclassifiedTargets": {
+  "fragment::root (kind version-dependent -> uss-differs-from-css)": 6,
   "property:backdrop-filter (reason not-uss -> not-rendered)": 2,
   "property:filter (reason not-uss -> not-rendered)": 2,
   "property:overflow-wrap (kind version-dependent -> unsupported-property)": 2,

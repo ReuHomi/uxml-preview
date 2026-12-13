@@ -4,8 +4,9 @@
 
 > **Unity 6.7 LTS** is the USS reference for 0.9.0. The registry checks all 127 names.
 > Earlier measurements retain their original version labels.
-> The public coordinate figure was measured on 6000.0.40f1; the 6.3 LTS re-measurement and the
-> text cohort are kept separately in [Accuracy](accuracy.en.md). The numbers live only there.
+> The first public coordinate figure is the 6000.7.0f1 runtime panel; the editor figure
+> (6000.0.40f1), the 6.3 LTS regression and the text cohort are kept separately in
+> [Accuracy](accuracy.en.md). The numbers live only there.
 
 This page says what is supported and **how far each item was checked**. The evidence comes in
 three kinds.
@@ -69,7 +70,7 @@ Unity. See "What this number covers" in [Accuracy](accuracy.en.md) for why that 
 >
 > Parsing succeeds either way, and nothing is lost on a round trip.
 
-More control renderers are for the bundles after 0.7.0's first.
+0.9.0 draws the controls in the table above with their own renderers. A representative screen decides which control comes next; candidates are kept in `docs/backlog.md`.
 
 **Themes (0.7.0).** `render`'s `theme` option picks `'runtime'` (the default, a game screen: the default runtime theme Unity creates for a new PanelSettings) or `'editor'` (the dark editor theme). Both themes' default text size and colour and their Label and Button values are read from dumps (`tests/layout/unity/6000.3.25f1/probe-panel/`, `6000.0.40f1/probe-editor-070/`). The light editor theme is not covered. The core paints nothing behind the panel (transparent, as Unity does); runtime text is dark (#1b1b1b), so the backdrop is the host's to choose.
 
@@ -81,7 +82,8 @@ More control renderers are for the bundles after 0.7.0's first.
 | `<ui:Instance template="…">` | verified | expands into an opaque `TemplateContainer` carrying the Instance's `name`, `class` and inline `style`. Nested expansion is capped at 32 (`TEMPLATE_DEPTH_LIMIT`). A template's own `Style` is scoped to its container |
 | `<AttributeOverrides>` | verified | overrides ordinary attributes on **every** duplicate target with that `element-name`. A missing target is reported as `override-target-missing` with the names that do exist. A `style` override is reported as `override-style-ignored` and not applied — Unity ignores it during import (measured); this is not a preview limit |
 | Template cycles | not implemented | not expanded; blocked fail-closed and the whole path reported as `template-cycle` |
-| Slots | deferred | measured alive in 6000.0.40f1. Slot children are not placed; `template-slot-unsupported` is reported |
+| Slots | supported (0.9.0) | a `slot="X"` child goes into the `slot-name="X"` element; other children go into the `content-container` element (the first one if there are more). An unknown slot name goes to the content container, as in Unity, and is reported as `template-slot-unsupported` (`invalid-value`). Measured on 6000.7.0f1 (`m2/g-template-slots.json`) |
+| `<Template path=…>` | same as Unity | 6000.7.0f1 does not read `path=`. The preview draws Unity's `Unknown Template: 'name'` Label and reports `template-not-declared`. An Instance of a template with no declaration at all is dropped with its children, as in Unity (`m2/g-template-undeclared.json`) |
 
 A template `src` of `Packages/...` is treated as relative to the declaring file and fails in
 the measured case. UXML in an embedded package, physically present under
@@ -203,8 +205,11 @@ The text cohort's figures and failure classes are in [Accuracy](accuracy.en.md).
 
 Unity 6.7 adds gap, which the preview lays out from 0.9.0 (within 0.5 px of the 6000.7.0f1
 dump). The preview draws `z-index` from 0.9.0 as measured on 6000.7.0f1: a child's `z-index`
-also lifts it over its parent's later sibling. Unity 6.7 also adds grid, animation properties,
-`box-shadow` and `-unity-curvature`. The preview reports `not-rendered` and keeps the original USS.
+also lifts it over its parent's later sibling. Unity stacks by the CSS rule: `0` starts a stacking
+context, and a negative value goes under the backgrounds of ancestors without a z-index.
+`box-shadow` draws one shadow from 0.9.0 (measured on 6000.7.0f1); a comma list is `invalid-value`.
+Unity 6.7 also adds grid, animation properties and `-unity-curvature`. The preview reports
+`not-rendered` and keeps the original USS.
 Grid uses flex layout in the preview. Grid warnings have `affectsLayout: true`.
 The preview does not play clips.
 Unity 6.7 accepts linear and radial gradient backgrounds. From 0.9.0 the preview draws
@@ -302,5 +307,5 @@ built (`kind`, `reason`, `subject`, `nodes`, `at`) and how a consumer should rea
   Anything that screen did not contain is unmeasured
 - A wrapped `ScrollView`'s content height differs: Unity clamps it to the viewport, Yoga grows it
   to the content. Unity's rule is not identified yet
-- **Known difference:** scrollbars reserve their width and are not drawn, and nothing scrolls (0.7.0 decision; first candidate for the next version)
+- **Known difference:** scrollbars reserve their width and are not drawn, and nothing scrolls (0.7.0 decision; unchanged in 0.9.0)
 - The runtime theme (PanelSettings) is compared as its own set since 0.7.0 (`docs/accuracy.en.md`, "Runtime theme"). The light editor theme is not compared

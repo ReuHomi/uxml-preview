@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:x="Some.Other.Ns">
+<!-- Astra 0.9.0 review, item 2: the namespace scope of a slot child.
+     The main file binds x to Some.Other.Ns. The template binds x to UnityEngine.UIElements.
+     Template: g-slot-ns-b/ (copied by dump-solo.sh). -->
+<ui:Template name="NsCard" src="g-slot-ns-b/g-slot-ns-b-card.uxml" />
+<ui:Instance template="NsCard" name="i-ns">
+  <x:Label name="ns-child" slot="body" text="Slot scope bravo" />
+</ui:Instance>
+<ui:VisualElement name="canary" style="width: 33px; height: 3px;" />
+</ui:UXML>

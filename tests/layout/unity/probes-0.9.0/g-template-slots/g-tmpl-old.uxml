@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- Template for g-template-slots (A21), declared with path=. -->
+<ui:VisualElement name="p-root" style="width: 70px; height: 18px;" />
+</ui:UXML>

@@ -4,7 +4,7 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
 
 > **기준 Unity 버전: 6.7 LTS (6000.7.0f1).** "USS에 없다"는 판정은 Unity 6.7의 공식 USS 속성 참조표(127개) 기준이다.
 > 6.3 LTS는 회귀 검사로만 둔다. 6.3 값은 지우지 않고 별도 표로 보존하며, 6.7 값과 합산하지 않는다(2026-12-12 사람 결정).
-> 좌표 정확도의 기존 공개 수치는 6000.0.40f1 측정이다. 6.7 수치는 `tests/layout/unity/6000.7.0f1/`에 따로 둔다.
+> 좌표 정확도의 첫 공개 수치(README 첫 줄)는 6000.7.0f1 런타임 패널 측정이다(2026-12-13 사람 결정). 에디터 수치는 6000.0.40f1, 6.3 런타임은 회귀 표로 남긴다. 6.7 덤프는 `tests/layout/unity/6000.7.0f1/`에 있다.
 
 ## 절대 규칙
 
@@ -33,7 +33,7 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
   선언 없이도 그렇게 동작하므로 페인팅 시 강제 지정한다.
 - **`z-index`는 6.7부터 있다.** 6.7 문서는 형제 사이의 쌓임만 바꾼다고 적지만, 6000.7.0f1 실측(`m2/zindex.json`)에서는 자식의 `z-index: 10`이 부모의 뒤 형제 위로 올라갔다. 6.6 이하에는 없다.
   `z-index`가 없으면 겹침 순서는 형제 순서이고, 뒤에 올수록 위다.
-  → 0.9.0(X1)부터 양수는 CSS `z-index`로 내보내고(조상에는 붙이지 않는다), 음수는 CSS 값 대신 형제 중 앞으로 옮긴다(CSS 음수는 부모 배경 아래로 내려간다). `0`, 음수와 부모 배경, 겹친 z-index는 미측정이다(`probes-0.9.0/zindex-open.uxml`).
+  → 0.9.0(X1)부터 정수 값은 모두 CSS `z-index`로 내보낸다. 6000.7.0f1 실측(`m2/zindex-open.json`, `m2/zindex-neg-depth.json`)은 CSS 쌓임 규칙과 같다. `0`은 쌓임 맥락을 만들고, 음수는 부모·조부모 배경 아래로 가지만 z-index가 있는 조상 아래로는 가지 않는다. 패널 루트가 쌓임 맥락이다.
 - **맨몸 텍스트 노드가 없다.** 모든 텍스트는 `Label`의 `text` 속성이다.
   `<div>안녕</div>` → `<ui:Label text="안녕" />`
 - **`%` 크기는 부모에 명시적 크기가 없으면 계산되지 않는다.**
@@ -85,11 +85,13 @@ Unity UI Toolkit의 UXML/USS를 브라우저에서 렌더링·편집하는 라�
 `text-decoration`, 다중 배경, `transform: skew()`, 3D 트랜스폼, `@keyframes`
 
 **6.7에 있지만 이 미리보기가 아직 그리지 않는 것** — 에러가 아니라 `not-rendered`(버전 표기 `Unity 6.7+`)로 경고한다.
-`box-shadow`(X3), `display: grid`와 grid 속성(실험 기능,
+`display: grid`와 grid 속성(실험 기능,
 Unity 프로젝트 설정을 켜야 동작. 미리보기는 flex로 배치), `animation-*`(정지 화면), `-unity-curvature`(월드 공간 전용).
 `linear-gradient()`는 0.9.0(P)부터 그린다. 6000.7.0f1 실측(`m2/gradient*.json`): 정지점은 전부에 위치를 먼저 매긴 뒤 앞의 4개만 쓰고(5개면 0/25/50/75%), 테두리 아래까지 채우며,
 `background-size`와 틴트는 적용되지 않는다.
 `radial-gradient()`는 0.9.0(X2)부터 그린다. 실측(`m2/gradient-radial*.json`)은 CSS의 farthest-corner와 같고, 문서와 달리 `circle`도 원으로 그린다.
+
+`box-shadow`는 0.9.0(X3)부터 그림자 하나를 그리고 경고하지 않는다(`m2/box-shadow*.json`). 목록은 `invalid-value`다.
 
 `gap`/`row-gap`/`column-gap`은 0.9.0(L)부터 Yoga로 배치한다. 6000.7.0f1 덤프(`m2/gap.json`)와 0.5px 안에서 일치한다.
 

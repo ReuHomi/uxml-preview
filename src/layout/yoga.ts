@@ -17,7 +17,7 @@
  * is wrong in a way no type checker can see.
  */
 
-import { loadYoga, Align, Direction, Display, Edge, FlexDirection, Justify, MeasureMode, Overflow, PositionType, Wrap, BoxSizing, Gutter } from 'yoga-layout/load';
+import { loadYoga, Align, Direction, Display, Edge, FlexDirection, Justify, MeasureMode, Overflow, PositionType, Wrap, BoxSizing, Gutter, Unit } from 'yoga-layout/load';
 import type { Node as YogaNode, Yoga } from 'yoga-layout/load';
 
 import type { ElementNode, NodeId, Warning } from '../model/types';
@@ -202,6 +202,26 @@ const SIDES: ReadonlyArray<readonly [string, Edge]> = [
  *               centre under wrap-reverse. Column wrap-reverse takes the row rule by symmetry
  *               (same Yoga code path); only row wrap-reverse is measured.
  */
+/**
+ * Yoga's relative position on the cross axis: top (or left), else minus bottom (or right).
+ * Only a px top/left is measured (m2/y-wrap-inset.json). bottom/right and % follow Yoga's own
+ * rule for relative positions, read from the source, not measured.
+ */
+function relativeInset(yg: YogaNode, parent: YogaNode, rowMain: boolean): number {
+  const along = (edge: Edge): number | undefined => {
+    const value = yg.getPosition(edge);
+    if (value.unit === Unit.Point) return value.value;
+    if (value.unit === Unit.Percent) {
+      return (value.value / 100) * (rowMain ? parent.getComputedHeight() : parent.getComputedWidth());
+    }
+    return undefined;
+  };
+  const lead = along(rowMain ? Edge.Top : Edge.Left);
+  if (lead !== undefined) return lead;
+  const trail = along(rowMain ? Edge.Bottom : Edge.Right);
+  return trail === undefined ? 0 : -trail;
+}
+
 function wrapMarginFix(yg: YogaNode): { dx: number; dy: number } {
   const none = { dx: 0, dy: 0 };
   const parent = yg.getParent();
@@ -224,6 +244,12 @@ function wrapMarginFix(yg: YogaNode): { dx: number; dy: number } {
   } else if (align === Align.Center && wrap === Wrap.Wrap) {
     // Margin box centred: lead + (line - h - lead - trail) / 2 = Yoga's (line - h) / 2 + this.
     shift = (lead - trail) / 2;
+  }
+  if (wrap === Wrap.Wrap && (align === Align.Stretch || align === Align.Center || align === Align.FlexEnd)) {
+    // The same pass places these without the relative inset on the cross axis; Unity keeps it
+    // (m2/y-wrap-inset.json: rs-a, rc-a, re-a, cs-a). Flex-start already carries the inset,
+    // where it should carry the margin (above). wrap-reverse is not measured, so left as Yoga does.
+    shift += relativeInset(yg, parent, rowMain);
   }
   return rowMain ? { dx: 0, dy: shift } : { dx: shift, dy: 0 };
 }

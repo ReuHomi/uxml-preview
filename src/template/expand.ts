@@ -86,6 +86,8 @@ interface LoadedTemplate {
   from: string | null;
   document: UxmlDocument;
   declarations: Map<string, TemplateDeclaration>;
+  /** Names declared with `path=` and no `src`: Unity 6.7 keeps the Instance but does not read the file. */
+  pathOnly: Set<string>;
 }
 
 interface SourceMap {
@@ -107,6 +109,10 @@ interface ExpansionContext {
   readonly nextId: () => NodeId;
   /** Resolved declaration identities currently being expanded. */
   readonly stack: Array<{ key: string; label: string }>;
+  /** TemplateContainers made from an Instance; the slot search does not enter them. */
+  readonly instanceContainers: WeakSet<ElementNode>;
+  /** A TemplateContainer's content container, when its template declares one. */
+  readonly contentTargets: WeakMap<ElementNode, ElementNode>;
 }
 
 function attribute(node: ElementNode, name: string): string | undefined {
@@ -128,6 +134,18 @@ function templateDeclarations(document: UxmlDocument): Map<string, TemplateDecla
     declarations.set(name, { name, src, node: child });
   }
   return declarations;
+}
+
+function pathOnlyDeclarations(document: UxmlDocument): Set<string> {
+  const names = new Set<string>();
+  for (const child of document.root.children) {
+    if (child.name.local !== 'Template') continue;
+    const name = decodedAttribute(child, 'name');
+    const src = decodedAttribute(child, 'src');
+    if (name === undefined || name.length === 0 || (src !== undefined && src.length > 0)) continue;
+    if (decodedAttribute(child, 'path') !== undefined) names.add(name);
+  }
+  return names;
 }
 
 function cacheKey(url: string, from: string | null): string {
@@ -172,6 +190,11 @@ function cloneAttribute(
 
 function cloneName(name: ElementName): ElementName {
   return { prefix: name.prefix, local: name.local };
+}
+
+/** Attribute values are stored as written (entities not decoded), so a made-up value is encoded. */
+function escapeAttribute(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 }
 
 function emptySpan(): { start: number; end: number } {
@@ -270,41 +293,39 @@ function addScopedRoots(
   }
 }
 
-function descriptors(children: readonly ElementNode[]): string[] {
-  return children.map((child) => {
-    const name = decodedAttribute(child, 'name');
-    const slot = decodedAttribute(child, 'slot');
-    const tag = child.name.local;
-    return `<${tag}${name === undefined ? '' : ` name="${name}"`}${slot === undefined ? '' : ` slot="${slot}"`}>`;
-  });
+interface InstanceTargets {
+  readonly slots: Map<string, ElementNode>;
+  content: ElementNode | null;
 }
 
-function collectSlotDefinitions(node: ElementNode, out: Set<string>): void {
-  const slot = decodedAttribute(node, 'slot-name');
-  if (slot !== undefined && slot.length > 0) out.add(slot);
-  for (const child of node.children) collectSlotDefinitions(child, out);
+/**
+ * Purpose:      find the slots and the content container of one cloned template.
+ * Ensures:      the first `slot-name` per name and the first `content-container` win, in
+ *               document order (6000.7.0f1, m2/g-template-slots.json: with two content
+ *               containers the child goes into the first). The search does not enter a
+ *               nested Instance's container, but that container itself can be the target.
+ */
+function instanceTargets(container: ElementNode, context: ExpansionContext): InstanceTargets {
+  const targets: InstanceTargets = { slots: new Map(), content: null };
+  const visit = (node: ElementNode): void => {
+    for (const child of node.children) {
+      const slot = decodedAttribute(child, 'slot-name');
+      if (slot !== undefined && slot.length > 0 && !targets.slots.has(slot)) targets.slots.set(slot, child);
+      if (targets.content === null && attribute(child, 'content-container') !== undefined) targets.content = child;
+      if (!context.instanceContainers.has(child)) visit(child);
+    }
+  };
+  visit(container);
+  return targets;
 }
 
-function reportSlots(
-  instance: ElementNode,
-  children: readonly ElementNode[],
-  record: LoadedTemplate | null,
-  sourceDocument: string | undefined,
-  context: ExpansionContext,
-): void {
-  const defined = new Set<string>();
-  if (record !== null) collectSlotDefinitions(record.document.root, defined);
-  if (defined.size === 0 && children.length === 0) return;
-  addWarning(
-    context.warnings,
-    'template-slot-unsupported',
-    `Template slots are unsupported; defined slot names: ${
-      record === null ? '(unavailable)' : defined.size === 0 ? '(none)' : [...defined].join(', ')
-    }; children not placed: ${children.length === 0 ? '(none)' : descriptors(children).join(', ')}`,
-    instance,
-    sourceDocument,
-    { reason: 'not-rendered' },
-  );
+/** A child added to a TemplateContainer goes on to its content container (Unity's `contentContainer`). */
+function contentOf(node: ElementNode, context: ExpansionContext): ElementNode {
+  let target = node;
+  for (let next = context.contentTargets.get(target); next !== undefined; next = context.contentTargets.get(target)) {
+    target = next;
+  }
+  return target;
 }
 
 function collectNames(node: ElementNode, names: Map<string, number>): void {
@@ -403,6 +424,8 @@ function makeContext(document: UxmlDocument, resolver: TemplateResolver | undefi
     styleRoots: [...(document.styleRoots ?? [])],
     nextId: () => next++ as NodeId,
     stack: [],
+    instanceContainers: new WeakSet(),
+    contentTargets: new WeakMap(),
   };
 }
 
@@ -461,6 +484,7 @@ function loadTemplate(
     from,
     document: parsed,
     declarations: templateDeclarations(parsed),
+    pathOnly: pathOnlyDeclarations(parsed),
   };
   context.cache.set(key, record);
   return record;
@@ -524,7 +548,8 @@ function cloneSourceNode(
   for (const child of source.children) {
     if (child.name.local === 'Template' || child.name.local === 'Style') continue;
     if (child.name.local === 'Instance') {
-      result.children.push(expandInstance(child, context, containing, sourceMap, depth + 1));
+      const expanded = expandInstance(child, context, containing, sourceMap, depth + 1);
+      if (expanded !== null) result.children.push(expanded);
       continue;
     }
     if (child.name.local === 'AttributeOverrides') continue;
@@ -558,7 +583,8 @@ function cloneTemplateChildren(
   for (const child of record.document.root.children) {
     if (child.name.local === 'Template' || child.name.local === 'Style') continue;
     if (child.name.local === 'Instance') {
-      container.children.push(expandInstance(child, context, record, sourceMap, depth + 1));
+      const expanded = expandInstance(child, context, record, sourceMap, depth + 1);
+      if (expanded !== null) container.children.push(expanded);
       continue;
     }
     if (child.name.local === 'AttributeOverrides') continue;
@@ -574,7 +600,7 @@ function expandInstance(
   containing: LoadedTemplate | null,
   sourceMap: SourceMap,
   depth: number,
-): ElementNode {
+): ElementNode | null {
   const container = syntheticNode(
     context.nextId(),
     { prefix: instance.name.prefix, local: 'TemplateContainer' },
@@ -590,6 +616,7 @@ function expandInstance(
     [],
     instance.id,
   );
+  context.instanceContainers.add(container);
   if (containing !== null) {
     container.sourceDocument = containing.url.length > 0 ? containing.url : null;
     container.sourceDocumentFrom = containing.from;
@@ -597,22 +624,40 @@ function expandInstance(
   sourceMap.nodes.set(instance.id, container.id);
 
   const templateName = decodedAttribute(instance, 'template');
-  const slotChildren = instance.children.filter((child) => decodedAttribute(child, 'slot') !== undefined);
   const sourceDocument =
     containing === null || containing.url.length === 0 ? undefined : containing.url;
   const declaration = containing?.declarations.get(templateName ?? '');
   if (declaration === undefined) {
-    reportSlots(instance, slotChildren, null, sourceDocument, context);
+    const pathOnly = templateName !== undefined && containing?.pathOnly.has(templateName) === true;
     addWarning(
       context.warnings,
       'template-not-declared',
-      `Instance${templateName === undefined ? '' : ` template "${templateName}"`} has no matching Template declaration`,
+      pathOnly
+        ? `Instance template "${templateName}" is declared with path=, which Unity does not read; Unity shows "Unknown Template: '${templateName}'"`
+        : `Instance${templateName === undefined ? '' : ` template "${templateName}"`} has no matching Template declaration`,
       instance,
       sourceDocument,
       {
         reason: 'invalid-value',
         ...(templateName === undefined ? {} : { subject: { kind: 'name', name: templateName } }),
       },
+    );
+    if (!pathOnly) {
+      // USS: Unity drops an Instance of an undeclared template, with its children, at import
+      // (6000.7.0f1, m2/g-template-undeclared.json: no TemplateContainer, no child).
+      sourceMap.nodes.delete(instance.id);
+      return null;
+    }
+    // USS: a `<Template path=...>` Instance keeps its TemplateContainer, which holds Unity's
+    // "Unknown Template" Label (6000.7.0f1, m2/g-template-slots.json, i-path).
+    container.children.push(
+      syntheticNode(
+        context.nextId(),
+        { prefix: instance.name.prefix, local: 'Label' },
+        [{ name: 'text', value: escapeAttribute(`Unknown Template: '${templateName}'`), span: emptySpan() }],
+        [],
+        undefined,
+      ),
     );
     return container;
   }
@@ -624,8 +669,6 @@ function expandInstance(
   };
   const cycleAt = context.stack.findIndex((entry) => entry.key === pathEntry.key);
   if (cycleAt >= 0) {
-    const cached = context.cache.get(cacheKey(declaration.src, from)) ?? null;
-    reportSlots(instance, slotChildren, cached, sourceDocument, context);
     const path = [...context.stack.slice(cycleAt), pathEntry]
       .map((entry) => entry.label)
       .join(' -> ');
@@ -640,7 +683,6 @@ function expandInstance(
     return container;
   }
   if (depth >= TEMPLATE_DEPTH_LIMIT) {
-    reportSlots(instance, slotChildren, null, sourceDocument, context);
     addWarning(
       context.warnings,
       'template-depth-exceeded',
@@ -657,7 +699,6 @@ function expandInstance(
 
   const record = loadTemplate(declaration, from, context);
   if (record === null) {
-    reportSlots(instance, slotChildren, null, sourceDocument, context);
     return container;
   }
 
@@ -670,7 +711,6 @@ function expandInstance(
   addScopedRoots(record, offsets, templateMap, container, context);
 
   const overrides = instance.children.filter((child) => child.name.local === 'AttributeOverrides');
-  reportSlots(instance, slotChildren, record, sourceDocument, context);
   applyOverrides(
     container,
     overrides,
@@ -679,17 +719,80 @@ function expandInstance(
     context,
   );
 
-  // A non-slot child is retained as ordinary instance content. Slot children
-  // were intentionally omitted above; AttributeOverrides are instructions.
+  // Instance children go into the slot they name, else into the content container, else
+  // into the TemplateContainer, in document order (6000.7.0f1, m2/g-template-slots.json).
+  // An unknown slot name is an error in Unity's console, and the child still goes to the
+  // content container. A child that is itself an Instance is expanded like any other
+  // (m2/g-slot-instance.json, b-direct).
+  const targets = instanceTargets(container, context);
+  const content = targets.content ?? container;
+  if (targets.content !== null) context.contentTargets.set(container, targets.content);
+  const scope = containing === null ? undefined : namespaceScopeAt(containing.document.root, instance);
+  const placed: Array<{ source: ElementNode; node: ElementNode }> = [];
   for (const child of instance.children) {
-    if (
-      child.name.local === 'AttributeOverrides' ||
-      child.name.local === 'Style' ||
-      decodedAttribute(child, 'slot') !== undefined
-    ) continue;
-    container.children.push(cloneSourceNode(child, context, sourceMap, containing, false, depth));
+    if (child.name.local === 'AttributeOverrides' || child.name.local === 'Style') continue;
+    const node =
+      child.name.local === 'Instance'
+        ? expandInstance(child, context, containing, sourceMap, depth + 1)
+        : cloneSourceNode(child, context, sourceMap, containing, false, depth);
+    if (node === null) continue;
+    // USS: a child keeps the namespace bindings of its own file (m2/g-slot-ns-*.json).
+    if (scope !== undefined) node.namespaceScope = scope;
+    placed.push({ source: child, node });
+  }
+  // USS: when the children hold another expanded Instance, Unity finds none of this
+  // template's slots: every slot child goes to the content container and the error lists
+  // no slots (6000.7.0f1, m2/g-slot-instance.json, i-direct and i-wrap). Measured only with
+  // an inner template that has no slots; the probe does not show whose slots Unity reads.
+  const slots = placed.some(({ node }) => holdsTemplate(node)) ? new Map<string, ElementNode>() : targets.slots;
+  for (const { source, node } of placed) {
+    const slot = decodedAttribute(source, 'slot');
+    let target = content;
+    if (slot !== undefined) {
+      const found = slots.get(slot);
+      if (found !== undefined) target = found;
+      else {
+        addWarning(
+          context.warnings,
+          'template-slot-unsupported',
+          `Slot '${slot}' was not found. Existing slots: ${[...slots.keys()].join(', ')}`,
+          source,
+          sourceDocument,
+          { reason: 'invalid-value' },
+        );
+      }
+    }
+    contentOf(target, context).children.push(node);
   }
   return container;
+}
+
+function holdsTemplate(node: ElementNode): boolean {
+  return node.derived?.kind === 'template-container' || node.children.some(holdsTemplate);
+}
+
+/** Namespace bindings in force at `target` inside the source tree under `root`. */
+function namespaceScopeAt(root: ElementNode, target: ElementNode): Record<string, string> | undefined {
+  const declare = (node: ElementNode, into: Record<string, string>): Record<string, string> => {
+    let out = into;
+    for (const attr of node.attributes) {
+      if (attr.name === 'xmlns' || attr.name.startsWith('xmlns:')) {
+        if (out === into) out = { ...into };
+        out[attr.name.slice(6)] = decodeEntities(attr.value);
+      }
+    }
+    return out;
+  };
+  const walk = (node: ElementNode, scope: Record<string, string>): Record<string, string> | undefined => {
+    const here = declare(node, scope);
+    if (node === target) return here;
+    for (const child of node.children) {
+      const found = walk(child, here);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
+  return walk(root, {});
 }
 
 /**
@@ -707,6 +810,7 @@ export function expandTemplates(document: UxmlDocument): TemplateExpansion {
     from: null,
     document,
     declarations: templateDeclarations(document),
+    pathOnly: pathOnlyDeclarations(document),
   };
   const sourceMap: SourceMap = { nodes: new Map([[document.root.id, document.root.id]]) };
   const root: ElementNode = {
@@ -725,7 +829,8 @@ export function expandTemplates(document: UxmlDocument): TemplateExpansion {
   for (const child of document.root.children) {
     if (child.name.local === 'Template' || child.name.local === 'Style') continue;
     if (child.name.local === 'Instance') {
-      root.children.push(expandInstance(child, context, entry, sourceMap, 0));
+      const expanded = expandInstance(child, context, entry, sourceMap, 0);
+      if (expanded !== null) root.children.push(expanded);
       continue;
     }
     if (child.name.local === 'AttributeOverrides') continue;

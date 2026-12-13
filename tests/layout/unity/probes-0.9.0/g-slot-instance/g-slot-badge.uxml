@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- Template for g-slot-instance: one fixed box. -->
+<ui:VisualElement name="leaf" style="width: 70px; height: 24px;" />
+</ui:UXML>

@@ -251,6 +251,7 @@ v0.1 스코프 밖으로 밀린 것들. 지금 하지 않는다.
 - **런타임 테마의 금칙**: 런타임 패널은 금칙이 없고 미리보기도 런타임 테마에서는 금칙 없이 그린다(A2). 에디터 테마(6.3)의 금칙은
   알려진 차이로 남는다(`zh` 60px). 에디터 테마 금칙을 재현할지는 측정 범위(어떤 문자 쌍)부터 정해야 한다
 
+- **해결(0.9.0 U2, 2026-12-13 결정): kind `uss-differs-from-css`를 더했다.** 다른 kind는 바꾸지 않았다. 아래는 그때까지의 기록.
 - **`:root` 경고에 맞는 kind 신설 — `WarningKind`를 바꿀 수 있는 다음 큰 버전에서**(2026-10-17 결정). 지금은 kind
   `version-dependent`·reason `matches-unity`이고 버전 차이가 아니다. 기존 17종에는 맞는 것이 없다(`unsupported-selector`도
   사실과 다르다 — `:root`는 지원된다). `WarningKind`는 닫힌 집합이라(`WarningKindMap`, vscode `assertNever`) 새 kind는 소비자
@@ -355,3 +356,11 @@ Unity 6.7 LTS: repeat the measurement, then add one row and one fixture.
 - 글자 체계 높이 238건을 각각 별도 프로세스에서 측정했다. 기존 높이와 다른 행은 없다.
 - `text.json`·`controls.json`은 원본 덤프에서 고른 값이다. 원본 PanelDump를 저장소에 넣는다.
 - 런타임 기본 글꼴은 Unity가 OS 글꼴로 고른다. 미리보기는 Windows 메트릭(Arial, Malgun Gothic)을 쓰고 경고하지 않는다.
+
+## 0.9.0 Y 후속에서 남긴 것 (wrap 컨테이너)
+
+- 상대 inset(`top`/`left`, px)은 stretch·center·flex-end에서 Unity처럼 반영한다(`m2/y-wrap-inset.json`).
+  `bottom`/`right`, `%`, `wrap-reverse`는 미측정이다. Yoga 자체 규칙을 따른다.
+- `wrap-container-height`의 단서: 한 줄짜리 column wrap 컨테이너(폭 180px)에서 Unity는 stretch 자식을 컨테이너 폭
+  180px로 늘린다(`cs-a` 178 = 180 − margin 2). yoga-layout 3.2.1은 줄의 폭(가장 넓은 자식, 2px)으로 늘리고,
+  `cs-a` 높이도 20 대신 22가 된다. 크기 문제라 좌표 보정으로는 고칠 수 없다. 여러 줄일 때와 row 방향은 미측정이다.

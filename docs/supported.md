@@ -4,8 +4,8 @@
 
 > 0.9.0은 **Unity 6.7 LTS**의 USS 속성 127개를 기준으로 판정한다.
 > 기존 실측 수치에는 측정 당시의 버전을 유지한다.
-> 좌표 정확도의 공개 수치는 6000.0.40f1 측정이고, 6.3 LTS로 다시 잰 결과와 텍스트 코호트는
-> [정확도](accuracy.md)에 따로 둔다. 숫자는 그 문서에만 있다.
+> 좌표 정확도의 첫 공개 수치는 6000.7.0f1 런타임 패널 측정이다. 에디터 수치(6000.0.40f1), 6.3 LTS 회귀,
+> 텍스트 코호트는 [정확도](accuracy.md)에 따로 둔다. 숫자는 그 문서에만 있다.
 
 이 문서는 무엇을 지원하는지와 함께 **각각 어디까지 확인했는지**를 적는다. 근거는 셋으로 나눈다.
 
@@ -66,7 +66,7 @@
 >
 > 파싱은 어느 쪽이든 성공하며, 왕복 시 유실되지 않는다.
 
-컨트롤 전용 렌더러를 늘리는 일은 0.7.0 이후 묶음의 범위다.
+0.9.0에서도 전용 렌더러는 위 표의 컨트롤까지만 지원한다. 추가할 컨트롤은 대표 화면을 기준으로 정하며, 후보는 `docs/backlog.md`에 기록한다.
 
 **테마 (0.7.0).** `render`의 `theme` 옵션이 `'runtime'`(기본값, 게임 화면: Unity가 새 PanelSettings에 만드는 기본 런타임 테마)과 `'editor'`(어두운 에디터 테마)를 고른다. 두 테마의 기본 글자 크기·색, Label·Button 값은 모두 덤프에서 읽었다(`tests/layout/unity/6000.3.25f1/probe-panel/`, `6000.0.40f1/probe-editor-070/`). 밝은 에디터 테마는 다루지 않는다. 코어는 패널 뒤를 칠하지 않는다(투명, Unity와 같다) — 런타임 테마의 글자는 어두운 색(#1b1b1b)이라 바탕은 화면을 보여 주는 쪽이 정한다.
 
@@ -78,7 +78,8 @@
 | `<ui:Instance template="…">` | 검증됨 | 전개 시 불투명한 `TemplateContainer`를 만들고, Instance의 `name`·`class`·인라인 `style`을 그 컨테이너에 붙인다. 중첩 전개 상한은 32(`TEMPLATE_DEPTH_LIMIT`)다. 템플릿 내부 `Style`은 해당 컨테이너 하위로만 스코프된다 |
 | `<AttributeOverrides>` | 검증됨 | `element-name`이 같은 **모든** 중복 대상의 일반 속성을 덮어쓴다. 없는 대상은 `override-target-missing`으로 실제 이름 목록과 함께 진단한다. `style` override는 `override-style-ignored`로 보고하고 적용하지 않는다 — Unity가 import에서 무시하는 동작(측정)이며 미리보기의 한계가 아니다 |
 | 순환 템플릿 | 미구현 | 전개하지 않고 fail-closed로 차단하며 경로 전체를 `template-cycle`로 보고한다 |
-| 슬롯 | 보류 | 6000.0.40f1에서 살아 있음을 실측했다. 슬롯 자식은 배치하지 않고 `template-slot-unsupported`로 보고한다 |
+| 슬롯 | 지원 (0.9.0) | `slot="X"` 자식은 `slot-name="X"` 요소로, 나머지 자식은 `content-container` 요소(여럿이면 첫 번째)로 간다. 없는 슬롯 이름은 Unity처럼 콘텐츠 컨테이너로 가고 `template-slot-unsupported`(`invalid-value`)로 보고한다. 6000.7.0f1 실측(`m2/g-template-slots.json`) |
+| `<Template path=…>` | Unity와 같음 | 6000.7.0f1은 `path=`를 읽지 않는다. Unity처럼 `Unknown Template: '이름'` Label을 그리고 `template-not-declared`로 보고한다. 선언이 아예 없는 템플릿의 Instance는 Unity처럼 자식과 함께 빠진다(`m2/g-template-undeclared.json`) |
 
 템플릿 `src`의 `Packages/...`는 선언 파일 기준 상대 경로로 처리되어 측정 케이스에서
 실패한다. `<projectRoot>/Packages/<name>/`에 실물 디렉터리가 있는 embedded package의
@@ -185,8 +186,10 @@ UXML은 `project://database/Packages/...`로 해석된다(Unity 6000.0.40f1 측�
 3D 트랜스폼, CSS `@keyframes`
 
 Unity 6.7의 간격(`gap`, `row-gap`, `column-gap`)은 0.9.0부터 배치한다(6000.7.0f1 덤프와 0.5px 안에서 일치).
-`z-index`는 0.9.0부터 6000.7.0f1 실측대로 그린다. 자식의 `z-index`는 부모의 뒤 형제 위로도 올라간다.
-Unity 6.7의 그리드·애니메이션 속성과 `box-shadow`, `-unity-curvature`는
+`z-index`는 0.9.0부터 6000.7.0f1 실측대로 그린다. Unity의 쌓임은 CSS 규칙과 같다: 자식의 `z-index`는 부모의 뒤 형제 위로도
+올라가고, `0`은 쌓임 맥락을 만들고, 음수는 z-index가 없는 조상들의 배경 아래로 간다.
+`box-shadow`는 0.9.0부터 그림자 하나를 그린다(6000.7.0f1 실측). 여러 개를 쉼표로 쓰면 `invalid-value`다.
+Unity 6.7의 그리드·애니메이션 속성과 `-unity-curvature`는
 `not-rendered`로 알리고 USS 원문을 보존한다. 그리드는 flex로 배치하고 그리드 경고에
 `affectsLayout: true`를 표시한다. 클립은 재생하지 않는다.
 Unity 6.7은 선형·방사형 배경 그라디언트를 받는다. 0.9.0부터 `linear-gradient()`를 그리고
@@ -278,5 +281,5 @@ render(doc, el, { states: { '#UseButton': ['hover'], '#DropButton': ['disabled']
   없던 것은 측정하지 않았다
 - 줄바꿈된 `ScrollView`의 콘텐츠 높이가 다르다. Unity는 뷰포트에 맞춰 자르고 Yoga는 내용만큼 키운다.
   Unity의 규칙은 아직 찾지 못했다
-- **알려진 차이:** 스크롤바는 폭만 확보하고 그리지 않으며, 아무것도 스크롤되지 않는다(0.7.0 결정, 다음 버전 첫 후보)
+- **알려진 차이:** 스크롤바는 폭만 확보하고 그리지 않으며, 아무것도 스크롤되지 않는다(0.7.0 결정, 0.9.0에서도 그대로)
 - 런타임 테마(PanelSettings)는 0.7.0부터 별도 세트로 대조한다(`docs/accuracy.md` "런타임 테마"). 밝은 에디터 테마는 대조하지 않았다

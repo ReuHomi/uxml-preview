@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- Template for g-slot-instance. Row of two: slot "body", then a content-container. -->
+<ui:VisualElement name="card" style="flex-direction: row; width: 240px; height: 44px; padding: 3px;">
+  <ui:VisualElement name="slot-body" slot-name="body" style="width: 100px; height: 36px; padding: 1px;" />
+  <ui:VisualElement name="cc" content-container="x" style="width: 90px; height: 32px; padding: 2px;" />
+</ui:VisualElement>
+</ui:UXML>

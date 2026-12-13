@@ -1,0 +1,103 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="Settings.uss" />
+  <ui:VisualElement name="screen" class="screen">
+    <ui:VisualElement name="sidebar" class="sidebar">
+      <ui:Label name="app-title" text="Settings" class="app-title" />
+      <ui:Button name="nav-general" class="nav"><ui:VisualElement class="nav-icon i-general" /><ui:Label text="General" class="nav-text" /></ui:Button>
+      <ui:Button name="nav-display" class="nav nav--active"><ui:VisualElement class="nav-icon i-display" /><ui:Label text="Display" class="nav-text" /></ui:Button>
+      <ui:Button name="nav-audio" class="nav"><ui:VisualElement class="nav-icon i-audio" /><ui:Label text="Audio" class="nav-text" /></ui:Button>
+      <ui:Button name="nav-controls" class="nav"><ui:VisualElement class="nav-icon i-controls" /><ui:Label text="Controls" class="nav-text" /></ui:Button>
+      <ui:Button name="nav-account" class="nav"><ui:VisualElement class="nav-icon i-account" /><ui:Label text="Account" class="nav-text" /></ui:Button>
+      <ui:VisualElement class="grow" />
+      <ui:Box name="profile" class="profile">
+        <ui:VisualElement class="identity">
+          <ui:VisualElement name="avatar" class="avatar">
+            <ui:Label text="MK" class="avatar-text" />
+          </ui:VisualElement>
+          <ui:VisualElement>
+            <ui:Label name="profile-name" text="Mira Kovac" class="profile-name" />
+            <ui:Label name="profile-plan" text="3.2 of 5 GB used" class="caption" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:ProgressBar name="cloud" value="64" class="cloud" />
+        <ui:TextElement name="cloud-note" text="Synced 2 minutes ago" class="caption" />
+      </ui:Box>
+    </ui:VisualElement>
+    <ui:VisualElement name="main" class="main">
+      <ui:Label name="page-title" text="Display" class="page-title" />
+      <ui:Label name="page-subtitle" text="Resolution, image quality and frame pacing." class="page-subtitle" />
+      <ui:GroupBox name="screen-group" class="group">
+        <ui:Label name="screen-heading" text="SCREEN" class="heading" />
+        <ui:VisualElement name="row-fullscreen" class="row">
+          <ui:VisualElement class="row-text">
+            <ui:Label name="fullscreen-label" text="Fullscreen" class="row-label" />
+            <ui:Label name="fullscreen-desc" text="Use the whole display." class="row-desc" />
+          </ui:VisualElement>
+          <ui:Toggle name="fullscreen" value="true" />
+        </ui:VisualElement>
+        <ui:VisualElement name="row-vsync" class="row">
+          <ui:VisualElement class="row-text">
+            <ui:Label name="vsync-label" text="V-Sync" class="row-label" />
+            <ui:Label name="vsync-desc" text="Match the monitor refresh rate." class="row-desc" />
+          </ui:VisualElement>
+          <ui:Toggle name="vsync" />
+        </ui:VisualElement>
+        <ui:VisualElement name="row-quality" class="row">
+          <ui:VisualElement class="row-text">
+            <ui:Label name="quality-label" text="Quality" class="row-label" />
+            <ui:Label name="quality-desc" text="Textures, shadows and effects." class="row-desc" />
+          </ui:VisualElement>
+          <ui:VisualElement name="quality" class="segmented">
+            <ui:RadioButton name="q-low" text="Low" class="seg" />
+            <ui:RadioButton name="q-medium" text="Medium" class="seg" />
+            <ui:RadioButton name="q-high" text="High" value="true" class="seg" />
+            <ui:RadioButton name="q-ultra" text="Ultra" class="seg" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="row-brightness" class="row">
+          <ui:VisualElement class="row-text">
+            <ui:Label name="brightness-label" text="Brightness" class="row-label" />
+            <ui:Label name="brightness-desc" text="Adjust until the logo is barely visible." class="row-desc" />
+          </ui:VisualElement>
+          <ui:Slider name="brightness" low-value="0" high-value="1" value="0.6" class="control-slider" />
+        </ui:VisualElement>
+        <ui:VisualElement name="row-frames" class="row">
+          <ui:VisualElement class="row-text">
+            <ui:Label name="frames-label" text="Frame limit" class="row-label" />
+            <ui:Label name="frames-desc" text="Frames per second." class="row-desc" />
+          </ui:VisualElement>
+          <ui:SliderInt name="frame-limit" low-value="30" high-value="240" value="144" show-input-field="true" class="control-slider" />
+        </ui:VisualElement>
+      </ui:GroupBox>
+      <ui:GroupBox name="interface-group" class="group">
+        <ui:Label name="interface-heading" text="INTERFACE" class="heading" />
+        <ui:VisualElement name="row-scale" class="row">
+          <ui:VisualElement class="row-text">
+            <ui:Label name="scale-label" text="UI scale" class="row-label" />
+            <ui:Label name="scale-desc" text="Size of menus and text." class="row-desc" />
+          </ui:VisualElement>
+          <ui:VisualElement class="stepper">
+            <ui:RepeatButton name="scale-down" text="-" class="step" />
+            <ui:Label name="scale-value" text="100%" class="step-value" />
+            <ui:RepeatButton name="scale-up" text="+" class="step" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="row-name" class="row row--last">
+          <ui:VisualElement class="row-text">
+            <ui:Label name="name-label" text="Display name" class="row-label" />
+            <ui:Label name="name-desc" text="Shown to other players." class="row-desc" />
+          </ui:VisualElement>
+          <ui:TextField name="display-name" value="Mira" class="control-field" />
+        </ui:VisualElement>
+      </ui:GroupBox>
+      <ui:VisualElement class="grow" />
+      <ui:VisualElement name="footer" class="footer">
+        <ui:TextElement name="restart-note" text="Some changes apply after a restart." class="caption" />
+        <ui:VisualElement class="grow" />
+        <ui:Button name="reset" text="Reset" class="btn btn--ghost" />
+        <ui:Button name="cancel" text="Cancel" class="btn" />
+        <ui:Button name="apply" text="Apply" class="btn btn--primary" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

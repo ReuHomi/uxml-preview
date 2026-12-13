@@ -9,8 +9,13 @@ const controls = new Set(supportedControlNames());
  * and share unchanged branches. See 6000.7.0f1/m2/namespace-*.json. */
 export function resolveNamespaces(doc: UxmlDocument, warnings: Warning[]): UxmlDocument {
   function visit(node: ElementNode, inherited: ReadonlyMap<string, string>): ElementNode {
-    // An imported file has its own namespace scope.
-    let bindings: Map<string, string> | undefined = node.derived ? new Map() : undefined;
+    // An imported file has its own namespace scope. An Instance child moved into a
+    // template keeps the scope of the file it is written in (m2/g-slot-ns-*.json).
+    let bindings: Map<string, string> | undefined = node.derived
+      ? new Map()
+      : node.namespaceScope
+        ? new Map(Object.entries(node.namespaceScope))
+        : undefined;
     for (const attr of node.attributes) {
       if (attr.name === 'xmlns' || attr.name.startsWith('xmlns:')) {
         bindings ??= new Map(inherited);

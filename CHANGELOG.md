@@ -1,28 +1,78 @@
 # Changelog
 
-## Unreleased (0.9.0)
+## 0.9.0 — 2026-12-13
+
+### Breaking
+
+- **New `WarningKind`: `uss-differs-from-css`** (U2). The `:root` warning moves to it from
+  `version-dependent`; its reason stays `matches-unity`. `WarningKind` is a closed set, so a consumer that
+  switches over every kind (`assertNever`, `WarningKindMap`) must add a branch. No other kind changed.
+- An Instance of an undeclared template is dropped from the expanded tree, as Unity drops it at import.
+  It was an empty TemplateContainer.
 
 ### Added
 
 - **`gap`, `row-gap`, `column-gap`** (Unity 6.7+) are laid out by Yoga. `gap` is
-  `<row-gap> <column-gap>?`; one value sets both. The rule is read from the Unity 6.7
-  manual and not yet measured (judgment case `tests/layout/unity/probes-0.9.0/gap.uxml`).
+  `<row-gap> <column-gap>?`; one value sets both. Measured on Unity 6000.7.0f1
+  (`tests/layout/unity/6000.7.0f1/m2/gap.json`, every box within 0.5 px).
   They no longer raise the `not-rendered` warning. A value the preview cannot read
   (`2em`, three values) is warned per longhand and laid out without a gap.
 - **`background-image: linear-gradient()`** (Unity 6.7+) is drawn. The forms are the ones the
   Unity 6.7 manual lists: an angle (`deg`, `turn`, `rad`, `grad`) or `to <side-or-corner>`, and
-  color stops with an optional `%` or `px` position. Not yet measured (judgment case
-  `tests/layout/unity/probes-0.9.0/gradient.uxml`). The gradient fills the border box once
-  (assumption). It keeps one `version-dependent` warning: 6000.0 and 6000.3 draw a warning icon.
+  color stops with an optional `%` or `px` position. Measured on Unity 6000.7.0f1
+  (`m2/gradient*.json`): the gradient fills the border box (under the border too), and
+  `background-size` and the tint do not apply to it. It keeps one `version-dependent` warning:
+  6000.0 and 6000.3 draw a warning icon.
   More than four stops, and forms the manual does not list, are `invalid-value`.
+
+- **Unity 6.7 is the reference version.** The property registry lists the 127 names of the Unity 6.7
+  USS reference (25 new since 6.6), each with the release that added it. A valid 6.7 property the
+  preview does not draw is `not-rendered`; `display: grid` is laid out as flex and warned (U).
+  Unity 6.3 stays as a separate regression table; its values are kept, not merged into the 6.7 numbers.
+- **Runtime geometry on Unity 6.7** (M): the golden cases are measured on a 6000.7.0f1 runtime panel
+  (`tests/layout/unity/6000.7.0f1/`), 1121/1148 coordinates within 0.5 px (6.3 regression: 1122/1148).
+  A missing element or a non-finite coordinate now counts as a difference.
+- **`uxml-preview/svg`** (S1): an optional entry that checks a static SVG before a host gives it to the
+  preview. It rebuilds the image from permitted elements and attributes and rejects scripts, external
+  references and unsupported drawing operations, with a reason and no URL. New dependency `saxes` (ISC).
+- **`<ui:Image>` sources are measured before layout** (S2): an Image with a source gets its natural size,
+  `scale-mode` is applied, and a white icon takes the tint color. A rejected image is a placeholder; the
+  original URL is not loaded.
+- **`box-shadow`** (Unity 6.7+, X3) is drawn: one shadow with offsets, blur, spread and `inset`, opaque black
+  when no color is given, the color before or after the lengths. A valid shadow raises no warning; a list
+  of shadows is `invalid-value`. Measured on 6000.7.0f1 (`m2/box-shadow*.json`, 126 pixel samples).
 
 ### Changed (measured on Unity 6000.7.0f1, M2 dumps in tests/layout/unity/6000.7.0f1/m2/)
 
+- **Template slots and `content-container`** (G): an Instance child with `slot="X"` goes into the
+  template element with `slot-name="X"`; any other child goes into the element marked
+  `content-container` (the first one when there are two), or into the TemplateContainer when there is
+  none. A content container that is itself an Instance hands the child on to its own template's content
+  container. An unknown slot name goes to the content container, as Unity does after its console error,
+  and `template-slot-unsupported` now reports only that case (reason `invalid-value`). Measured on
+  6000.7.0f1 (`m2/g-template-slots.json`).
+- **`<Template path="…">` is not read**, as on 6000.7.0f1: the Instance shows Unity's
+  `Unknown Template: 'Name'` Label, and `template-not-declared` is reported. An Instance of a template
+  with no declaration at all is dropped with its children, as Unity drops it at import
+  (`m2/g-template-undeclared.json`); it was an empty TemplateContainer before.
+- **Runtime text uses the Unity 6.7 defaults** (T): Advanced when the stylesheet does not choose a
+  generator, the measured Arial / Malgun Gothic metrics for the default face, and TextCore 1.2.0 font
+  assets. Every later line of text advances by the face's line height on both generators and both themes
+  (`t-line-advance*.json`); 6.3 Advanced used ascent − descent and is replayed only in the 6.3 tests.
+- **Percentage font sizes on 6.7** are checked against their own dumps (`6000.7.0f1/t2/`, runtime and
+  editor themes); the 6.3 pixel reading stays as a separate regression table.
+- **Control names follow their namespace** (N): `<UnityEngine.UIElements.Button>` is a Button; a
+  built-in name in another namespace (`<x:Label>` with `xmlns:x="Some.Other.Ns"`) is drawn as Unity draws
+  it, a Label reading `Unknown type: '…'`, and reported as `unsupported-control`. Custom names such as
+  `HealthBar` keep the existing fallback.
 - Children of a wrapping container keep their cross-axis margins (Y). yoga-layout 3.2.1 drops the
   leading margin of a `flex-start` child and centres the border box of a `center` child in the
   multi-line pass; Unity applies the margins (`m2/y-wrap-margin.json`, and the 8 px offset in every
   M2 pixel-stage dump). The preview corrects the boxes after layout. `wrap-reverse` is measured for
-  rows; `center` under `wrap-reverse` is not corrected (unmeasured).
+  rows; `center` under `wrap-reverse` is not corrected (unmeasured). The same pass drops the relative
+  inset (`top`/`left`) of a `stretch`, `center` or `flex-end` child; Unity keeps it
+  (`m2/y-wrap-inset.json`), and so does the preview now (px `top`/`left` measured; `bottom`/`right`,
+  `%` and `wrap-reverse` follow Yoga's rule, unmeasured).
 - A gradient with more than four stops keeps the first four, as Unity does. Unity places all the
   stops first (five stops: 0/25/50/75/100%), so the four keep those positions.
 - `:selected` matches what `:checked` matches. Unity does not document it, so it is still warned.
@@ -32,15 +82,23 @@
 - `radial-gradient()` is drawn (X2), as measured on 6000.7.0f1 (`m2/gradient-radial*.json`): CSS with
   the default extent farthest-corner; `circle` stays a circle although the 6.7 manual says it becomes
   an ellipse. Explicit radii are not in the manual and are `invalid-value`.
-- `z-index` is drawn (X1), as measured on 6000.7.0f1 (`m2/zindex.json`): a positive value is a CSS
-  `z-index`, so a child can rise over its parent's later sibling; a negative value is painted first
-  among its siblings. `0`, nested values and a negative value against the parent's background are
-  unmeasured (`probes-0.9.0/zindex-open.uxml`).
+- `z-index` is drawn (X1) and stacks by the CSS rule, as measured on 6000.7.0f1 (`m2/zindex.json`,
+  `zindex-open.json`, `zindex-neg-depth.json`): every integer is a CSS `z-index`. A child can rise over
+  its parent's later sibling; an explicit `0` traps a child's higher value; a negative value goes under
+  its parent's and grandparent's backgrounds, but not under an ancestor that has a z-index. The panel
+  root is the stacking context, so nothing falls under the host page.
 - `gap: var(--g)` is split after the variable is substituted, so `--g: 4px 16px` gives two gaps
   (Unity 6000.7.0f1, `m2/gap-var.json`).
 - A gradient stop color that is not a color (`bleu`, `rgb(bad)`) is not drawn and is `invalid-value`.
-- `linear-gradient()` is no longer reported as `not-uss`. `radial-gradient()` is reported as
-  `not-rendered` (drawn later, X2).
+- `linear-gradient()` is no longer reported as `not-uss`. `radial-gradient()` is drawn (X2).
+- An `Instance` written directly inside another `Instance`, with or without `slot`, is expanded.
+  Previously, it was dropped. When the children of an Instance hold another expanded Instance, Unity finds none of the outer
+  template's slots: the slot children go to the content container and the error lists no slots. The
+  preview does the same (`m2/g-slot-instance.json`; measured with an inner template that has no slots).
+- A slot child keeps the namespace bindings of the file it is written in, the `Instance` element included.
+  Previously, it inherited the bindings of the receiving template (`m2/g-slot-ns-a/b/c.json`).
+- The declaration files give each relative import its `.js` extension, so a consumer on
+  `moduleResolution: NodeNext` type-checks without TS2834. `pnpm check:consumer-types` checks this.
 
 ## 0.8.0 — 2026-11-18
 

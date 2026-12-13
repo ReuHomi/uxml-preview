@@ -333,9 +333,11 @@ describe('custom properties', () => {
     expect(value(d, 'c', 'color')).toBe('blue');
   });
 
-  it('warn that :root semantics are version-dependent', () => {
+  it('warn that USS :root differs from CSS :root', () => {
     const d = doc(tree, ':root { --accent: blue; }');
-    expect(resolveStyles(d).warnings.some((w) => w.kind === 'version-dependent')).toBe(true);
+    const kinds = resolveStyles(d).warnings.map((w) => w.kind);
+    expect(kinds).toContain('uss-differs-from-css');
+    expect(kinds).not.toContain('version-dependent');
   });
 });
 
