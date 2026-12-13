@@ -142,6 +142,44 @@ Label { color: rgb(232, 235, 242); font-size: 20px; }
   },
 
   {
+    name: 'New in 0.9.0: gap, gradients, box-shadow, z-index (Unity 6.7)',
+    panel: { width: 640, height: 360 },
+    uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!--
+    Unity 6.7 (6000.7.0f1) draws all of these, and so does the preview.
+    gap spaces the tiles: Yoga lays it out as Unity does (m2/gap.json).
+    linear-gradient uses the first 4 stops; radial-gradient fills to the
+    farthest corner; box-shadow draws one shadow (m2/gradient*.json,
+    m2/box-shadow*.json). z-index stacks like CSS (m2/zindex*.json):
+    the first card has z-index: 1, so it is on top of the later one.
+    Remove it and sibling order decides again.
+  -->
+  <ui:VisualElement class="demo">
+    <ui:VisualElement class="tiles">
+      <ui:VisualElement name="linear" class="tile linear" />
+      <ui:VisualElement name="radial" class="tile radial" />
+      <ui:VisualElement name="shadow" class="tile shadow" />
+    </ui:VisualElement>
+    <ui:VisualElement class="stack">
+      <ui:VisualElement name="front" class="card card--front" />
+      <ui:VisualElement name="back" class="card card--back" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>
+`,
+    uss: `.demo { flex-grow: 1; padding: 24px; background-color: rgb(31, 34, 42); }
+.tiles { flex-direction: row; gap: 20px; }
+.tile { width: 120px; height: 80px; border-radius: 8px; }
+.linear { background-image: linear-gradient(90deg, rgb(94, 126, 246), rgb(150, 92, 220), rgb(232, 96, 140)); }
+.radial { background-image: radial-gradient(circle at center, rgb(250, 214, 120), rgb(214, 96, 48)); }
+.shadow { background-color: rgb(232, 235, 242); box-shadow: 6px 8px 12px rgba(0, 0, 0, 0.6); }
+.stack { margin-top: 36px; height: 140px; }
+.card { position: absolute; width: 180px; height: 110px; border-radius: 8px; }
+.card--front { left: 0; top: 0; z-index: 1; background-color: rgb(70, 120, 200); }
+.card--back { left: 90px; top: 40px; background-color: rgb(196, 74, 74); }
+`,
+  },
+  {
     name: 'Templates: reusable parts and a caught override typo',
     panel: { width: 640, height: 360 },
     files: {
@@ -348,7 +386,7 @@ Label { color: rgb(240, 242, 248); }
   },
 
   {
-    name: 'Traps: column by default, no z-index',
+    name: 'Traps: column by default, sibling order without z-index',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
@@ -362,7 +400,8 @@ Label { color: rgb(240, 242, 248); }
     <ui:Button text="Edit" class="tab" />
     <ui:Button text="View" class="tab" />
   </ui:VisualElement>
-  <!-- USS has no z-index: later siblings draw on top. Swap these cards to change the overlap. -->
+  <!-- Without z-index, later siblings draw on top. Swap these cards to change the overlap.
+       z-index exists only from Unity 6.7; before that, sibling order is all there is. -->
   <ui:VisualElement class="card card--back" />
   <ui:VisualElement class="card card--front" />
 </ui:UXML>
