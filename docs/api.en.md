@@ -186,6 +186,20 @@ Opacity and `visibility` are not part of the verdict — only whether there is a
 | `resolveStyles`, `explainProperty` | the cascade result; every declaration that competed for one property on one element (what an editor asks before "edit the inline style, or the rule?"). `resolveStyles(doc, { theme })` takes the theme too — left out, `'runtime'` (0.7.0) |
 | `isInherited(property)` | whether a USS property inherits |
 
+## `uxml-preview/svg` (0.9.0)
+
+An optional entry that checks a static SVG before it is used as an image URL
+(`import { prepareSvg } from 'uxml-preview/svg'`). It needs no browser and no file system, and the
+main entry does not load its XML parser (`saxes`).
+
+- `prepareSvg(text)` — on success `{ ok: true, url, width?, height?, aspectRatio?, whiteOnly, stretchUrl? }`.
+  `url` is an SVG data URL rebuilt from the permitted elements and attributes. On failure
+  `{ ok: false, reason, detail }`, where `reason` is `'invalid' | 'unsafe' | 'unsupported' | 'limit'`.
+  It does not throw.
+- Do not give a refused original URL to the renderer. Draw a placeholder and report `reason` and
+  `detail` as plain text.
+- The full rules are in [`static-svg.md`](static-svg.md).
+
 ## `uxml-preview/unity-project` (Node only)
 
 It uses `node:fs`, so it is a subpath of its own (`import { readFontAsset } from 'uxml-preview/unity-project'`).
