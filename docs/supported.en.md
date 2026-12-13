@@ -4,8 +4,9 @@
 
 > **Unity 6.7 LTS** is the USS reference for 0.9.0. The registry checks all 127 names.
 > Earlier measurements retain their original version labels.
-> The public coordinate figure was measured on 6000.0.40f1; the 6.3 LTS re-measurement and the
-> text cohort are kept separately in [Accuracy](accuracy.en.md). The numbers live only there.
+> The first public coordinate figure is the 6000.7.0f1 runtime panel; the editor figure
+> (6000.0.40f1), the 6.3 LTS regression and the text cohort are kept separately in
+> [Accuracy](accuracy.en.md). The numbers live only there.
 
 This page says what is supported and **how far each item was checked**. The evidence comes in
 three kinds.

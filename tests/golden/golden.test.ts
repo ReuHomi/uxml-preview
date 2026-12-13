@@ -26,6 +26,8 @@ import { loadLayoutEngine } from '../../src/layout/yoga';
 import { CASES } from './cases';
 import { baseName, compareGeometry, NOT_REPRODUCED } from './compare';
 import { runCase } from './harness';
+import { panelToGolden } from './panel-dump';
+import type { PanelDumpFile } from './panel-dump';
 import type { CaseGeometry, Rect } from './harness';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -358,6 +360,25 @@ describe('accuracy: we match Unity', () => {
   }
 
   /**
+   * The Unity 6.7 runtime panel (6000.7.0f1, `tests/layout/unity/6000.7.0f1/runtime-geometry.json`),
+   * scored as `runtime-versions.test.ts` scores it. The public headline since 2026-12-13 (owner
+   * decision: the reference version is 6.7, so README's first figure is 6.7; 6.3 stays a regression row).
+   */
+  function computeRuntime67Accuracy(): { matchingValues: number; comparedValues: number } {
+    const geometry = JSON.parse(readFileSync(join(HERE, '..', 'layout', 'unity', '6000.7.0f1', 'runtime-geometry.json'), 'utf8')) as Record<string, PanelDumpFile>;
+    let comparedValues = 0;
+    let matchingValues = 0;
+    for (const golden of CASES) {
+      if (golden.measuresText || golden.measuresResources) continue;
+      const unity = panelToGolden(geometry[golden.name]!);
+      const { compared, mismatches } = compareGeometry(runCase(golden, unity.panel, 'runtime').elements, unity.elements);
+      comparedValues += compared;
+      matchingValues += compared - mismatches.length;
+    }
+    return { matchingValues, comparedValues };
+  }
+
+  /**
    * Extracts every markdown table row containing all of `words`, and reads
    * the first `N / M` fraction on that row.
    *
@@ -417,6 +438,11 @@ describe('accuracy: we match Unity', () => {
     const rt = fractionsInRowsContaining(doc, ['런타임', '값', '일치']);
     expect(rt.length, 'docs/accuracy.md has no runtime "런타임 값 일치" row').toBeGreaterThan(0);
     for (const fraction of rt) expect(fraction, 'docs/accuracy.md runtime row is stale').toEqual([runtime.matchingValues, runtime.comparedValues]);
+    // 0.9.0: the 6.7 headline row.
+    const runtime67 = computeRuntime67Accuracy();
+    const rt67 = fractionsInRowsContaining(doc, ['6000.7.0f1', '좌표', '일치']);
+    expect(rt67.length, 'docs/accuracy.md has no 6.7 "6000.7.0f1 좌표 일치" row').toBeGreaterThan(0);
+    for (const fraction of rt67) expect(fraction, 'docs/accuracy.md 6.7 row is stale').toEqual([runtime67.matchingValues, runtime67.comparedValues]);
 
     for (const { label, words, expected } of checks) {
       const found = fractionsInRowsContaining(doc, words, ['런타임']);
@@ -433,6 +459,10 @@ describe('accuracy: we match Unity', () => {
    * 2026-10-16: README carries the numbers, so a test must hold them).
    * Pinned expectations: do not edit the expectations to match an
    * implementation.
+   *
+   * 0.9.0 (decision 2026-12-13, fixed-test change approved by the owner): the first
+   * figure is the Unity 6.7 runtime panel, on one line that names PanelSettings and
+   * 6000.7.0f1. The 6.3 runtime line below is now optional; if present it is still held.
    *
    * README convention, the only one this parser accepts: the runtime-theme
    * coordinate figure sits on a line that names both PanelSettings and
@@ -458,6 +488,10 @@ describe('accuracy: we match Unity', () => {
     const rtEn = fractionsInRowsContaining(en, ['Runtime', 'values', 'matching']);
     expect(rtEn.length, 'docs/accuracy.en.md has no "Runtime values matching" row').toBeGreaterThan(0);
     for (const fraction of rtEn) expect(fraction, 'docs/accuracy.en.md runtime row').toEqual([runtime.matchingValues, runtime.comparedValues]);
+    const runtime67 = computeRuntime67Accuracy();
+    const rt67En = fractionsInRowsContaining(en, ['6000.7.0f1', 'coordinates', 'matching']);
+    expect(rt67En.length, 'docs/accuracy.en.md has no 6.7 "6000.7.0f1 coordinates matching" row').toBeGreaterThan(0);
+    for (const fraction of rt67En) expect(fraction, 'docs/accuracy.en.md 6.7 row').toEqual([runtime67.matchingValues, runtime67.comparedValues]);
     for (const { words, expected } of [
       { words: ['Values', 'matching'], expected: [stats.matchingValues, stats.comparedValues] },
       { words: ['Cases', 'matching'], expected: [stats.fullyMatchingCases, stats.presentCases] },
@@ -500,6 +534,7 @@ describe('accuracy: we match Unity', () => {
       let coordinateLines = 0;
       let textLines = 0;
       let runtimeLines = 0;
+      let runtime67Lines = 0;
       let runtimeTextLines = 0;
       for (const line of text.split('\n')) {
         const fractions = [...line.matchAll(FRACTION)].map((m) => [Number(m[1]), Number(m[2])]);
@@ -508,6 +543,11 @@ describe('accuracy: we match Unity', () => {
           runtimeTextLines++;
           expect(textLines, `${name}: the runtime text line comes before the editor text line`).toBe(0);
           expect(fractions, `${name}: ${line.trim()}`).toEqual(runtimeText('6000.3.25f1'));
+        } else if (line.includes('PanelSettings') && line.includes('6000.7.0f1')) {
+          // 0.9.0 (decision 2026-12-13): the 6.7 runtime figure leads.
+          runtime67Lines++;
+          expect(runtimeLines + coordinateLines, `${name}: the 6.7 runtime line comes first`).toBe(0);
+          expect(fractions, `${name}: ${line.trim()}`).toEqual([[runtime67.matchingValues, runtime67.comparedValues]]);
         } else if (line.includes('PanelSettings') && line.includes('6000.3.25f1')) {
           runtimeLines++;
           expect(coordinateLines, `${name}: the runtime line comes before the editor line`).toBe(0);
@@ -522,7 +562,7 @@ describe('accuracy: we match Unity', () => {
           expect.fail(`${name} has a fraction no test holds: ${line.trim()}`);
         }
       }
-      expect(runtimeLines, `${name}: runtime coordinate figure (a line naming PanelSettings and 6000.3.25f1)`).toBeGreaterThan(0);
+      expect(runtime67Lines, `${name}: 6.7 runtime coordinate figure (a line naming PanelSettings and 6000.7.0f1)`).toBe(1);
       expect(coordinateLines, `${name}: coordinate figure (a line naming 6000.0.40f1)`).toBeGreaterThan(0);
       expect(textLines, `${name}: text figures (a line naming 6000.3.25f1)`).toBeGreaterThan(0);
       expect(runtimeTextLines, `${name}: runtime text figures (a line naming 6000.0.40f1 and 6000.3.25f1)`).toBeGreaterThan(0);

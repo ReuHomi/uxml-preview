@@ -10,7 +10,8 @@ did that at 0.1.0, but it is now a record frozen at that time.
 
 | Number | Meaning | Use |
 |---|---|---|
-| **1122 / 1148 (97.7%)** | Runtime values matching — the runtime theme (0.7.0 default) against a real Unity 6.3 runtime panel | **quoted outside, README first line** ("Runtime theme" below) |
+| **1121 / 1148 (97.6%)** | Unity 6.7 runtime panel (6000.7.0f1) coordinates matching within 0.5 px | **quoted outside, README first line** ("Unity 6.7 runtime panel" below, decision 2026-12-13) |
+| 1122 / 1148 (97.7%) | Runtime values matching — the runtime theme (0.7.0 default) against a real Unity 6.3 runtime panel | 6.3 regression check, never added to the 6.7 figure ("Runtime theme" below) |
 | **1122 / 1148 (97.7%)** | Editor theme: values matching, of the values compared (287 elements × `x`/`y`/`w`/`h`), Unity 6000.0.40f1 | **quoted outside, README second line** |
 | 38 / 42 | Cases matching completely | internal. Quote it only together with 1122/1148 |
 | 43 / 43 | Cases with Unity ground truth available | **coverage, not accuracy.** Never quoted outside |
@@ -234,6 +235,22 @@ Measurement environment:
 > The Unity version decides the result, because the Yoga vendored inside UI Toolkit differs
 > between versions — which is exactly what the divergence below is. **When re-measuring on
 > another Unity version, fill this table for that version.** Side by side, not overwritten.
+
+## Unity 6.7 runtime panel (0.9.0)
+
+The reference version became 6.7 (decision 2026-12-12), so the first README figure is the 6.7
+measurement (decision 2026-12-13).
+
+| Item | Value |
+|---|---|
+| Measured on | Unity 6000.7.0f1, PanelSettings + UIDocument in Play mode (PanelDump r4), runtime theme, 400×300 |
+| Ground truth | `tests/layout/unity/6000.7.0f1/runtime-geometry.json`, compared by `tests/golden/runtime-versions.test.ts` |
+| Scope | 42 coordinate cases (the 4 text and resource cases excluded), 0.5 px |
+| **6000.7.0f1 coordinates matching** | **1121 / 1148 (97.6%)**, elements 268/287, cases 38/42 |
+| The 27 left over | inventory 12, percentages against an unsized parent 2, settings 7, Korean settings 6. The list is `runtime-differences.json` |
+
+Text uses the 6.7 runtime defaults (Advanced, Arial and Malgun Gothic metrics). The 6.3 runtime
+figure (1122/1148) stays as the regression table below and is not added to this one.
 
 ## Runtime theme (separate set, measured 2026-10-17)
 
