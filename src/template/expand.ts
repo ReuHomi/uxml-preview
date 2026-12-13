@@ -722,31 +722,77 @@ function expandInstance(
   // Instance children go into the slot they name, else into the content container, else
   // into the TemplateContainer, in document order (6000.7.0f1, m2/g-template-slots.json).
   // An unknown slot name is an error in Unity's console, and the child still goes to the
-  // content container.
+  // content container. A child that is itself an Instance is expanded like any other
+  // (m2/g-slot-instance.json, b-direct).
   const targets = instanceTargets(container, context);
   const content = targets.content ?? container;
   if (targets.content !== null) context.contentTargets.set(container, targets.content);
+  const scope = containing === null ? undefined : namespaceScopeAt(containing.document.root, instance);
+  const placed: Array<{ source: ElementNode; node: ElementNode }> = [];
   for (const child of instance.children) {
     if (child.name.local === 'AttributeOverrides' || child.name.local === 'Style') continue;
-    const slot = decodedAttribute(child, 'slot');
+    const node =
+      child.name.local === 'Instance'
+        ? expandInstance(child, context, containing, sourceMap, depth + 1)
+        : cloneSourceNode(child, context, sourceMap, containing, false, depth);
+    if (node === null) continue;
+    // USS: a child keeps the namespace bindings of its own file (m2/g-slot-ns-*.json).
+    if (scope !== undefined) node.namespaceScope = scope;
+    placed.push({ source: child, node });
+  }
+  // USS: when the children hold another expanded Instance, Unity finds none of this
+  // template's slots: every slot child goes to the content container and the error lists
+  // no slots (6000.7.0f1, m2/g-slot-instance.json, i-direct and i-wrap). Measured only with
+  // an inner template that has no slots; the probe does not show whose slots Unity reads.
+  const slots = placed.some(({ node }) => holdsTemplate(node)) ? new Map<string, ElementNode>() : targets.slots;
+  for (const { source, node } of placed) {
+    const slot = decodedAttribute(source, 'slot');
     let target = content;
     if (slot !== undefined) {
-      const found = targets.slots.get(slot);
+      const found = slots.get(slot);
       if (found !== undefined) target = found;
       else {
         addWarning(
           context.warnings,
           'template-slot-unsupported',
-          `Slot '${slot}' was not found. Existing slots: ${[...targets.slots.keys()].join(', ')}`,
-          child,
+          `Slot '${slot}' was not found. Existing slots: ${[...slots.keys()].join(', ')}`,
+          source,
           sourceDocument,
           { reason: 'invalid-value' },
         );
       }
     }
-    contentOf(target, context).children.push(cloneSourceNode(child, context, sourceMap, containing, false, depth));
+    contentOf(target, context).children.push(node);
   }
   return container;
+}
+
+function holdsTemplate(node: ElementNode): boolean {
+  return node.derived?.kind === 'template-container' || node.children.some(holdsTemplate);
+}
+
+/** Namespace bindings in force at `target` inside the source tree under `root`. */
+function namespaceScopeAt(root: ElementNode, target: ElementNode): Record<string, string> | undefined {
+  const declare = (node: ElementNode, into: Record<string, string>): Record<string, string> => {
+    let out = into;
+    for (const attr of node.attributes) {
+      if (attr.name === 'xmlns' || attr.name.startsWith('xmlns:')) {
+        if (out === into) out = { ...into };
+        out[attr.name.slice(6)] = decodeEntities(attr.value);
+      }
+    }
+    return out;
+  };
+  const walk = (node: ElementNode, scope: Record<string, string>): Record<string, string> | undefined => {
+    const here = declare(node, scope);
+    if (node === target) return here;
+    for (const child of node.children) {
+      const found = walk(child, here);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
+  return walk(root, {});
 }
 
 /**

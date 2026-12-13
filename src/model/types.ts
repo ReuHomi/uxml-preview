@@ -142,6 +142,13 @@ export interface ElementNode {
   sourceDocumentFrom?: string | null;
   /** Node id inside sourceDocument for a render-only clone. */
   sourceNode?: NodeId;
+  /**
+   * Render-only. The namespace bindings (prefix -> URI, '' for the default) in force where
+   * this node is written, set on an Instance child that expansion moves into another
+   * file's tree. Bindings follow the source file, not the receiving template
+   * (6000.7.0f1, m2/g-slot-ns-*.json). Parsed nodes leave this absent.
+   */
+  namespaceScope?: Readonly<Record<string, string>>;
 }
 
 // ---------------------------------------------------------------------------
