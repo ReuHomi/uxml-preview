@@ -70,7 +70,7 @@ Unity. See "What this number covers" in [Accuracy](accuracy.en.md) for why that 
 >
 > Parsing succeeds either way, and nothing is lost on a round trip.
 
-More control renderers are for the bundles after 0.7.0's first.
+0.9.0 draws the controls in the table above with their own renderers. A representative screen decides which control comes next; candidates are kept in `docs/backlog.md`.
 
 **Themes (0.7.0).** `render`'s `theme` option picks `'runtime'` (the default, a game screen: the default runtime theme Unity creates for a new PanelSettings) or `'editor'` (the dark editor theme). Both themes' default text size and colour and their Label and Button values are read from dumps (`tests/layout/unity/6000.3.25f1/probe-panel/`, `6000.0.40f1/probe-editor-070/`). The light editor theme is not covered. The core paints nothing behind the panel (transparent, as Unity does); runtime text is dark (#1b1b1b), so the backdrop is the host's to choose.
 
@@ -307,5 +307,5 @@ built (`kind`, `reason`, `subject`, `nodes`, `at`) and how a consumer should rea
   Anything that screen did not contain is unmeasured
 - A wrapped `ScrollView`'s content height differs: Unity clamps it to the viewport, Yoga grows it
   to the content. Unity's rule is not identified yet
-- **Known difference:** scrollbars reserve their width and are not drawn, and nothing scrolls (0.7.0 decision; first candidate for the next version)
+- **Known difference:** scrollbars reserve their width and are not drawn, and nothing scrolls (0.7.0 decision; unchanged in 0.9.0)
 - The runtime theme (PanelSettings) is compared as its own set since 0.7.0 (`docs/accuracy.en.md`, "Runtime theme"). The light editor theme is not compared
