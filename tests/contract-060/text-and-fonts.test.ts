@@ -27,6 +27,7 @@
  *     this preview still does not implement it (decision D6).
  */
 
+import { advanced63 } from '../contract-090/runtime-63';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
@@ -71,7 +72,7 @@ describe('line height from FaceInfo (D3)', () => {
   it('two lines: Inter 12 → 30, 20 → 49; Jua on 6.3 → 2 × font size', () => {
     expect(textHeight(2, 12, FACE.inter!)).toBe(30);
     expect(textHeight(2, 20, FACE.inter!)).toBe(49);
-    expect([10, 14, 20, 32].map((fs) => textHeight(2, fs, FACE.jua!))).toEqual([20, 28, 40, 64]);
+    expect([10, 14, 20, 32].map((fs) => textHeight(2, fs, advanced63(FACE.jua!)))).toEqual([20, 28, 40, 64]);
   });
   it('paragraph spacing 10 adds 10 × font size / 100 per break: Inter 12 → 31, 20 → 51', () => {
     expect(textHeight(2, 12, FACE.inter!, 1, 10)).toBe(31);

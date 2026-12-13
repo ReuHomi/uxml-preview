@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement name="col" style="align-items: flex-start;">
+    <ui:Label name="adv-default" text="Control line&#10;second" style="padding: 0; margin: 0; font-size: 20px; -unity-text-generator: advanced;" />
+    <ui:Label name="adv-jua-file" text="Korean face&#10;fourth" style="padding: 0; margin: 0; font-size: 20px; -unity-text-generator: advanced; -unity-font-definition: url(&quot;project://database/Assets/Fonts/Jua-Regular.ttf&quot;);" />
+    <ui:Label name="std-jua-file" text="Standard row&#10;sixth" style="padding: 0; margin: 0; font-size: 20px; -unity-text-generator: standard; -unity-font-definition: url(&quot;project://database/Assets/Fonts/Jua-Regular.ttf&quot;);" />
+  </ui:VisualElement>
+</ui:UXML>
