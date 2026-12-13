@@ -1,6 +1,6 @@
 // Captures the promo scene frame by frame and writes out/frames/f_00000.png ...
 // Usage: npx vite build --config tools/promo-0.9.0/vite.config.mjs, then node tools/promo-0.9.0/record.mjs,
-// then tools/promo-0.9.0/encode.sh (ffmpeg) writes docs/media/promo-0.9.0.gif.
+// then python3 tools/promo-0.9.0/encode.py writes docs/media/promo-0.9.0.gif.
 // The fonts are Inter (SIL OFL) copied into public/fonts from the system; they are not committed.
 import { createServer } from 'node:http';
 import { readFile, mkdir, rm } from 'node:fs/promises';

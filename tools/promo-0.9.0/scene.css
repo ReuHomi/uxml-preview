@@ -28,16 +28,13 @@ html, body { margin: 0; background: #0f1115; }
 .caption { position: absolute; left: 0; right: 0; top: 596px; text-align: center; font-size: 16px; color: #d5dae4; }
 .caption b { color: #fff; font-weight: 600; }
 .caption small { display: block; margin-top: 6px; font-size: 12px; color: #8b93a5; }
-.dim { position: absolute; inset: 0; background: rgba(15, 17, 21, 0.86); }
-.trio { position: absolute; left: 60px; right: 60px; top: 170px; display: flex; gap: 22px; }
-.surf { flex: 1; height: 230px; border-radius: 12px; background: #1b1f28; border: 1px solid #2c3240; padding: 22px; box-sizing: border-box; }
-.surf h3 { margin: 0 0 4px; font-size: 13px; font-weight: 400; color: #8b93a5; }
-.surf h2 { margin: 0 0 14px; font-size: 21px; font-weight: 600; color: #fff; }
-.surf p { margin: 0 0 8px; font-size: 13px; line-height: 19px; color: #c3c9d6; }
-.surf code { font: 12px 'DejaVu Sans Mono', monospace; color: #a8d6a0; }
-.trio-title { position: absolute; left: 0; right: 0; top: 110px; text-align: center; font-size: 22px; font-weight: 600; }
+.dim { position: absolute; inset: 0; background: rgba(15, 17, 21, 0.94); }
 .end { position: absolute; inset: 0; background: #0f1115; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .end .big { font-size: 52px; font-weight: 600; letter-spacing: -1px; }
 .end .pill { margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: #232938; color: #b9c4dc; font-size: 14px; }
 .end .line { margin-top: 18px; font-size: 16px; color: #c3c9d6; }
 .end .feat { margin-top: 8px; font-size: 13px; color: #8b93a5; }
+.show-title { position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-size: 22px; font-weight: 600; }
+.grid { position: absolute; left: 52px; top: 128px; width: 1096px; display: flex; flex-wrap: wrap; gap: 20px; }
+.slot { position: relative; width: 352px; height: 196px; }
+.zlayer { position: absolute; inset: 0; }
