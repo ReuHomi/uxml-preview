@@ -1037,3 +1037,12 @@ Use the existing two-argument asset callback for Image sources. A host can retur
 ### S2 · Unity 6000.7.0f1 verification
 
 Unity Hub opened the isolated measurement project. On a real runtime panel, 12 Image boxes matched all 48 coordinates. The new test exposed one incorrect warning for an Image with a child. Only leaves now need intrinsic dimensions. Type check, build, 1,715 tests and 15 Chrome pixel checks passed. One test was skipped. See docs/static-svg.md for the input and scope.
+
+## 2026-12-13 — 0.9.0 릴리스
+
+- 범위: Unity 6.7(6000.7.0f1)을 기준 버전으로 바꿨다. 6.7 속성 25개를 등록하고 `gap`·`linear-gradient()`·`radial-gradient()`·`box-shadow`·정수 `z-index`를 그린다. 정적 SVG 준비(`uxml-preview/svg`)와 Image 배치를 넣고, 템플릿 slot·content-container를 6.7 덤프대로 배치한다. 6.3 값은 별도 회귀 표로 남기고 합산하지 않는다. 항목별 내용은 CHANGELOG 0.9.0.
+- 공개 수치: README 첫 줄은 6000.7.0f1 런타임 패널 1,121/1,148(0.5px 이내). 6.3 회귀와 에디터 수치는 별도 행이다.
+- (배포) PR #36·#37 머지 뒤 사용자 승인으로 배포했다. PC에서 prepublishOnly(self-reference·typecheck·테스트 2,032 통과·1 건너뜀·build·consumer types)가 통과했다. 사용자가 웹 인증으로 `npm publish --auth-type=web`을 실행했다(대화형 창이 필요하다). npm `0.9.0`이 `latest`(2026-12-13T14:38:57Z, 39파일, 123.5 kB). 레지스트리에 새 버전이 보이기까지 약 3분 걸렸다. 클라우드 세션은 태그 푸시와 릴리스 생성 권한이 없어 PC에서 태그 `v0.9.0`과 GitHub 릴리스를 만들었다.
+- 소비자: vscode-uxml-preview 0.6.0이 `^0.9.0`으로 올라가 Open VSX(18:54Z)와 Marketplace(19:01Z)에 게시됐다. uxml-author의 번들 재생성은 그 저장소에서 진행한다.
+- 히스토리 재작성(2026-12-13): 커밋 메시지와 테스트 주석에서 개인 정보를 지우려고 모든 브랜치와 태그를 다시 썼다. `v0.9.0`은 이제 `dad07aa`을 가리킨다. npm 패키지의 `gitHead`는 재작성 전 해시 `ae17ab3`으로 남는다. 두 커밋의 차이는 테스트 주석 두 줄이고, npm 패키지에는 테스트가 들어가지 않으므로 배포된 내용은 같다.
+- 남은 것: 6.3 회귀 표를 언제까지 둘지는 사용자 결정 대기다.
