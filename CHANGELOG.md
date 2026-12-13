@@ -2,6 +2,14 @@
 
 ## Unreleased (0.9.0)
 
+### Breaking
+
+- **New `WarningKind`: `uss-differs-from-css`** (U2). The `:root` warning moves to it from
+  `version-dependent`; its reason stays `matches-unity`. `WarningKind` is a closed set, so a consumer that
+  switches over every kind (`assertNever`, `WarningKindMap`) must add a branch. No other kind changed.
+- An Instance of an undeclared template is dropped from the expanded tree, as Unity drops it at import.
+  It was an empty TemplateContainer.
+
 ### Added
 
 - **`gap`, `row-gap`, `column-gap`** (Unity 6.7+) are laid out by Yoga. `gap` is
