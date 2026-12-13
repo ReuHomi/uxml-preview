@@ -9,6 +9,7 @@ import { loadLayoutEngine, parse, render } from '../../src/index';
 import type { ElementNode, RenderResult } from '../../src/index';
 import uxml from './Settings.uxml?raw';
 import uss from './Settings.uss?raw';
+import { TILES, ZINDEX, drawTile } from './showcase';
 
 declare global { interface Window { seek(t: number): void; ready: Promise<{ warnings: string[]; duration: number }> } }
 
@@ -19,7 +20,7 @@ const ADDED = `/* Unity 6.7 */
 .footer { gap: 8px; }
 .btn { margin: 0; }`;
 
-export const DURATION = 14.4;
+export const DURATION = 15.8;
 const stage = document.getElementById('stage')!;
 const el = (tag: string, cls: string, parent: HTMLElement, html = ''): HTMLElement => {
   const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; parent.appendChild(e); return e;
@@ -54,14 +55,14 @@ const next = el('div', '', panel);
 const boxes = el('div', 'boxes', viewport);
 const caption = el('div', 'caption', stage);
 const dim = el('div', 'dim', stage);
-const trioTitle = el('div', 'trio-title', stage, 'One renderer, three ways to use it');
-const trio = el('div', 'trio', stage, `
-  <div class="surf"><h3>Library</h3><h2>uxml-preview</h2><p><code>npm install uxml-preview</code></p><p>parse, render, serialize. Yoga lays it out, as in Unity.</p></div>
-  <div class="surf"><h3>VS Code</h3><h2>UXML Preview</h2><p>The screen beside your files, redrawn as you type.</p><p>SVG images are checked before they are drawn.</p></div>
-  <div class="surf"><h3>Agent skill</h3><h2>uxml-author</h2><p>An agent writes UXML and USS, renders them here and checks the result before handing it over.</p></div>`);
+const showTitle = el('div', 'show-title', stage, 'New in 0.9.0, drawn by the same renderer');
+const grid = el('div', 'grid', stage);
+const slots = [0, 1, 2, 3, -1, 4].map(() => el('div', 'slot', grid));
+const zA = el('div', 'zlayer', slots[4]!);
+const zB = el('div', 'zlayer', slots[4]!);
 const end = el('div', 'end', stage, `<div class="big">uxml-preview</div><div class="pill">0.9.0</div>
   <div class="line">Unity UI Toolkit UXML &amp; USS, rendered in the browser.</div>
-  <div class="feat">Unity 6.7 reference · gap, gradients, box-shadow, z-index · template slots</div>`);
+  <div class="feat">Unity 6.7 reference · SVG icons, gap, gradients, box-shadow, z-index · template slots</div>`);
 
 // --- the two screens, drawn by the library
 const fontFor = (path: string) => ({ family: /SemiBold/.test(path) ? 'PromoInterSemi' : 'PromoInterRegular' });
@@ -84,7 +85,11 @@ window.ready = (async () => {
     return { x: (r.left - origin.left) / 0.78, y: (r.top - origin.top) / 0.78, w: r.width / 0.78, h: r.height / 0.78 };
   });
   for (const n of named) { const d = document.createElement('div'); Object.assign(d.style, { left: `${n.x}px`, top: `${n.y}px`, width: `${n.w}px`, height: `${n.h}px` }); boxes.appendChild(d); }
-  const warnings = [...a.warnings, ...b.warnings].map((w) => `${w.kind}/${w.reason ?? ''}: ${w.message}`);
+  const TILE = { width: 352, height: 196 };
+  const drawn = [0, 1, 2, 3, -1, 4].map((k, i) => (k < 0 ? null : drawTile(slots[i]!, TILES[k]!, TILE)));
+  const z = [drawTile(zA, ZINDEX[0], TILE), drawTile(zB, ZINDEX[1], TILE)];
+  const tileWarnings = [...drawn, ...z].flatMap((r) => (r ? r.warnings : []));
+  const warnings = [...a.warnings, ...b.warnings, ...tileWarnings].map((w) => `${w.kind}/${w.reason ?? ''}: ${w.message}`);
   window.seek(0);
   return { warnings, duration: DURATION };
 })();
@@ -127,12 +132,18 @@ window.seek = (t: number) => {
   caption.innerHTML = `${cap[0]}${cap[1] ? `<small>${cap[1]}</small>` : ''}`;
   const capIn = t < 3.8 ? span(t, 0.6, 1.0) : t < 8.0 ? span(t, 4.0, 4.4) * (1 - span(t, 7.7, 8.0)) : span(t, 8.2, 8.6) * (1 - span(t, 10.3, 10.6));
   caption.style.opacity = String(t < 3.8 ? capIn * (1 - span(t, 3.5, 3.8)) : capIn);
-  // D: three ways
-  const d = span(t, 10.6, 11.1) * (1 - span(t, 12.8, 13.1));
+  // D: the 0.9.0 additions, one tile each
+  const d = span(t, 10.5, 11.0) * (1 - span(t, 14.1, 14.4));
   dim.style.opacity = String(d);
-  trioTitle.style.opacity = String(d);
-  trio.style.opacity = String(d);
-  trio.style.transform = `translateY(${(1 - span(t, 10.7, 11.3)) * 20}px)`;
+  showTitle.style.opacity = String(d);
+  showTitle.style.transform = `translateY(${(1 - span(t, 10.6, 11.1)) * 12}px)`;
+  slots.forEach((el2, i) => {
+    const k = span(t, 10.9 + i * 0.22, 11.4 + i * 0.22);
+    el2.style.opacity = String(k * (1 - span(t, 14.1, 14.4)));
+    el2.style.transform = `translateY(${(1 - k) * 18}px)`;
+  });
+  zB.style.opacity = String(span(t, 12.9, 13.3));
+  zA.style.opacity = String(1 - span(t, 12.9, 13.3));
   // E: end card
-  end.style.opacity = String(span(t, 13.0, 13.4));
+  end.style.opacity = String(span(t, 14.3, 14.7));
 };
