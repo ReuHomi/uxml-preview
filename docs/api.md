@@ -176,6 +176,17 @@ USS 위치의 `url`·`from`은 그 시트를 위해 `resolveImport`가 받은 �
 | `resolveStyles`, `explainProperty` | 캐스케이드 결과, 한 요소의 한 속성을 두고 경쟁한 선언 전부(편집기가 "인라인을 고칠까, 규칙을 고칠까"를 물을 때). `resolveStyles(doc, { theme })`도 테마를 받는다 — 빼면 `'runtime'`(0.7.0) |
 | `isInherited(property)` | USS 상속 여부 |
 
+## `uxml-preview/svg` (0.9.0)
+
+정적 SVG를 이미지 URL로 쓰기 전에 검사하는 선택 엔트리다(`import { prepareSvg } from 'uxml-preview/svg'`).
+브라우저나 파일 시스템이 필요 없고, 주 엔트리는 이 XML 파서(`saxes`)를 불러오지 않는다.
+
+- `prepareSvg(text)` — 성공하면 `{ ok: true, url, width?, height?, aspectRatio?, whiteOnly, stretchUrl? }`.
+  `url`은 허용한 요소와 속성으로 다시 만든 SVG data URL이다. 실패하면 `{ ok: false, reason, detail }`이고
+  `reason`은 `'invalid' | 'unsafe' | 'unsupported' | 'limit'`이다. 던지지 않는다.
+- 거절된 원본 URL은 렌더러에 넘기지 않는다. 호스트는 플레이스홀더를 그리고 `reason`·`detail`을 글자로 보고한다.
+- 규칙 전체는 [`static-svg.md`](static-svg.md)에 있다.
+
 ## `uxml-preview/unity-project` (Node 전용)
 
 `node:fs`를 쓰므로 주 엔트리와 따로 둔다(`import { readFontAsset } from 'uxml-preview/unity-project'`).
