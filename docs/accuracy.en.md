@@ -104,7 +104,7 @@ would hide a real 1px error in another case.
 | `yoga-layout` version difference | 2 | judged and recorded 2026-08-02 |
 | **Unresolved** | **1** | a wrapped container's height. Unity's rule is not identified |
 
-Outside this set, one wrap case is measured and differs (0.9.0, `m2/y-wrap-inset.json`): in a one-line `column` wrap container 180px wide, Unity stretches the children `cs-a` and `cs-b` to the container width (178 and 180px), and the preview stretches them to the width of the line (0 and 2px). The pinned test checks only their x. This is a size difference, so no coordinate correction can fix it (`wrap-container-height` in `KNOWN_DIVERGENCES`).
+Outside this set, one measured wrap case differs (0.9.0, `m2/y-wrap-inset.json`): in a 180px-wide, single-line `column` wrap container, Unity stretches the children `cs-a` and `cs-b` to the container width (178 and 180px), and the preview stretches them to the width of the line (0 and 2px). The pinned test checks only their x. This is a size difference, so no coordinate correction can fix it (`wrap-container-height` in `KNOWN_DIVERGENCES`).
 
 The evidence for the nine text ones: the representative screen's footer is a fixed width
 holding a flexible panel beside a 96px ActionBar, and the boundary between them is pushed by the
