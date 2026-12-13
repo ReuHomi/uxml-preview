@@ -30,8 +30,8 @@ const STEPS: string[] = [
   '.stepper { gap: 6px; }',
   '.footer { gap: 8px; }\n.btn { margin: 0; }',
 ];
-const CPS = 70;          // typed characters per second
-const PAUSE = 0.32;      // hold after each statement, while the screen redraws
+const CPS = 150;         // typed characters per second
+const PAUSE = 0.28;      // hold after each statement, while the screen redraws
 const T_USS = 3.6;       // the USS tab opens
 const T_TYPE = 4.0;      // typing starts
 const starts: number[] = [];
