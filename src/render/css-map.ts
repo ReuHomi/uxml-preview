@@ -6,14 +6,13 @@
  *
  *   - Without `z-index`, overlap is decided by sibling order with later
  *     siblings on top; the painter nests elements in tree order, which
- *     reproduces that. From 6.7 a `z-index` of 0 or more is emitted as CSS: the
- *     6000.7.0f1 dumps lift a child over its parent's later sibling when no
- *     ancestor has a z-index (m2/zindex.json), and trap it when one has, 0
- *     included (m2/zindex-open.json). A negative one is not emitted: CSS drops
- *     it under every positioned ancestor's background. Unity drops it under the
- *     parent's (zindex-open, zo-neg); how far further is not measured
- *     (probes-0.9.0/zindex-neg-depth.uxml). The painter orders it first among
- *     its siblings instead (`zIndexOf`, paint.ts).
+ *     reproduces that. From 6.7 an integer `z-index` is emitted as CSS: the
+ *     6000.7.0f1 dumps follow the CSS stacking rule. A child rises over its
+ *     parent's later sibling when no ancestor has a z-index (m2/zindex.json),
+ *     and is trapped when one has, 0 included (m2/zindex-open.json). A negative
+ *     value goes under its parent's and grandparent's backgrounds, but not
+ *     under those of an ancestor with a z-index (m2/zindex-neg-depth.json).
+ *     The panel root is a stacking context (paint.ts).
  *   - `box-sizing: border-box` is emitted unconditionally, because USS behaves
  *     that way with or without a declaration.
  */
@@ -448,10 +447,10 @@ export function toCss(
     if (parsed?.kind === 'px') out[property] = `${parsed.value * size / 100}px`;
   }
 
-  // USS 6.7 (m2/zindex.json): see the file header. An explicit 0 is written too: it
-  // starts a stacking context in Unity as in CSS (m2/zindex-open.json, zo-zero).
+  // USS 6.7: see the file header. Every integer is written, 0 and negatives included:
+  // Unity stacks them as CSS does (m2/zindex.json, zindex-open.json, zindex-neg-depth.json).
   const z = zIndexOf(style);
-  if (z > 0 || (z === 0 && /^-?\d+$/.test(value('z-index')?.trim() ?? ''))) out['z-index'] = String(z);
+  if (/^-?\d+$/.test(value('z-index')?.trim() ?? '')) out['z-index'] = String(z);
   if (value('display') === 'none') out['display'] = 'none';
   if (value('overflow') === 'hidden') out['overflow'] = 'hidden';
 
