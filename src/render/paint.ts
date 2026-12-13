@@ -8,8 +8,8 @@ import type { FaceInfo } from './measure';
  * two things for free that a flat list would have to reimplement: `overflow:
  * hidden` clips descendants, and painting order follows document order, so a
  * later sibling covers an earlier one — which is how USS decides overlap
- * without z-index. A z-index of 0 or more is a CSS z-index (css-map.ts); a
- * negative one moves the element ahead of its siblings in the DOM.
+ * without z-index. An integer z-index is a CSS z-index (css-map.ts), negative
+ * values included; the panel root is the stacking context they stop at.
  *
  * Each element carries `data-uxml-node`, so a click can be traced back to a
  * model node. Phase 8 needs that, and retrofitting it would mean rewriting
@@ -21,7 +21,7 @@ import type { ComputedStyle } from '../style/resolve';
 import type { LayoutBox, LayoutPart } from '../layout/yoga';
 import { uxmlBoolean, isNonVisual, resolveControl } from '../controls/registry';
 import { decodeEntities } from '../parser/entities';
-import { toCss, zIndexOf } from './css-map';
+import { toCss } from './css-map';
 import type { CssMapOptions } from './css-map';
 import { BACKGROUND_TINT, paintImages } from './images';
 import type { Foreground } from './images';
@@ -445,13 +445,8 @@ export function paint(
 
       host = childHost.el; hostBox = childHost.box; hostBorder = childHost.border;
       // Appended in document order: later siblings paint on top, which is how
-      // USS orders overlap. Measured (6000.7.0f1, m2/zindex.json): a negative
-      // z-index goes under its earlier siblings, so those children come first,
-      // lowest value first. Whether one also goes under its parent is unmeasured.
-      const order = node.children
-        .map((child, index) => ({ child, index, z: Math.min(0, zIndexOf(styles.get(child.id) ?? new Map())) }))
-        .sort((a, b) => a.z - b.z || a.index - b.index);
-      for (const { child } of order) {
+      // USS orders overlap. z-index is CSS z-index (css-map.ts).
+      for (const child of node.children) {
         const childEl = build(child, hostBox, hostBorder, fontPx);
         if (childEl !== null) host.appendChild(childEl);
       }
@@ -465,6 +460,9 @@ export function paint(
   const rootEl = build(root, null, { left: 0, top: 0 }, 12);
   if (rootEl !== null) {
     rootEl.style.setProperty('position', 'relative');
+    // The panel is one stacking context: a negative z-index stops at the panel
+    // instead of falling under the host page (m2/zindex-neg-depth.json).
+    rootEl.style.setProperty('isolation', 'isolate');
     container.appendChild(rootEl);
   }
 

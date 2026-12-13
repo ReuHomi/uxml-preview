@@ -9,7 +9,7 @@
  *               (picked zc-child, red). The 6.7 manual says siblings only; the dump says more.
  * The preview paints every element absolutely positioned, nested in tree order, so a CSS
  * z-index on the element and none on its ancestors gives the zc-child result. A negative
- * value is ordered first among its siblings instead, so it stays above its parent.
+ * value was ordered first among its siblings; replaced 2026-12-13 by a CSS z-index (see below).
  * Written before the change (verification rule 3).
  * Pinned expectations: do not edit the expectations to match an implementation.
  */
@@ -58,12 +58,13 @@ describe('X1: z-index as measured on 6000.7.0f1', () => {
     expect(el('z0-a').style.zIndex).toBe('');
     expect(before(el('z0-a'), el('z0-b'))).toBe(true);
   });
-  it('z-index -1 paints the later sibling first, so it goes under (z-pair-neg)', () => {
+  it('z-index -1 is a CSS z-index, so it goes under (z-pair-neg)', () => {
     const { el } = probe();
-    expect(before(el('zn-b'), el('zn-a'))).toBe(true);
+    // Replaced 2026-12-13 with the owner's approval: m2/zindex-open.json and
+    // m2/zindex-neg-depth.json show Unity stacking a negative value by the CSS rule,
+    // under the parent's and grandparent's backgrounds (x1-zindex-negative.test.ts).
+    expect(el('zn-b').style.zIndex).toBe('-1');
     expect(el('zn-b').parentElement).toBe(el('zn-a').parentElement);
-    // A negative CSS z-index would drop it under the parent's and the stage's backgrounds.
-    expect(el('zn-b').style.zIndex).toBe('');
   });
   it('a child z-index lifts it over its parent\'s later sibling (z-cousins)', () => {
     const { el, container } = probe();

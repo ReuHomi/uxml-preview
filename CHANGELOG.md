@@ -74,12 +74,11 @@
 - `radial-gradient()` is drawn (X2), as measured on 6000.7.0f1 (`m2/gradient-radial*.json`): CSS with
   the default extent farthest-corner; `circle` stays a circle although the 6.7 manual says it becomes
   an ellipse. Explicit radii are not in the manual and are `invalid-value`.
-- `z-index` is drawn (X1), as measured on 6000.7.0f1 (`m2/zindex.json`): a positive value is a CSS
-  `z-index`, so a child can rise over its parent's later sibling; a negative value is painted first
-  among its siblings. An explicit `0` is a CSS `z-index: 0` and traps a child's higher value, and
-  nested values stack as in CSS (`m2/zindex-open.json`). Unity draws a negative value under its
-  parent's background; the preview keeps it above the parent until the depth is measured
-  (`probes-0.9.0/zindex-neg-depth.uxml`).
+- `z-index` is drawn (X1) and stacks by the CSS rule, as measured on 6000.7.0f1 (`m2/zindex.json`,
+  `zindex-open.json`, `zindex-neg-depth.json`): every integer is a CSS `z-index`. A child can rise over
+  its parent's later sibling; an explicit `0` traps a child's higher value; a negative value goes under
+  its parent's and grandparent's backgrounds, but not under an ancestor that has a z-index. The panel
+  root is the stacking context, so nothing falls under the host page.
 - `gap: var(--g)` is split after the variable is substituted, so `--g: 4px 16px` gives two gaps
   (Unity 6000.7.0f1, `m2/gap-var.json`).
 - A gradient stop color that is not a color (`bleu`, `rgb(bad)`) is not drawn and is `invalid-value`.
