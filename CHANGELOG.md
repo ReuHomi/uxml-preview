@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.9.0)
+## 0.9.0 — 2026-12-13
 
 ### Breaking
 
