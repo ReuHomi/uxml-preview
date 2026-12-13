@@ -355,3 +355,11 @@ Unity 6.7 LTS: repeat the measurement, then add one row and one fixture.
 - 글자 체계 높이 238건을 각각 별도 프로세스에서 측정했다. 기존 높이와 다른 행은 없다.
 - `text.json`·`controls.json`은 원본 덤프에서 고른 값이다. 원본 PanelDump를 저장소에 넣는다.
 - 런타임 기본 글꼴은 Unity가 OS 글꼴로 고른다. 미리보기는 Windows 메트릭(Arial, Malgun Gothic)을 쓰고 경고하지 않는다.
+
+## 0.9.0 Y 후속에서 남긴 것 (wrap 컨테이너)
+
+- 상대 inset(`top`/`left`, px)은 stretch·center·flex-end에서 Unity처럼 반영한다(`m2/y-wrap-inset.json`).
+  `bottom`/`right`, `%`, `wrap-reverse`는 미측정이다. Yoga 자체 규칙을 따른다.
+- `wrap-container-height`의 단서: 한 줄짜리 column wrap 컨테이너(폭 180px)에서 Unity는 stretch 자식을 컨테이너 폭
+  180px로 늘린다(`cs-a` 178 = 180 − margin 2). yoga-layout 3.2.1은 줄의 폭(가장 넓은 자식, 2px)으로 늘리고,
+  `cs-a` 높이도 20 대신 22가 된다. 크기 문제라 좌표 보정으로는 고칠 수 없다. 여러 줄일 때와 row 방향은 미측정이다.
