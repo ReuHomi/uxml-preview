@@ -169,8 +169,8 @@ That last rule is the substance. The old fallback squeezed three 60px children i
 and produced 33/34/33; Unity grows the container to 180, keeps the children at 60 and lets the
 viewport clip. **Whole child sizes were wrong, not positions by a few pixels.**
 
-**Known difference: scrollbars reserve their width and are not drawn** (through 0.7.0, human decision
-2026-10-18; first candidate for the next version).
+**Known difference: scrollbars reserve their width and are not drawn** (human decision
+2026-10-18; unchanged in 0.9.0).
 The scrollbar's seven internal parts are not reproduced — outside a static render — and sit in an
 **explicit list**, `NOT_REPRODUCED` in `golden.test.ts`. Excusing a `unity-` pattern would have
 excused `unity-content-viewport` too, which has to match.
@@ -225,7 +225,7 @@ Measurement environment:
 
 | | |
 |---|---|
-| Unity | **6000.0.40f1** (Unity 6.0. The re-measurement on the reference version, 6.3 LTS, is the next section) |
+| Unity | **6000.0.40f1** (Unity 6.0. The re-measurement on 6.3 LTS, the reference version until 0.8.0, is a section below) |
 | `yoga-layout` | 3.2.1 |
 | Panel size | 400 × 300 |
 | Tolerance | 0.5px |
@@ -274,7 +274,7 @@ dumps (`probe-panel/`, `probe-editor-070/`).
 
 ## Unity 6.3 LTS re-measurement (2026-10-15)
 
-The reference version is 6.3 LTS, but the figures above were measured on 6000.0.40f1. The 44
+Until 0.8.0 the reference version was 6.3 LTS, but the editor figures were measured on 6000.0.40f1. The 44
 golden cases of the time were dumped again on 6000.3.25f1 to check whether the two versions lay out the same
 (`tests/layout/unity/6000.3.25f1/golden/`, editor theme).
 
@@ -319,7 +319,7 @@ The failure columns count (a)/(b)/(c) over all 251 rows, line-break cases includ
 | 6000.0.40f1 | 92/92 | 60/92 | 89/92 | 153/159 | 5/1/0 · 74/2/0 · 3/0/0 | -4…0 |
 | 6000.3.25f1 | 92/92 | 84/92 | 92/92 | 157/159 | 1/1/0 · 17/1/0 · 0/0/0 | -1…0 |
 
-**On the reference version (6.3 LTS), (c) is zero.** What the failures are:
+**On 6.3 LTS (the reference version until 0.8.0), (c) is zero.** What the failures are:
 
 - (a) 16 heights on 6.3 (8 ordinary + 8 boundary): Korean and mixed sentences set in Inter. Inter
   has no Hangul glyphs, so Unity and the browser draw them with different fallback fonts (Unity
