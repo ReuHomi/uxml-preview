@@ -27,7 +27,7 @@
 .nav {
     height: 32px;
     margin: 0 0 2px 0;
-    padding: 0 10px;
+    padding: 0 10px 0 36px;
     border-width: 0;
     border-left-width: 2px;
     border-radius: 6px;
@@ -35,6 +35,19 @@
     background-color: transparent;
     color: #5F646C;
     -unity-text-align: middle-left;
+    flex-direction: row;
+    align-items: center;
+}
+.nav-text {
+    margin: 0;
+    padding: 0;
+}
+.nav-icon {
+    position: absolute;
+    left: 10px;
+    top: 7px;
+    width: 18px;
+    height: 18px;
 }
 .nav--active {
     background-color: #E3E4E0;
