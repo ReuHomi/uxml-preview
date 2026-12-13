@@ -79,7 +79,7 @@
 | `<AttributeOverrides>` | 검증됨 | `element-name`이 같은 **모든** 중복 대상의 일반 속성을 덮어쓴다. 없는 대상은 `override-target-missing`으로 실제 이름 목록과 함께 진단한다. `style` override는 `override-style-ignored`로 보고하고 적용하지 않는다 — Unity가 import에서 무시하는 동작(측정)이며 미리보기의 한계가 아니다 |
 | 순환 템플릿 | 미구현 | 전개하지 않고 fail-closed로 차단하며 경로 전체를 `template-cycle`로 보고한다 |
 | 슬롯 | 지원 (0.9.0) | `slot="X"` 자식은 `slot-name="X"` 요소로, 나머지 자식은 `content-container` 요소(여럿이면 첫 번째)로 간다. 없는 슬롯 이름은 Unity처럼 콘텐츠 컨테이너로 가고 `template-slot-unsupported`(`invalid-value`)로 보고한다. 6000.7.0f1 실측(`m2/g-template-slots.json`) |
-| `<Template path=…>` | Unity와 같음 | 6000.7.0f1은 `path=`를 읽지 않는다. Unity처럼 `Unknown Template: '이름'` Label을 그리고 `template-not-declared`로 보고한다 |
+| `<Template path=…>` | Unity와 같음 | 6000.7.0f1은 `path=`를 읽지 않는다. Unity처럼 `Unknown Template: '이름'` Label을 그리고 `template-not-declared`로 보고한다. 선언이 아예 없는 템플릿의 Instance는 Unity처럼 자식과 함께 빠진다(`m2/g-template-undeclared.json`) |
 
 템플릿 `src`의 `Packages/...`는 선언 파일 기준 상대 경로로 처리되어 측정 케이스에서
 실패한다. `<projectRoot>/Packages/<name>/`에 실물 디렉터리가 있는 embedded package의

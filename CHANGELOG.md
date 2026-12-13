@@ -44,9 +44,9 @@
   and `template-slot-unsupported` now reports only that case (reason `invalid-value`). Measured on
   6000.7.0f1 (`m2/g-template-slots.json`).
 - **`<Template path="…">` is not read**, as on 6000.7.0f1: the Instance shows Unity's
-  `Unknown Template: 'Name'` Label, and `template-not-declared` is reported. The preview uses the same
-  Label for a template with no declaration at all; that case is not measured yet
-  (`probes-0.9.0/g-template-undeclared.uxml`).
+  `Unknown Template: 'Name'` Label, and `template-not-declared` is reported. An Instance of a template
+  with no declaration at all is dropped with its children, as Unity drops it at import
+  (`m2/g-template-undeclared.json`); it was an empty TemplateContainer before.
 - **Runtime text uses the Unity 6.7 defaults** (T): Advanced when the stylesheet does not choose a
   generator, the measured Arial / Malgun Gothic metrics for the default face, and TextCore 1.2.0 font
   assets. Every later line of text advances by the face's line height on both generators and both themes
