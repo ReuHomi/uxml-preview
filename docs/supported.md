@@ -186,8 +186,10 @@ UXML은 `project://database/Packages/...`로 해석된다(Unity 6000.0.40f1 측�
 3D 트랜스폼, CSS `@keyframes`
 
 Unity 6.7의 간격(`gap`, `row-gap`, `column-gap`)은 0.9.0부터 배치한다(6000.7.0f1 덤프와 0.5px 안에서 일치).
-`z-index`는 0.9.0부터 6000.7.0f1 실측대로 그린다. 자식의 `z-index`는 부모의 뒤 형제 위로도 올라간다.
-Unity 6.7의 그리드·애니메이션 속성과 `box-shadow`, `-unity-curvature`는
+`z-index`는 0.9.0부터 6000.7.0f1 실측대로 그린다. Unity의 쌓임은 CSS 규칙과 같다: 자식의 `z-index`는 부모의 뒤 형제 위로도
+올라가고, `0`은 쌓임 맥락을 만들고, 음수는 z-index가 없는 조상들의 배경 아래로 간다.
+`box-shadow`는 0.9.0부터 그림자 하나를 그린다(6000.7.0f1 실측). 여러 개를 쉼표로 쓰면 `invalid-value`다.
+Unity 6.7의 그리드·애니메이션 속성과 `-unity-curvature`는
 `not-rendered`로 알리고 USS 원문을 보존한다. 그리드는 flex로 배치하고 그리드 경고에
 `affectsLayout: true`를 표시한다. 클립은 재생하지 않는다.
 Unity 6.7은 선형·방사형 배경 그라디언트를 받는다. 0.9.0부터 `linear-gradient()`를 그리고

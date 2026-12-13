@@ -205,8 +205,11 @@ The text cohort's figures and failure classes are in [Accuracy](accuracy.en.md).
 
 Unity 6.7 adds gap, which the preview lays out from 0.9.0 (within 0.5 px of the 6000.7.0f1
 dump). The preview draws `z-index` from 0.9.0 as measured on 6000.7.0f1: a child's `z-index`
-also lifts it over its parent's later sibling. Unity 6.7 also adds grid, animation properties,
-`box-shadow` and `-unity-curvature`. The preview reports `not-rendered` and keeps the original USS.
+also lifts it over its parent's later sibling. Unity stacks by the CSS rule: `0` starts a stacking
+context, and a negative value goes under the backgrounds of ancestors without a z-index.
+`box-shadow` draws one shadow from 0.9.0 (measured on 6000.7.0f1); a comma list is `invalid-value`.
+Unity 6.7 also adds grid, animation properties and `-unity-curvature`. The preview reports
+`not-rendered` and keeps the original USS.
 Grid uses flex layout in the preview. Grid warnings have `affectsLayout: true`.
 The preview does not play clips.
 Unity 6.7 accepts linear and radial gradient backgrounds. From 0.9.0 the preview draws
