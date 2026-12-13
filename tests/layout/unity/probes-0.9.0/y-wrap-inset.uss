@@ -1,0 +1,26 @@
+/* Y follow-up probe. Each container is 180 px wide; different sizes per box. */
+#stage { width: 400px; }
+#stage > * { width: 180px; margin-bottom: 6px; background-color: rgb(230, 230, 230); }
+.row { flex-direction: row; }
+.wrap { flex-wrap: wrap; align-content: flex-start; }
+#canary { width: 33px; height: 3px; }
+
+/* stretch: rs-a has no height, so it is stretched to the line. */
+#row-stretch { align-items: stretch; }
+#rs-a { width: 40px; margin-top: 2px; top: 4px; }
+#rs-b { width: 50px; height: 30px; }
+
+#row-center { align-items: center; }
+#rc-a { width: 44px; height: 10px; top: 5px; }
+#rc-b { width: 46px; height: 26px; }
+
+#row-end { align-items: flex-end; }
+#re-a { width: 48px; height: 12px; top: -3px; }
+#re-b { width: 52px; height: 24px; }
+
+#col-stretch { align-items: stretch; height: 50px; }
+#cs-a { height: 20px; margin-left: 2px; left: 7px; }
+#cs-b { height: 20px; }
+
+#nowrap-ctl { align-items: stretch; height: 30px; }
+#nw-a { width: 54px; margin-top: 2px; top: 4px; }

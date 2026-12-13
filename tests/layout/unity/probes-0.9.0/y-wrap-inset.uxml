@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- Y follow-up: relative insets (top/left) of children in a wrap container.
+     yoga-layout 3.2.1 drops the inset in the multi-line pass for stretch (and centre / end) children.
+     Boxes only, no text. -->
+<ui:VisualElement name="stage">
+  <ui:VisualElement name="row-stretch" class="row wrap">
+    <ui:VisualElement name="rs-a" />
+    <ui:VisualElement name="rs-b" />
+  </ui:VisualElement>
+  <ui:VisualElement name="row-center" class="row wrap">
+    <ui:VisualElement name="rc-a" />
+    <ui:VisualElement name="rc-b" />
+  </ui:VisualElement>
+  <ui:VisualElement name="row-end" class="row wrap">
+    <ui:VisualElement name="re-a" />
+    <ui:VisualElement name="re-b" />
+  </ui:VisualElement>
+  <ui:VisualElement name="col-stretch" class="wrap">
+    <ui:VisualElement name="cs-a" />
+    <ui:VisualElement name="cs-b" />
+  </ui:VisualElement>
+  <ui:VisualElement name="nowrap-ctl" class="row">
+    <ui:VisualElement name="nw-a" />
+  </ui:VisualElement>
+</ui:VisualElement>
+<ui:VisualElement name="canary" />
+</ui:UXML>
