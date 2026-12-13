@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:x="UnityEngine.UIElements">
+<!-- Template for g-slot-ns-b. x is bound here to UnityEngine.UIElements. -->
+<ui:VisualElement name="slot-body" slot-name="body" style="width: 260px; height: 40px;" />
+</ui:UXML>

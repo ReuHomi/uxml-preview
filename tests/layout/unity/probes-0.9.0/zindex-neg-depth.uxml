@@ -1,0 +1,31 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- X1 follow-up. zindex-open showed a z-index -1 child under its parent's background.
+     Does it also go under the grandparent's background (CSS does, with no stacking context)?
+     Read with -panelPixels. Each child is 80 px wide; its parent covers only the left 40 px.
+       nd-gp:  grandparent grey, parent blue, child red.
+               child in-r grey: under the grandparent too. red: only under the parent.
+       nd-ctx: the same, but the grandparent has z-index 0 (a stacking context in CSS).
+       nd-sib: the child has no z-index (control: red over grey on the right). -->
+<ui:VisualElement name="stage">
+<ui:VisualElement name="cal-rows" class="m2-px box">
+  <ui:VisualElement class="half" style="background-color: rgb(255, 0, 0);" />
+  <ui:VisualElement class="half" style="background-color: rgb(0, 0, 255);" />
+</ui:VisualElement>
+<ui:VisualElement name="nd-gp" class="m2-px box" style="background-color: rgb(128, 128, 128);">
+  <ui:VisualElement name="nd-gp-p" class="half-w" style="background-color: rgb(0, 0, 255);">
+    <ui:VisualElement name="nd-gp-c" class="m2-px wide" style="background-color: rgb(255, 0, 0); z-index: -1;" />
+  </ui:VisualElement>
+</ui:VisualElement>
+<ui:VisualElement name="nd-ctx" class="m2-px box" style="background-color: rgb(127, 127, 127); z-index: 0;">
+  <ui:VisualElement name="nd-ctx-p" class="half-w" style="background-color: rgb(0, 0, 254);">
+    <ui:VisualElement name="nd-ctx-c" class="m2-px wide" style="background-color: rgb(254, 0, 0); z-index: -1;" />
+  </ui:VisualElement>
+</ui:VisualElement>
+<ui:VisualElement name="nd-sib" class="m2-px box" style="background-color: rgb(126, 126, 126);">
+  <ui:VisualElement name="nd-sib-p" class="half-w" style="background-color: rgb(0, 0, 253);">
+    <ui:VisualElement name="nd-sib-c" class="m2-px wide" style="background-color: rgb(253, 0, 0);" />
+  </ui:VisualElement>
+</ui:VisualElement>
+</ui:VisualElement>
+<ui:VisualElement name="canary" />
+</ui:UXML>

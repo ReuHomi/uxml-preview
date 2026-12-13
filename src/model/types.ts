@@ -142,6 +142,13 @@ export interface ElementNode {
   sourceDocumentFrom?: string | null;
   /** Node id inside sourceDocument for a render-only clone. */
   sourceNode?: NodeId;
+  /**
+   * Render-only. The namespace bindings (prefix -> URI, '' for the default) in force where
+   * this node is written, set on an Instance child that expansion moves into another
+   * file's tree. Bindings follow the source file, not the receiving template
+   * (6000.7.0f1, m2/g-slot-ns-*.json). Parsed nodes leave this absent.
+   */
+  namespaceScope?: Readonly<Record<string, string>>;
 }
 
 // ---------------------------------------------------------------------------
@@ -256,7 +263,9 @@ export type WarningKind =
   | 'duplicate-name-in-tree'
   | 'package-path-not-searched'
   | 'template-slot-unsupported'
-  | 'override-style-ignored';
+  | 'override-style-ignored'
+  /** 0.9.0: USS means something else than CSS here, and the preview does what Unity does (`:root`). */
+  | 'uss-differs-from-css';
 
 /** A mapped type consumers can use for exhaustive warning classification. */
 export type WarningKindMap<T> = { [K in WarningKind]: T };

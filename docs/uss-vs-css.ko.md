@@ -34,20 +34,22 @@ CSS는 `row`, USS는 `column`입니다. 아무 경고도 없습니다.
 
 ![flex-direction: row를 지우면 버튼이 세로로 쌓인다](https://raw.githubusercontent.com/ReuHomi/uxml-preview/main/docs/media/demo-flex-direction.gif)
 
-### 2. `z-index`가 없다 (Unity 6.6까지)
+### 2. `z-index`는 Unity 6.7부터만 있다
 
-겹침은 문서 순서로 정해집니다. **뒤에 오는 형제가 위에 그려지고**, 이걸 뒤집는
-속성이 없습니다.
+`z-index`가 없으면 겹침은 문서 순서로 결정됩니다. **뒤에 오는 형제가 위에 그려집니다.**
+Unity 6.6까지는 이 순서를 바꿀 수 있는 속성이 없습니다.
 
 ```css
-/* CSS */
+/* CSS, 그리고 Unity 6.7부터의 USS */
 .modal { z-index: 100; }
 
-/* USS: 대신 UXML에서 요소를 뒤로 옮긴다 */
+/* 6.6까지의 USS: 대신 UXML에서 요소를 뒤로 옮긴다 */
 ```
 
-쌓임 맥락에 기대어 만든 것 — 부모를 벗어나야 하는 드롭다운, 스크롤 목록 위에
-떠야 하는 툴팁 — 은 **스타일시트가 아니라 마크업 순서를 고쳐야** 합니다.
+6.7부터 `z-index`는 CSS와 같은 규칙으로 쌓입니다(6000.7.0f1 실측). `0`은 쌓임 맥락을
+만들고, 자식의 값은 부모의 뒤 형제 위로도 올라가며, 음수는 부모 배경 아래로 내려갑니다.
+화면이 6.6 이하에서도 동작해야 한다면, 부모를 벗어나야 하는 드롭다운이나 스크롤 목록 위에
+떠야 하는 툴팁처럼 쌓임에 의존하는 요소는 여전히 **마크업 순서를 조정해야** 합니다.
 
 **[직접 해보기][try-zindex]** — UXML의 두 줄 순서를 바꾸면 카드 위아래가 바뀝니다.
 
@@ -120,20 +122,23 @@ CSS에서 `content-box`에 기대고 있던 곳이 있다면, **그 박스들이
 
 ## 아예 없는 속성
 
-이름이 바뀐 게 아니라 Unity 6.6까지의 USS 참조표에 없습니다. 써도 아무 일도
-일어나지 않습니다. (베타인 Unity 6.7은 `gap`, `z-index`, grid, 애니메이션 속성을 더합니다.
-이 문서는 Unity 6.3 LTS를 기준으로 합니다.)
+이름이 바뀐 게 아니라 Unity 6.7까지의 USS 참조표에 없습니다. 써도 아무 일도
+일어나지 않습니다.
 
-`box-shadow` · `gap` · `row-gap` · `column-gap` · `overflow-wrap` · `word-break` ·
-`mix-blend-mode` · `clip-path` · `mask` · `outline` · `line-height` ·
-`text-transform` · `text-decoration` · `float` · `clear` · `z-index` · 다중 배경 ·
+`overflow-wrap` · `word-break` · `mix-blend-mode` · `clip-path` · `mask` · `outline` ·
+`line-height` · `text-transform` · `text-decoration` · `float` · `clear` · 다중 배경 ·
 `transform: skew()` · 3D 트랜스폼
+
+Unity 6.7에서는 `gap`, `row-gap`, `column-gap`, `z-index`, `box-shadow`, grid, 애니메이션 속성이
+추가됩니다. 6.6 이하에서는 사용해도 적용되지 않습니다. 이 문서는 Unity 6.7을 기준으로 합니다.
 
 `text-shadow`는 USS 속성이고(6.0부터), `filter`(6.3+)와 `backdrop-filter`(6.6+)도
 USS에 있습니다 — 이 미리보기가 그리지 않을 뿐입니다.
 
 `display`는 `flex`와 `none`만 받습니다. `block`도 `inline`도 없고,
-**`grid`도 없습니다**(Unity 6.6까지) — 그리드 레이아웃은 중첩 flex로 다시 짜야 합니다.
+Unity 6.6까지는 **`grid`도 없습니다** — 그리드 레이아웃은 중첩 flex로 다시 짜야 합니다.
+Unity 6.7은 `display: grid`를 프로젝트 설정으로 활성화하는 실험적 기능으로 추가합니다. 미리보기는
+이를 flex로 배치하고 경고를 표시합니다.
 
 `overflow: auto`와 `scroll`은 설정하는 속성이 아닙니다. 스크롤은 `ScrollView`라는
 **별도 요소**라서, 스크롤 영역을 만들려면 마크업을 바꿔야 합니다.
@@ -190,15 +195,16 @@ pseudo-class: `:hover`, `:active`, `:inactive`, `:focus`, `:disabled`,
 
 USS의 글자는 CSS가 아니라 Unity의 텍스트 엔진이 배치하고, 숫자가 그대로 옮겨지지 않습니다.
 
-- **`line-height`가 없습니다.** 한 줄의 높이는 폰트가 정합니다. 기본 폰트에서
-  20px 글자는 한 줄에 25px입니다. 정확한 규칙은 텍스트 생성기에 따라 다릅니다. Advanced(에디터 기본)는 여러 줄을
-  묶음 전체로 한 번 올림하고, Standard(런타임 패널 기본)는 둘째 줄부터 폰트의 줄 간격을 더한 뒤 내림에 1을 더합니다
+- **`line-height`가 없습니다.** 한 줄의 높이는 폰트가 정합니다. 에디터 기본 폰트에서
+  20px 글자는 한 줄에 25px입니다. 정확한 규칙은 텍스트 생성기에 따라 다릅니다. Advanced(Unity 6.7 런타임의 기본값이자
+  6.3 에디터의 기본값)는 여러 줄을 묶음 전체로 한 번 올림하고, Standard(6.0·6.3 런타임의 기본값, 또는
+  `-unity-text-generator: standard`로 고른 경우)는 둘째 줄부터 폰트의 줄 간격을 더한 뒤 내림에 1을 더합니다
 - **`letter-spacing`·`word-spacing`은 CSS 픽셀이 아닙니다.** Unity는 간격마다
   *값 × 글자 크기 / 100*만큼 벌립니다. 20px 글자에 `letter-spacing: 10px`이면 간격마다
-  2px입니다. Advanced(에디터 기본 생성기)는 공백 옆과 마지막 글자 뒤에는 자간을 두지 않고, Standard(런타임 기본)는
+  2px입니다. Advanced는 공백 옆과 마지막 글자 뒤에는 자간을 두지 않고, Standard는
   공백 옆에도 자간을 붙이며 커닝을 하지 않습니다
-- **연속 공백을 접는지는 텍스트 생성기에 따라 다릅니다.** Advanced(6.3 에디터)는 `normal`·`nowrap`에서
-  CSS처럼 하나로 접고, Standard(런타임 패널 두 버전, 6000.0 에디터)는 그대로 두며 앞 공백도 남기고 끝 공백은 버립니다.
+- **연속 공백을 접는지는 텍스트 생성기에 따라 다릅니다.** Advanced(Unity 6.7 런타임의 기본값, 6.3 에디터)는 `normal`·`nowrap`에서
+  CSS처럼 하나로 접고, Standard(6.0·6.3 런타임 패널, 6000.0 에디터, 또는 직접 고른 경우)는 그대로 두며 앞 공백도 남기고 끝 공백은 버립니다.
   Standard 글이 꺾일 때 줄 뒤의 공백은 다음 글자까지 들어갈 때만 너비에 듭니다. `pre`·`pre-wrap`은 어느 쪽이든
   그대로 둡니다. CSS처럼 `pre`는 폭에 맞춰 줄을 바꾸지 않고 `pre-wrap`은 바꿉니다(0.6.0은 `pre`도 바꾼다고
   적었으나 0.7.0에서 정정했습니다)
@@ -273,7 +279,7 @@ background-image: resource("panel");
 레이아웃합니다 — 한 번은 유니티에서, 한 번은 UI Toolkit이 쓰는 것과 같은 Yoga로
 브라우저에서 — 그리고 모든 요소의 위치와 크기를 비교합니다.
 
-글자도 같은 방식으로, Label 단위로, 실제 브라우저에서 Unity 6.3과 대조합니다. 수치와
+글자도 같은 방식으로, Label 단위로, 실제 브라우저에서 Unity 6.0·6.3과 대조합니다. 텍스트 세트 전체를 6.7에서 다시 재지는 않았습니다. 수치와
 어긋난 곳 전부, 미해결 건을 풀려다 실패한 시도는 [정확도](accuracy.md)에 있습니다 — 수치를
 그 한 곳에만 두어 여기서 낡지 않게 합니다.
 
@@ -307,7 +313,7 @@ npm install uxml-preview
 있습니다.
 
 [try-direction]: https://reuhomi.github.io/uxml-preview/#eyJ1eG1sIjoiPHVpOlVYTUwgeG1sbnM6dWk9XCJVbml0eUVuZ2luZS5VSUVsZW1lbnRzXCI-XG4gIDx1aTpWaXN1YWxFbGVtZW50IGNsYXNzPVwiYmFyXCI-XG4gICAgPHVpOkJ1dHRvbiB0ZXh0PVwiRmlsZVwiIGNsYXNzPVwidGFiXCIgLz5cbiAgICA8dWk6QnV0dG9uIHRleHQ9XCJFZGl0XCIgY2xhc3M9XCJ0YWJcIiAvPlxuICAgIDx1aTpCdXR0b24gdGV4dD1cIlZpZXdcIiBjbGFzcz1cInRhYlwiIC8-XG4gIDwvdWk6VmlzdWFsRWxlbWVudD5cbjwvdWk6VVhNTD5cbiIsInVzcyI6Ii8qIERlbGV0ZSB0aGUgZmxleC1kaXJlY3Rpb24gbGluZS4gSW4gQ1NTIHRoZSBidXR0b25zIHN0YXkgaW4gYSByb3cuXG4gICBJbiBVU1MgdGhleSBzdGFjaywgYmVjYXVzZSBjb2x1bW4gaXMgdGhlIGRlZmF1bHQuICovXG4uYmFyIHtcbiAgZmxleC1kaXJlY3Rpb246IHJvdztcbiAgcGFkZGluZzogMTBweDtcbiAgYmFja2dyb3VuZC1jb2xvcjogcmdiKDM4LCA0MCwgNDYpO1xufVxuXG4udGFiIHtcbiAgcGFkZGluZzogNnB4IDE2cHg7XG4gIG1hcmdpbi1yaWdodDogNHB4O1xuICBiYWNrZ3JvdW5kLWNvbG9yOiByZ2IoNTgsIDYyLCA3Mik7XG4gIGNvbG9yOiByZ2IoMjIwLCAyMjIsIDIyOCk7XG4gIGJvcmRlci1yYWRpdXM6IDNweDtcbn1cbiIsInciOjY0MCwiaCI6MzYwfQ
-[try-zindex]: https://reuhomi.github.io/uxml-preview/#eyJ1eG1sIjoiPHVpOlVYTUwgeG1sbnM6dWk9XCJVbml0eUVuZ2luZS5VSUVsZW1lbnRzXCI-XG4gIDwhLS0gU3dhcCB0aGVzZSB0d28gbGluZXMgdG8gc3dhcCB3aGljaCBjYXJkIGlzIG9uIHRvcC4gLS0-XG4gIDx1aTpWaXN1YWxFbGVtZW50IG5hbWU9XCJyZWRcIiAvPlxuICA8dWk6VmlzdWFsRWxlbWVudCBuYW1lPVwiYmx1ZVwiIC8-XG48L3VpOlVYTUw-XG4iLCJ1c3MiOiIvKiBVU1MgaGFzIG5vIHotaW5kZXguIE1hcmt1cCBvcmRlciBkZWNpZGVzIG92ZXJsYXA6IGxhdGVyIGlzIG9uIHRvcC4gKi9cbiNyZWQsICNibHVlIHtcbiAgcG9zaXRpb246IGFic29sdXRlO1xuICB3aWR0aDogMTgwcHg7XG4gIGhlaWdodDogMTIwcHg7XG4gIGJvcmRlci1yYWRpdXM6IDhweDtcbn1cblxuI3JlZCB7XG4gIGxlZnQ6IDYwcHg7XG4gIHRvcDogNjBweDtcbiAgYmFja2dyb3VuZC1jb2xvcjogcmdiKDE5NiwgNzQsIDc0KTtcbn1cblxuI2JsdWUge1xuICBsZWZ0OiAxNDBweDtcbiAgdG9wOiAxMTBweDtcbiAgYmFja2dyb3VuZC1jb2xvcjogcmdiKDcwLCAxMjAsIDIwMCk7XG59XG4iLCJ3Ijo2NDAsImgiOjM2MH0
+[try-zindex]: https://reuhomi.github.io/uxml-preview/#eyJ1eG1sIjoiPHVpOlVYTUwgeG1sbnM6dWk9XCJVbml0eUVuZ2luZS5VSUVsZW1lbnRzXCI-XG4gIDwhLS0gU3dhcCB0aGVzZSB0d28gbGluZXMgdG8gc3dhcCB3aGljaCBjYXJkIGlzIG9uIHRvcC4gLS0-XG4gIDx1aTpWaXN1YWxFbGVtZW50IG5hbWU9XCJyZWRcIiAvPlxuICA8dWk6VmlzdWFsRWxlbWVudCBuYW1lPVwiYmx1ZVwiIC8-XG48L3VpOlVYTUw-XG4iLCJ1c3MiOiIvKiBXaXRob3V0IHotaW5kZXgsIG1hcmt1cCBvcmRlciBkZWNpZGVzIG92ZXJsYXA6IGxhdGVyIGlzIG9uIHRvcC5cbiAgIHotaW5kZXggZXhpc3RzIG9ubHkgZnJvbSBVbml0eSA2LjcuICovXG4jcmVkLCAjYmx1ZSB7XG4gIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgd2lkdGg6IDE4MHB4O1xuICBoZWlnaHQ6IDEyMHB4O1xuICBib3JkZXItcmFkaXVzOiA4cHg7XG59XG5cbiNyZWQge1xuICBsZWZ0OiA2MHB4O1xuICB0b3A6IDYwcHg7XG4gIGJhY2tncm91bmQtY29sb3I6IHJnYigxOTYsIDc0LCA3NCk7XG59XG5cbiNibHVlIHtcbiAgbGVmdDogMTQwcHg7XG4gIHRvcDogMTEwcHg7XG4gIGJhY2tncm91bmQtY29sb3I6IHJnYig3MCwgMTIwLCAyMDApO1xufVxuIiwidyI6NjQwLCJoIjozNjB9
 [try-borderbox]: https://reuhomi.github.io/uxml-preview/#eyJ1eG1sIjoiPHVpOlVYTUwgeG1sbnM6dWk9XCJVbml0eUVuZ2luZS5VSUVsZW1lbnRzXCI-XG4gIDx1aTpWaXN1YWxFbGVtZW50IG5hbWU9XCJib3hcIj5cbiAgICA8dWk6TGFiZWwgdGV4dD1cImNvbnRlbnRcIiAvPlxuICA8L3VpOlZpc3VhbEVsZW1lbnQ-XG48L3VpOlVYTUw-XG4iLCJ1c3MiOiIvKiB3aWR0aCBpcyAyMDBweCBpbmNsdWRpbmcgcGFkZGluZyBhbmQgYm9yZGVyLCBub3Qgb24gdG9wIG9mIHRoZW0uXG4gICBVU1MgYmVoYXZlcyB0aGlzIHdheSB3aXRoIG9yIHdpdGhvdXQgYSBib3gtc2l6aW5nIGRlY2xhcmF0aW9uLiAqL1xuI2JveCB7XG4gIHdpZHRoOiAyMDBweDtcbiAgaGVpZ2h0OiAxMjBweDtcbiAgcGFkZGluZzogMjBweDtcbiAgYm9yZGVyLXRvcC13aWR0aDogOHB4O1xuICBib3JkZXItcmlnaHQtd2lkdGg6IDhweDtcbiAgYm9yZGVyLWJvdHRvbS13aWR0aDogOHB4O1xuICBib3JkZXItbGVmdC13aWR0aDogOHB4O1xuICBib3JkZXItdG9wLWNvbG9yOiByZ2IoMTEwLCAxNjgsIDI1NCk7XG4gIGJvcmRlci1yaWdodC1jb2xvcjogcmdiKDExMCwgMTY4LCAyNTQpO1xuICBib3JkZXItYm90dG9tLWNvbG9yOiByZ2IoMTEwLCAxNjgsIDI1NCk7XG4gIGJvcmRlci1sZWZ0LWNvbG9yOiByZ2IoMTEwLCAxNjgsIDI1NCk7XG4gIGJhY2tncm91bmQtY29sb3I6IHJnYig0OCwgNTIsIDYwKTtcbn1cblxuTGFiZWwge1xuICBjb2xvcjogcmdiKDIyNCwgMjI2LCAyMzIpO1xufVxuIiwidyI6NjQwLCJoIjozNjB9
 [try-baretext]: https://reuhomi.github.io/uxml-preview/#eyJ1eG1sIjoiPHVpOlVYTUwgeG1sbnM6dWk9XCJVbml0eUVuZ2luZS5VSUVsZW1lbnRzXCI-XG4gIDwhLS0gVGhlIGZpcnN0IGxpbmUgcmVuZGVycyBub3RoaW5nOiBVWE1MIGhhcyBubyBiYXJlIHRleHQgbm9kZXMuXG4gICAgICAgRXZlcnkgc3RyaW5nIGJlbG9uZ3MgdG8gYSBMYWJlbCdzIHRleHQgYXR0cmlidXRlLiAtLT5cbiAgPHVpOlZpc3VhbEVsZW1lbnQgY2xhc3M9XCJyb3dcIj5IZWxsbzwvdWk6VmlzdWFsRWxlbWVudD5cbiAgPHVpOlZpc3VhbEVsZW1lbnQgY2xhc3M9XCJyb3dcIj5cbiAgICA8dWk6TGFiZWwgdGV4dD1cIkhlbGxvXCIgLz5cbiAgPC91aTpWaXN1YWxFbGVtZW50PlxuPC91aTpVWE1MPlxuIiwidXNzIjoiLnJvdyB7XG4gIGhlaWdodDogNDBweDtcbiAgbWFyZ2luLWJvdHRvbTogOHB4O1xuICBwYWRkaW5nOiA4cHg7XG4gIGJhY2tncm91bmQtY29sb3I6IHJnYig0OCwgNTIsIDYwKTtcbn1cblxuTGFiZWwge1xuICBjb2xvcjogcmdiKDIyNCwgMjI2LCAyMzIpO1xufVxuIiwidyI6NjQwLCJoIjozNjB9
 [try-margin]: https://reuhomi.github.io/uxml-preview/#eyJ1eG1sIjoiPHVpOlVYTUwgeG1sbnM6dWk9XCJVbml0eUVuZ2luZS5VSUVsZW1lbnRzXCI-XG4gIDx1aTpWaXN1YWxFbGVtZW50IG5hbWU9XCJ0b3BcIiAvPlxuICA8dWk6VmlzdWFsRWxlbWVudCBuYW1lPVwiYm90dG9tXCIgLz5cbjwvdWk6VVhNTD5cbiIsInVzcyI6Ii8qIENTUyB3b3VsZCBjb2xsYXBzZSAyMHB4IGFuZCAzMHB4IGludG8gb25lIDMwcHggZ2FwLlxuICAgVVNTIGFkZHMgdGhlbTogdGhlIGdhcCBpcyA1MHB4LiAqL1xuI3RvcCB7XG4gIGhlaWdodDogNjBweDtcbiAgbWFyZ2luLWJvdHRvbTogMjBweDtcbiAgYmFja2dyb3VuZC1jb2xvcjogcmdiKDE5NiwgNzQsIDc0KTtcbn1cblxuI2JvdHRvbSB7XG4gIGhlaWdodDogNjBweDtcbiAgbWFyZ2luLXRvcDogMzBweDtcbiAgYmFja2dyb3VuZC1jb2xvcjogcmdiKDcwLCAxMjAsIDIwMCk7XG59XG4iLCJ3Ijo2NDAsImgiOjM2MH0

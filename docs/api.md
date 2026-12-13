@@ -77,7 +77,7 @@ CRLF까지. 고친 노드만 다시 쓰고 나머지는 원문에서 잘라 온�
 
 ```ts
 interface Warning {
-  kind: WarningKind;           // 17종, 늘리지 않는다
+  kind: WarningKind;           // 18종(0.9.0에 하나 더함). 닫힌 집합이다
   message: string;             // 사람용. 어느 릴리스에서나 바뀔 수 있다
   reason?: WarningReason;      // 왜 — 소비자가 읽는 것
   subject?: WarningSubject;    // 무엇에 대해 — 소비자가 읽는 것
@@ -95,7 +95,7 @@ interface Warning {
 
 | `reason` | 뜻 | 누구의 문제 |
 |---|---|---|
-| `not-uss` | 기준 USS(Unity 6.6까지의 공식 표)에 없는 것을 썼다 (CSS 속성, 없는 의사 클래스, `@media`, `linear-gradient()`) | 작성자 |
+| `not-uss` | 기준 USS(Unity 6.7의 공식 표, 127개)에 없는 것을 썼다 (CSS 속성, 없는 의사 클래스, `@media`) | 작성자 |
 | `invalid-value` | USS 이름에 쓸 수 없는 값이나 대상 (`width: wide`, `hsl()`, `cubic-bezier()`, `opacity: 50%`, `inherit`, 없는 override 대상) | 작성자 |
 | `not-rendered` | 올바른 USS/UXML이지만 이 미리보기가 그리지 않는다 | 도구의 한계 |
 | `font-fallback` | 그리지만, Unity는 일부 글자를 대체 폰트로 그려 글자 크기가 다를 수 있다 | 확인 필요 |
@@ -106,9 +106,9 @@ interface Warning {
   `font-fallback`이 그 첫 예). 소비자는 모르는 값을 위한 분기를 두되, 모르는 값을 곧 실패로 다루면
   새 경고 하나에 모든 실행이 실패한다
 - `reason`이 없는 경고도 있다: 해당 사항이 없을 때(깨진 입력, 호스트가 못 푼 파일)
-- **`:root` 경고의 `kind`는 역사적 이름이다.** `:root` 규칙이 있으면 kind `version-dependent`, reason `matches-unity`로
-  한 번 알린다. 버전 차이가 아니라 USS `:root`가 CSS와 다르다는 안내이고, 미리보기는 Unity와 같게 그린다.
-  **판단 기준은 `reason`(`matches-unity`)이다.** kind는 바꾸면 소비자의 분류가 깨지므로 다음 큰 버전까지 둔다(`docs/backlog.md`)
+- **`:root` 경고는 0.9.0부터 kind `uss-differs-from-css`다**(이전에는 `version-dependent`). `:root` 규칙이 있으면
+  reason `matches-unity`로 한 번 알린다. 버전 차이가 아니라 USS `:root`가 CSS와 다르다는 안내이고, 미리보기는 Unity와 같게 그린다.
+  `WarningKind`는 닫힌 집합이라, 모든 kind를 나열하는 소비자(`assertNever`, `WarningKindMap`)는 이 kind의 분기를 더해야 한다
 - 속성 경고는 **선언마다 한 번**, 그 선언의 위치(`at`)와 함께 나온다. 아무 요소에도 매칭되지 않는
   규칙의 선언도 경고한다. 상속으로 내려온 값에는 다시 경고하지 않는다
 
@@ -175,6 +175,17 @@ USS 위치의 `url`·`from`은 그 시트를 위해 `resolveImport`가 받은 �
 | `supportedControlNames()` | 전용 렌더러가 있는 컨트롤 |
 | `resolveStyles`, `explainProperty` | 캐스케이드 결과, 한 요소의 한 속성을 두고 경쟁한 선언 전부(편집기가 "인라인을 고칠까, 규칙을 고칠까"를 물을 때). `resolveStyles(doc, { theme })`도 테마를 받는다 — 빼면 `'runtime'`(0.7.0) |
 | `isInherited(property)` | USS 상속 여부 |
+
+## `uxml-preview/svg` (0.9.0)
+
+정적 SVG를 이미지 URL로 쓰기 전에 검사하는 선택 엔트리다(`import { prepareSvg } from 'uxml-preview/svg'`).
+브라우저나 파일 시스템이 필요 없고, 주 엔트리는 이 XML 파서(`saxes`)를 불러오지 않는다.
+
+- `prepareSvg(text)` — 성공하면 `{ ok: true, url, width?, height?, aspectRatio?, whiteOnly, stretchUrl? }`.
+  `url`은 허용한 요소와 속성으로 다시 만든 SVG data URL이다. 실패하면 `{ ok: false, reason, detail }`이고
+  `reason`은 `'invalid' | 'unsafe' | 'unsupported' | 'limit'`이다. 던지지 않는다.
+- 거절된 원본 URL은 렌더러에 넘기지 않는다. 호스트는 플레이스홀더를 그리고 `reason`·`detail`을 글자로 보고한다.
+- 규칙 전체는 [`static-svg.md`](static-svg.md)에 있다.
 
 ## `uxml-preview/unity-project` (Node 전용)
 

@@ -25,3 +25,4 @@ jobs:
       # Also catches build-config regressions (e.g. dist/index.d.ts going
       # missing), which typecheck and test cannot see.
       - run: pnpm build
+      - run: pnpm check:consumer-types

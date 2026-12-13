@@ -82,7 +82,7 @@ UXML 네임스페이스는 보통 `ui:` (`<ui:VisualElement>`). 프로젝트 관
 | `align-items`, `align-self`, `align-content` | 동일 | A | |
 | `justify-content` | 동일 | A | `space-evenly`는 6000.0.40f1·6000.3.25f1에서 동작한다(측정) |
 | `flex-wrap` | 동일 | A | |
-| `gap`, `row-gap`, `column-gap` | 동일 (6.7+) | A | `gap: <row-gap> <column-gap>?`. 0.9.0부터 Yoga로 배치(매뉴얼 근거, 미측정) |
+| `gap`, `row-gap`, `column-gap` | 동일 (6.7+) | A | `gap: <row-gap> <column-gap>?`. 0.9.0부터 Yoga로 배치. 6000.7.0f1 덤프(`m2/gap.json`)와 0.5px 안에서 일치 |
 | `position: relative`, `absolute` | 동일 | A | |
 | `position: fixed`, `sticky` | — | C | absolute + 부모 구조로 대체 |
 | `top`, `right`, `bottom`, `left` | 동일 | A | |
@@ -91,7 +91,7 @@ UXML 네임스페이스는 보통 `ui:` (`<ui:VisualElement>`). 프로젝트 관
 | `overflow: hidden` | 동일 | A | |
 | `overflow: auto`, `scroll` | — | D | `ScrollView`로 교체 |
 | `float`, `clear` | — | C | flex로 재구성 |
-| `z-index` | 동일 (6.7+) | A | 0.9.0부터 그린다. 자식의 값은 부모의 뒤 형제 위로도 올라간다(6000.7.0f1 실측) |
+| `z-index` | 동일 (6.7+) | A | 0.9.0부터 CSS 쌓임 규칙대로 그린다. `0`은 쌓임 맥락을 만들고, 자식의 값은 부모의 뒤 형제 위로도 올라가며, 음수는 부모 배경 아래로 간다(6000.7.0f1 실측) |
 | `aspect-ratio` | 동일 (6.3+) | B | 6.0에는 없다. 이 미리보기는 레이아웃에 반영한다(6000.3.25f1과 대조, 측정) |
 | `box-sizing` | 항상 border-box 동작 | A | 선언 불필요 |
 
@@ -107,7 +107,7 @@ UXML 네임스페이스는 보통 `ui:` (`<ui:VisualElement>`). 프로젝트 관
 | `border-radius` | 동일 | A | 모서리별 지정 가능 |
 | `opacity` | 동일 | A | |
 | `visibility` | 동일 | A | |
-| `box-shadow` | 동일 (6.7+) | B | 미리보기는 그림자를 그리지 않는다 |
+| `box-shadow` | 동일 (6.7+) | A | 0.9.0부터 그림자 하나를 그린다(오프셋·흐림·퍼짐·`inset`). 쉼표로 여러 개를 쓰면 `invalid-value`(6000.7.0f1 실측) |
 | `text-shadow` | 동일 | A | 6.0부터 USS 속성(상속됨). 이 미리보기는 그리지 않는다. 외곽선은 `-unity-text-outline-*` |
 | `filter`, `backdrop-filter` | 동일 (6.3+ / 6.6+) | B | 그 이전 버전에서는 이미지로 굽기. **6000.0에 `filter`를 쓰면 그 요소부터 뒤의 스타일이 전부 멈춘다**(측정). 이 미리보기는 그리지 않는다 |
 | `mix-blend-mode`, `background-blend-mode` | — | C | 미지원. 셰이더 영역 |

@@ -10,7 +10,8 @@ did that at 0.1.0, but it is now a record frozen at that time.
 
 | Number | Meaning | Use |
 |---|---|---|
-| **1122 / 1148 (97.7%)** | Runtime values matching — the runtime theme (0.7.0 default) against a real Unity 6.3 runtime panel | **quoted outside, README first line** ("Runtime theme" below) |
+| **1121 / 1148 (97.6%)** | Unity 6.7 runtime panel (6000.7.0f1) coordinates matching within 0.5 px | **quoted outside, README first line** ("Unity 6.7 runtime panel" below, decision 2026-12-13) |
+| 1122 / 1148 (97.7%) | Runtime values matching — the runtime theme (0.7.0 default) against a real Unity 6.3 runtime panel | 6.3 regression check, never added to the 6.7 figure ("Runtime theme" below) |
 | **1122 / 1148 (97.7%)** | Editor theme: values matching, of the values compared (287 elements × `x`/`y`/`w`/`h`), Unity 6000.0.40f1 | **quoted outside, README second line** |
 | 38 / 42 | Cases matching completely | internal. Quote it only together with 1122/1148 |
 | 43 / 43 | Cases with Unity ground truth available | **coverage, not accuracy.** Never quoted outside |
@@ -103,6 +104,8 @@ would hide a real 1px error in another case.
 | `yoga-layout` version difference | 2 | judged and recorded 2026-08-02 |
 | **Unresolved** | **1** | a wrapped container's height. Unity's rule is not identified |
 
+Outside this set, one measured wrap case differs (0.9.0, `m2/y-wrap-inset.json`): in a 180px-wide, single-line `column` wrap container, Unity stretches the children `cs-a` and `cs-b` to the container width (178 and 180px), and the preview stretches them to the width of the line (0 and 2px). The pinned test checks only their x. This is a size difference, so no coordinate correction can fix it (`wrap-container-height` in `KNOWN_DIVERGENCES`).
+
 The evidence for the nine text ones: the representative screen's footer is a fixed width
 holding a flexible panel beside a 96px ActionBar, and the boundary between them is pushed by the
 labels' min-content width. **Both engines** compress the ActionBar — Unity to 92 (the solo value; 93 in a session that drew other dumps first), this renderer
@@ -168,8 +171,8 @@ That last rule is the substance. The old fallback squeezed three 60px children i
 and produced 33/34/33; Unity grows the container to 180, keeps the children at 60 and lets the
 viewport clip. **Whole child sizes were wrong, not positions by a few pixels.**
 
-**Known difference: scrollbars reserve their width and are not drawn** (through 0.7.0, human decision
-2026-10-18; first candidate for the next version).
+**Known difference: scrollbars reserve their width and are not drawn** (human decision
+2026-10-18; unchanged in 0.9.0).
 The scrollbar's seven internal parts are not reproduced — outside a static render — and sit in an
 **explicit list**, `NOT_REPRODUCED` in `golden.test.ts`. Excusing a `unity-` pattern would have
 excused `unity-content-viewport` too, which has to match.
@@ -224,7 +227,7 @@ Measurement environment:
 
 | | |
 |---|---|
-| Unity | **6000.0.40f1** (Unity 6.0. The re-measurement on the reference version, 6.3 LTS, is the next section) |
+| Unity | **6000.0.40f1** (Unity 6.0. The re-measurement on 6.3 LTS, the reference version until 0.8.0, is a section below) |
 | `yoga-layout` | 3.2.1 |
 | Panel size | 400 × 300 |
 | Tolerance | 0.5px |
@@ -234,6 +237,22 @@ Measurement environment:
 > The Unity version decides the result, because the Yoga vendored inside UI Toolkit differs
 > between versions — which is exactly what the divergence below is. **When re-measuring on
 > another Unity version, fill this table for that version.** Side by side, not overwritten.
+
+## Unity 6.7 runtime panel (0.9.0)
+
+The reference version became 6.7 (decision 2026-12-12), so the first README figure is the 6.7
+measurement (decision 2026-12-13).
+
+| Item | Value |
+|---|---|
+| Measured on | Unity 6000.7.0f1, PanelSettings + UIDocument in Play mode (PanelDump r4), runtime theme, 400×300 |
+| Ground truth | `tests/layout/unity/6000.7.0f1/runtime-geometry.json`, compared by `tests/golden/runtime-versions.test.ts` |
+| Scope | 42 coordinate cases (the 4 text and resource cases excluded), 0.5 px |
+| **6000.7.0f1 coordinates matching** | **1121 / 1148 (97.6%)**, elements 268/287, cases 38/42 |
+| The 27 left over | inventory 12, percentages against an unsized parent 2, settings 7, Korean settings 6. The list is `runtime-differences.json` |
+
+Text uses the 6.7 runtime defaults (Advanced, Arial and Malgun Gothic metrics). The 6.3 runtime
+figure (1122/1148) stays as the regression table below and is not added to this one.
 
 ## Runtime theme (separate set, measured 2026-10-17)
 
@@ -257,7 +276,7 @@ dumps (`probe-panel/`, `probe-editor-070/`).
 
 ## Unity 6.3 LTS re-measurement (2026-10-15)
 
-The reference version is 6.3 LTS, but the figures above were measured on 6000.0.40f1. The 44
+Until 0.8.0 the reference version was 6.3 LTS, but the editor figures were measured on 6000.0.40f1. The 44
 golden cases of the time were dumped again on 6000.3.25f1 to check whether the two versions lay out the same
 (`tests/layout/unity/6000.3.25f1/golden/`, editor theme).
 
@@ -302,7 +321,7 @@ The failure columns count (a)/(b)/(c) over all 251 rows, line-break cases includ
 | 6000.0.40f1 | 92/92 | 60/92 | 89/92 | 153/159 | 5/1/0 · 74/2/0 · 3/0/0 | -4…0 |
 | 6000.3.25f1 | 92/92 | 84/92 | 92/92 | 157/159 | 1/1/0 · 17/1/0 · 0/0/0 | -1…0 |
 
-**On the reference version (6.3 LTS), (c) is zero.** What the failures are:
+**On 6.3 LTS (the reference version until 0.8.0), (c) is zero.** What the failures are:
 
 - (a) 16 heights on 6.3 (8 ordinary + 8 boundary): Korean and mixed sentences set in Inter. Inter
   has no Hangul glyphs, so Unity and the browser draw them with different fallback fonts (Unity

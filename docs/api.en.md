@@ -80,7 +80,7 @@ Warnings are returned, never thrown. One failure does not take down the screen.
 
 ```ts
 interface Warning {
-  kind: WarningKind;           // 17 kinds; does not grow
+  kind: WarningKind;           // 18 kinds (one added in 0.9.0); a closed set
   message: string;             // for people; may be reworded in any release
   reason?: WarningReason;      // why — what a consumer reads
   subject?: WarningSubject;    // about what — what a consumer reads
@@ -98,7 +98,7 @@ kept byte for byte (`tests/render/consumer-contract.test.ts`), but they are not 
 
 | `reason` | Meaning | Whose problem |
 |---|---|---|
-| `not-uss` | Something absent from USS as of Unity's reference up to 6.6 (a CSS property, an unknown pseudo-class, `@media`, `linear-gradient()`) | the author |
+| `not-uss` | Something absent from USS as of the Unity 6.7 reference table (127 names): a CSS property, an unknown pseudo-class, `@media` | the author |
 | `invalid-value` | A USS name with a value or target that cannot work (`width: wide`, `hsl()`, `cubic-bezier()`, `opacity: 50%`, `inherit`, a missing override target) | the author |
 | `not-rendered` | Valid USS/UXML this preview does not draw | the tool |
 | `font-fallback` | Drawn, but Unity draws some glyphs with a fallback font, so text size may differ | needs checking |
@@ -110,10 +110,10 @@ kept byte for byte (`tests/render/consumer-contract.test.ts`), but they are not 
   every unknown value as a failure makes one new warning fail every run
 - Some warnings have no `reason`, when none applies (malformed input, a file the host could not
   supply)
-- **The `:root` warning's `kind` is a historical name.** A `:root` rule raises one warning with kind
-  `version-dependent` and reason `matches-unity`. Nothing differs by version: it says USS `:root` is not
-  CSS `:root`, and the preview draws what Unity draws. **Go by the `reason` (`matches-unity`).** The kind
-  stays until the next major version, since changing it breaks consumers' classification (`docs/backlog.md`)
+- **Since 0.9.0 the `:root` warning has its own kind, `uss-differs-from-css`** (it was `version-dependent`).
+  A `:root` rule raises it once, with reason `matches-unity`. Nothing differs by version: it says USS `:root`
+  is not CSS `:root`, and the preview draws what Unity draws. `WarningKind` is a closed set, so a consumer
+  that lists every kind (`assertNever`, `WarningKindMap`) needs a branch for it.
 - Property warnings are raised **once per declaration**, with that declaration's `at`, including
   in rules that match nothing. A value that arrived by inheritance is never reported again
 
@@ -185,6 +185,20 @@ Opacity and `visibility` are not part of the verdict — only whether there is a
 | `supportedControlNames()` | controls with a renderer of their own |
 | `resolveStyles`, `explainProperty` | the cascade result; every declaration that competed for one property on one element (what an editor asks before "edit the inline style, or the rule?"). `resolveStyles(doc, { theme })` takes the theme too — left out, `'runtime'` (0.7.0) |
 | `isInherited(property)` | whether a USS property inherits |
+
+## `uxml-preview/svg` (0.9.0)
+
+An optional entry that checks a static SVG before it is used as an image URL
+(`import { prepareSvg } from 'uxml-preview/svg'`). It needs no browser and no file system, and the
+main entry does not load its XML parser (`saxes`).
+
+- `prepareSvg(text)` — on success `{ ok: true, url, width?, height?, aspectRatio?, whiteOnly, stretchUrl? }`.
+  `url` is an SVG data URL rebuilt from the permitted elements and attributes. On failure
+  `{ ok: false, reason, detail }`, where `reason` is `'invalid' | 'unsafe' | 'unsupported' | 'limit'`.
+  It does not throw.
+- Do not give a refused original URL to the renderer. Draw a placeholder and report `reason` and
+  `detail` as plain text.
+- The full rules are in [`static-svg.md`](static-svg.md).
 
 ## `uxml-preview/unity-project` (Node only)
 

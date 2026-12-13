@@ -37,21 +37,23 @@ become a column.
 
 ![Deleting flex-direction: row makes the buttons stack](https://raw.githubusercontent.com/ReuHomi/uxml-preview/main/docs/media/demo-flex-direction.gif)
 
-### 2. There is no `z-index` (up to Unity 6.6)
+### 2. `z-index` exists only from Unity 6.7
 
-Overlap is decided by document order. A later sibling draws on top of an earlier
-one, and no property overrides that.
+Without `z-index`, overlap is determined by document order: a later sibling draws on
+top of an earlier one. Up to Unity 6.6, no property overrides this.
 
 ```css
-/* CSS */
+/* CSS, and USS from Unity 6.7 */
 .modal { z-index: 100; }
 
-/* USS: move the element later in the UXML instead */
+/* USS up to 6.6: move the element later in the UXML instead */
 ```
 
-Anything built on stacking contexts — a dropdown that must escape its parent, a
-tooltip layered above a scrolling list — needs its markup reordered, not its
-stylesheet edited.
+From 6.7 onward, `z-index` stacks as in CSS (measured on 6000.7.0f1): `0` creates a
+stacking context, a child's value can lift it above its parent's later sibling, and a
+negative value renders behind the parent's background. If the screen must also run on
+6.6 or earlier, anything relying on stacking — a dropdown that must escape its
+parent, or a tooltip above a scrolling list — still needs its markup reordered.
 
 **[Try it][try-zindex]** — swap the two lines in the UXML and the cards swap.
 
@@ -125,21 +127,24 @@ nothing, which reads as "unsupported" when it is not.
 
 ## Properties that do not exist
 
-Not renamed — absent from Unity's USS reference up to 6.6. Writing them does
-nothing. (Unity 6.7, in beta, adds `gap`, `z-index`, grid and animation properties;
-this guide follows Unity 6.3 LTS.)
+Not renamed — absent from Unity's USS reference, up to and including 6.7. Writing
+them does nothing.
 
-`box-shadow` · `gap` · `row-gap` · `column-gap` · `overflow-wrap` · `word-break` ·
-`mix-blend-mode` · `clip-path` · `mask` · `outline` · `line-height` ·
-`text-transform` · `text-decoration` · `float` · `clear` · `z-index` ·
+`overflow-wrap` · `word-break` · `mix-blend-mode` · `clip-path` · `mask` · `outline` ·
+`line-height` · `text-transform` · `text-decoration` · `float` · `clear` ·
 multiple backgrounds · `transform: skew()` · 3D transforms
+
+Unity 6.7 adds `gap`, `row-gap`, `column-gap`, `z-index`, `box-shadow`, grid, and
+animation properties. They have no effect on 6.6 and earlier. This guide targets Unity 6.7.
 
 `text-shadow` is a USS property (since 6.0), and so are `filter` (6.3+) and
 `backdrop-filter` (6.6+) — they exist in USS even though this preview does not
 draw them.
 
 `display` only takes `flex` and `none`. There is no `block`, no `inline`, and
-**no `grid`** (up to Unity 6.6) — grid layouts have to be rebuilt as nested flex containers.
+**no `grid`** up to Unity 6.6 — grid layouts have to be rebuilt as nested flex containers.
+Unity 6.7 adds `display: grid` as an experimental feature behind a project setting; the
+preview lays it out as flex and shows a warning.
 
 `overflow: auto` and `scroll` are not properties you set. Scrolling is a
 different element, `ScrollView`, so a scrolling region is a markup change.
@@ -202,18 +207,19 @@ USS text is laid out by Unity's text engine, not by CSS's, and the numbers do
 not carry over.
 
 - **There is no `line-height`.** A line is as tall as the font says: for the
-  default font, 20px text is 25px tall per line. The exact rule depends on the
-  text generator: Advanced (the editor's default) rounds several lines once as a
-  block, Standard (the runtime panel's default) adds the font's line advance for
+  editor's default font, 20px text is 25px tall per line. The exact rule depends on
+  the text generator: Advanced (the Unity 6.7 runtime default, and the 6.3 editor default)
+  rounds several lines once as a block; Standard (the 6.0 and 6.3 runtime default,
+  or chosen with `-unity-text-generator: standard`) adds the font's line advance for
   each further line and rounds down plus 1.
 - **`letter-spacing` and `word-spacing` are not CSS pixels.** Unity widens each
   gap by *value × font size / 100*, so `letter-spacing: 10px` at 20px is 2px per
-  gap. Advanced (the editor's default generator) leaves no spacing beside a space
-  or after the last character; Standard (the runtime default) spaces beside a
-  space too and does not kern.
+  gap. Advanced leaves no spacing beside a space or after the last character;
+  Standard spaces beside a space too and does not kern.
 - **Whether runs of spaces collapse depends on the text generator.** Advanced
-  (the 6.3 editor) collapses them under `normal` and `nowrap`, as CSS does;
-  Standard (the runtime panel, both versions, and the 6000.0 editor) keeps them,
+  (the Unity 6.7 runtime default, and the 6.3 editor) collapses them under `normal` and
+  `nowrap`, as CSS does; Standard (the 6.0 and 6.3 runtime panel, the 6000.0
+  editor, or chosen explicitly) keeps them,
   keeps leading spaces and drops trailing ones; when its text wraps, the spaces
   after a line count toward the width only if the next glyph fits too.
   `pre` and `pre-wrap` keep them either way. As in CSS, `pre` does not wrap to
@@ -294,7 +300,7 @@ set of cases twice — once in Unity, once in the browser through the same Yoga
 engine UI Toolkit uses — and compares every element's position and size.
 
 Text is compared the same way, Label by Label, in a real browser against Unity
-6.3. The figures, every difference by name, and the failed attempts to reconcile
+6.0 and 6.3; the whole text set has not yet been re-measured on 6.7. The figures, every difference by name, and the failed attempts to reconcile
 the unresolved one are in [Accuracy](accuracy.en.md) — the one place they are
 kept, so they cannot go stale here.
 
@@ -330,7 +336,7 @@ against Unity — are at
 [github.com/ReuHomi/uxml-preview](https://github.com/ReuHomi/uxml-preview).
 
 [try-direction]: https://reuhomi.github.io/uxml-preview/#eyJ1eG1sIjoiPHVpOlVYTUwgeG1sbnM6dWk9XCJVbml0eUVuZ2luZS5VSUVsZW1lbnRzXCI-XG4gIDx1aTpWaXN1YWxFbGVtZW50IGNsYXNzPVwiYmFyXCI-XG4gICAgPHVpOkJ1dHRvbiB0ZXh0PVwiRmlsZVwiIGNsYXNzPVwidGFiXCIgLz5cbiAgICA8dWk6QnV0dG9uIHRleHQ9XCJFZGl0XCIgY2xhc3M9XCJ0YWJcIiAvPlxuICAgIDx1aTpCdXR0b24gdGV4dD1cIlZpZXdcIiBjbGFzcz1cInRhYlwiIC8-XG4gIDwvdWk6VmlzdWFsRWxlbWVudD5cbjwvdWk6VVhNTD5cbiIsInVzcyI6Ii8qIERlbGV0ZSB0aGUgZmxleC1kaXJlY3Rpb24gbGluZS4gSW4gQ1NTIHRoZSBidXR0b25zIHN0YXkgaW4gYSByb3cuXG4gICBJbiBVU1MgdGhleSBzdGFjaywgYmVjYXVzZSBjb2x1bW4gaXMgdGhlIGRlZmF1bHQuICovXG4uYmFyIHtcbiAgZmxleC1kaXJlY3Rpb246IHJvdztcbiAgcGFkZGluZzogMTBweDtcbiAgYmFja2dyb3VuZC1jb2xvcjogcmdiKDM4LCA0MCwgNDYpO1xufVxuXG4udGFiIHtcbiAgcGFkZGluZzogNnB4IDE2cHg7XG4gIG1hcmdpbi1yaWdodDogNHB4O1xuICBiYWNrZ3JvdW5kLWNvbG9yOiByZ2IoNTgsIDYyLCA3Mik7XG4gIGNvbG9yOiByZ2IoMjIwLCAyMjIsIDIyOCk7XG4gIGJvcmRlci1yYWRpdXM6IDNweDtcbn1cbiIsInciOjY0MCwiaCI6MzYwfQ
-[try-zindex]: https://reuhomi.github.io/uxml-preview/#eyJ1eG1sIjoiPHVpOlVYTUwgeG1sbnM6dWk9XCJVbml0eUVuZ2luZS5VSUVsZW1lbnRzXCI-XG4gIDwhLS0gU3dhcCB0aGVzZSB0d28gbGluZXMgdG8gc3dhcCB3aGljaCBjYXJkIGlzIG9uIHRvcC4gLS0-XG4gIDx1aTpWaXN1YWxFbGVtZW50IG5hbWU9XCJyZWRcIiAvPlxuICA8dWk6VmlzdWFsRWxlbWVudCBuYW1lPVwiYmx1ZVwiIC8-XG48L3VpOlVYTUw-XG4iLCJ1c3MiOiIvKiBVU1MgaGFzIG5vIHotaW5kZXguIE1hcmt1cCBvcmRlciBkZWNpZGVzIG92ZXJsYXA6IGxhdGVyIGlzIG9uIHRvcC4gKi9cbiNyZWQsICNibHVlIHtcbiAgcG9zaXRpb246IGFic29sdXRlO1xuICB3aWR0aDogMTgwcHg7XG4gIGhlaWdodDogMTIwcHg7XG4gIGJvcmRlci1yYWRpdXM6IDhweDtcbn1cblxuI3JlZCB7XG4gIGxlZnQ6IDYwcHg7XG4gIHRvcDogNjBweDtcbiAgYmFja2dyb3VuZC1jb2xvcjogcmdiKDE5NiwgNzQsIDc0KTtcbn1cblxuI2JsdWUge1xuICBsZWZ0OiAxNDBweDtcbiAgdG9wOiAxMTBweDtcbiAgYmFja2dyb3VuZC1jb2xvcjogcmdiKDcwLCAxMjAsIDIwMCk7XG59XG4iLCJ3Ijo2NDAsImgiOjM2MH0
+[try-zindex]: https://reuhomi.github.io/uxml-preview/#eyJ1eG1sIjoiPHVpOlVYTUwgeG1sbnM6dWk9XCJVbml0eUVuZ2luZS5VSUVsZW1lbnRzXCI-XG4gIDwhLS0gU3dhcCB0aGVzZSB0d28gbGluZXMgdG8gc3dhcCB3aGljaCBjYXJkIGlzIG9uIHRvcC4gLS0-XG4gIDx1aTpWaXN1YWxFbGVtZW50IG5hbWU9XCJyZWRcIiAvPlxuICA8dWk6VmlzdWFsRWxlbWVudCBuYW1lPVwiYmx1ZVwiIC8-XG48L3VpOlVYTUw-XG4iLCJ1c3MiOiIvKiBXaXRob3V0IHotaW5kZXgsIG1hcmt1cCBvcmRlciBkZWNpZGVzIG92ZXJsYXA6IGxhdGVyIGlzIG9uIHRvcC5cbiAgIHotaW5kZXggZXhpc3RzIG9ubHkgZnJvbSBVbml0eSA2LjcuICovXG4jcmVkLCAjYmx1ZSB7XG4gIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgd2lkdGg6IDE4MHB4O1xuICBoZWlnaHQ6IDEyMHB4O1xuICBib3JkZXItcmFkaXVzOiA4cHg7XG59XG5cbiNyZWQge1xuICBsZWZ0OiA2MHB4O1xuICB0b3A6IDYwcHg7XG4gIGJhY2tncm91bmQtY29sb3I6IHJnYigxOTYsIDc0LCA3NCk7XG59XG5cbiNibHVlIHtcbiAgbGVmdDogMTQwcHg7XG4gIHRvcDogMTEwcHg7XG4gIGJhY2tncm91bmQtY29sb3I6IHJnYig3MCwgMTIwLCAyMDApO1xufVxuIiwidyI6NjQwLCJoIjozNjB9
 [try-borderbox]: https://reuhomi.github.io/uxml-preview/#eyJ1eG1sIjoiPHVpOlVYTUwgeG1sbnM6dWk9XCJVbml0eUVuZ2luZS5VSUVsZW1lbnRzXCI-XG4gIDx1aTpWaXN1YWxFbGVtZW50IG5hbWU9XCJib3hcIj5cbiAgICA8dWk6TGFiZWwgdGV4dD1cImNvbnRlbnRcIiAvPlxuICA8L3VpOlZpc3VhbEVsZW1lbnQ-XG48L3VpOlVYTUw-XG4iLCJ1c3MiOiIvKiB3aWR0aCBpcyAyMDBweCBpbmNsdWRpbmcgcGFkZGluZyBhbmQgYm9yZGVyLCBub3Qgb24gdG9wIG9mIHRoZW0uXG4gICBVU1MgYmVoYXZlcyB0aGlzIHdheSB3aXRoIG9yIHdpdGhvdXQgYSBib3gtc2l6aW5nIGRlY2xhcmF0aW9uLiAqL1xuI2JveCB7XG4gIHdpZHRoOiAyMDBweDtcbiAgaGVpZ2h0OiAxMjBweDtcbiAgcGFkZGluZzogMjBweDtcbiAgYm9yZGVyLXRvcC13aWR0aDogOHB4O1xuICBib3JkZXItcmlnaHQtd2lkdGg6IDhweDtcbiAgYm9yZGVyLWJvdHRvbS13aWR0aDogOHB4O1xuICBib3JkZXItbGVmdC13aWR0aDogOHB4O1xuICBib3JkZXItdG9wLWNvbG9yOiByZ2IoMTEwLCAxNjgsIDI1NCk7XG4gIGJvcmRlci1yaWdodC1jb2xvcjogcmdiKDExMCwgMTY4LCAyNTQpO1xuICBib3JkZXItYm90dG9tLWNvbG9yOiByZ2IoMTEwLCAxNjgsIDI1NCk7XG4gIGJvcmRlci1sZWZ0LWNvbG9yOiByZ2IoMTEwLCAxNjgsIDI1NCk7XG4gIGJhY2tncm91bmQtY29sb3I6IHJnYig0OCwgNTIsIDYwKTtcbn1cblxuTGFiZWwge1xuICBjb2xvcjogcmdiKDIyNCwgMjI2LCAyMzIpO1xufVxuIiwidyI6NjQwLCJoIjozNjB9
 [try-baretext]: https://reuhomi.github.io/uxml-preview/#eyJ1eG1sIjoiPHVpOlVYTUwgeG1sbnM6dWk9XCJVbml0eUVuZ2luZS5VSUVsZW1lbnRzXCI-XG4gIDwhLS0gVGhlIGZpcnN0IGxpbmUgcmVuZGVycyBub3RoaW5nOiBVWE1MIGhhcyBubyBiYXJlIHRleHQgbm9kZXMuXG4gICAgICAgRXZlcnkgc3RyaW5nIGJlbG9uZ3MgdG8gYSBMYWJlbCdzIHRleHQgYXR0cmlidXRlLiAtLT5cbiAgPHVpOlZpc3VhbEVsZW1lbnQgY2xhc3M9XCJyb3dcIj5IZWxsbzwvdWk6VmlzdWFsRWxlbWVudD5cbiAgPHVpOlZpc3VhbEVsZW1lbnQgY2xhc3M9XCJyb3dcIj5cbiAgICA8dWk6TGFiZWwgdGV4dD1cIkhlbGxvXCIgLz5cbiAgPC91aTpWaXN1YWxFbGVtZW50PlxuPC91aTpVWE1MPlxuIiwidXNzIjoiLnJvdyB7XG4gIGhlaWdodDogNDBweDtcbiAgbWFyZ2luLWJvdHRvbTogOHB4O1xuICBwYWRkaW5nOiA4cHg7XG4gIGJhY2tncm91bmQtY29sb3I6IHJnYig0OCwgNTIsIDYwKTtcbn1cblxuTGFiZWwge1xuICBjb2xvcjogcmdiKDIyNCwgMjI2LCAyMzIpO1xufVxuIiwidyI6NjQwLCJoIjozNjB9
 [try-margin]: https://reuhomi.github.io/uxml-preview/#eyJ1eG1sIjoiPHVpOlVYTUwgeG1sbnM6dWk9XCJVbml0eUVuZ2luZS5VSUVsZW1lbnRzXCI-XG4gIDx1aTpWaXN1YWxFbGVtZW50IG5hbWU9XCJ0b3BcIiAvPlxuICA8dWk6VmlzdWFsRWxlbWVudCBuYW1lPVwiYm90dG9tXCIgLz5cbjwvdWk6VVhNTD5cbiIsInVzcyI6Ii8qIENTUyB3b3VsZCBjb2xsYXBzZSAyMHB4IGFuZCAzMHB4IGludG8gb25lIDMwcHggZ2FwLlxuICAgVVNTIGFkZHMgdGhlbTogdGhlIGdhcCBpcyA1MHB4LiAqL1xuI3RvcCB7XG4gIGhlaWdodDogNjBweDtcbiAgbWFyZ2luLWJvdHRvbTogMjBweDtcbiAgYmFja2dyb3VuZC1jb2xvcjogcmdiKDE5NiwgNzQsIDc0KTtcbn1cblxuI2JvdHRvbSB7XG4gIGhlaWdodDogNjBweDtcbiAgbWFyZ2luLXRvcDogMzBweDtcbiAgYmFja2dyb3VuZC1jb2xvcjogcmdiKDcwLCAxMjAsIDIwMCk7XG59XG4iLCJ3Ijo2NDAsImgiOjM2MH0

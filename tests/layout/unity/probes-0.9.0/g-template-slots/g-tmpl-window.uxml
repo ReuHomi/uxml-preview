@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- Template for g-template-slots (A20). Row of three: slot "title", content-container, slot "side". -->
+<ui:VisualElement name="w-root" style="flex-direction: row; width: 200px; height: 50px; padding: 4px;">
+  <ui:VisualElement name="w-title" slot-name="title" style="width: 60px; height: 30px; padding: 2px;" />
+  <ui:VisualElement name="w-body" content-container="anyValue" style="width: 80px; height: 40px; padding: 3px;" />
+  <ui:VisualElement name="w-side" slot-name="side" style="width: 30px; height: 42px; padding: 1px;" />
+</ui:VisualElement>
+</ui:UXML>
