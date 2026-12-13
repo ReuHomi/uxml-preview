@@ -39,8 +39,8 @@ become a column.
 
 ### 2. `z-index` exists only from Unity 6.7
 
-Without `z-index`, overlap is decided by document order: a later sibling draws on
-top of an earlier one. Up to Unity 6.6 there is no property that overrides that.
+Without `z-index`, overlap is determined by document order: a later sibling draws on
+top of an earlier one. Up to Unity 6.6, no property overrides this.
 
 ```css
 /* CSS, and USS from Unity 6.7 */
@@ -49,11 +49,11 @@ top of an earlier one. Up to Unity 6.6 there is no property that overrides that.
 /* USS up to 6.6: move the element later in the UXML instead */
 ```
 
-From 6.7, `z-index` stacks as in CSS (measured on 6000.7.0f1): `0` starts a stacking
-context, a child's value can lift it above its parent's later sibling, and a
-negative value goes under the parent's background. If the screen must also run on
-6.6 or earlier, anything built on stacking — a dropdown that must escape its
-parent, a tooltip above a scrolling list — still needs its markup reordered.
+From 6.7 onward, `z-index` stacks as in CSS (measured on 6000.7.0f1): `0` creates a
+stacking context, a child's value can lift it above its parent's later sibling, and a
+negative value renders behind the parent's background. If the screen must also run on
+6.6 or earlier, anything relying on stacking — a dropdown that must escape its
+parent, or a tooltip above a scrolling list — still needs its markup reordered.
 
 **[Try it][try-zindex]** — swap the two lines in the UXML and the cards swap.
 
@@ -134,8 +134,8 @@ them does nothing.
 `line-height` · `text-transform` · `text-decoration` · `float` · `clear` ·
 multiple backgrounds · `transform: skew()` · 3D transforms
 
-Unity 6.7 adds `gap`, `row-gap`, `column-gap`, `z-index`, `box-shadow`, grid and
-animation properties. They do nothing on 6.6 and earlier. This guide follows Unity 6.7.
+Unity 6.7 adds `gap`, `row-gap`, `column-gap`, `z-index`, `box-shadow`, grid, and
+animation properties. They have no effect on 6.6 and earlier. This guide targets Unity 6.7.
 
 `text-shadow` is a USS property (since 6.0), and so are `filter` (6.3+) and
 `backdrop-filter` (6.6+) — they exist in USS even though this preview does not
@@ -144,7 +144,7 @@ draw them.
 `display` only takes `flex` and `none`. There is no `block`, no `inline`, and
 **no `grid`** up to Unity 6.6 — grid layouts have to be rebuilt as nested flex containers.
 Unity 6.7 adds `display: grid` as an experimental feature behind a project setting; the
-preview lays it out as flex and warns.
+preview lays it out as flex and shows a warning.
 
 `overflow: auto` and `scroll` are not properties you set. Scrolling is a
 different element, `ScrollView`, so a scrolling region is a markup change.
