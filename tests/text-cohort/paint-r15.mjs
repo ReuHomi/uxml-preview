@@ -43,6 +43,7 @@
  *       built-in Inter FaceInfo. Same criterion as T9, with r and the advance taken from the canvas the way
  *       createDefaultMeasureText takes them. Jua (canvas ratio 1.0) on both themes.
  *
+ * T13 6.7 checks use the committed t-line-advance-jua.json FaceInfo and its Advanced/Standard heights.
  * Deps/Effects: as paint.mjs — UXML_TEXT_CHROMIUM, UXML_TEXT_FONTS (Inter-Regular.ttf, Jua-Regular.ttf),
  * bundles src/ with Vite in memory. Exits 1 when it cannot run or any row fails.
  */
@@ -64,10 +65,25 @@ for (const file of ['Inter-Regular.ttf', 'Jua-Regular.ttf']) {
 }
 
 // FaceInfo as Unity reports it (tests/text-cohort/unity/<version>/).
+const LINE_ADVANCE_67 = JSON.parse(readFileSync(join(ROOT, 'tests', 'layout', 'unity', '6000.7.0f1', 't-line-advance-jua.json'), 'utf8'));
+const LINE_ADVANCE_67_CASES = ['adv-jua-file', 'std-jua-file'].map((name) => {
+  const element = LINE_ADVANCE_67.elements.find((entry) => entry.name === name);
+  if (!element || !element.faceInfo || LINE_ADVANCE_67.metadata.unityVersion !== '6000.7.0f1' ||
+      LINE_ADVANCE_67.metadata.theme !== 'runtime-panel') {
+    throw new Error(`Missing Unity 6.7 line-advance evidence for ${name}`);
+  }
+  return { name, element };
+});
+
 const FONTS = {
   inter: { file: 'Inter-Regular.ttf', family: 'r15-inter', face: { pointSize: 90, ascentLine: 87.1875, descentLine: -21.73295, lineHeight: 108.9205 } },
   jua: { file: 'Jua-Regular.ttf', family: 'r15-jua', face: { pointSize: 90, ascentLine: 72, descentLine: -18, lineHeight: 112.5 } },
 };
+for (const { element } of LINE_ADVANCE_67_CASES) {
+  for (const key of ['pointSize', 'ascentLine', 'descentLine', 'lineHeight']) {
+    if (element.faceInfo[key] !== FONTS.jua.face[key]) throw new Error(`Unity 6.7 Jua ${key} does not match the supplied Jua face`);
+  }
+}
 
 const { chromium } = await import('playwright-core');
 const { build } = await import('vite');
@@ -90,15 +106,19 @@ await page.evaluate(async (fonts) => {
   // Shared helpers, kept on window for the evaluate calls below.
   globalThis.R15 = {
     fonts,
-    draw(body, uss, { theme, font, states } = {}) {
+    draw(body, uss, { theme, font, states, size = { width: 800, height: 600 }, advanced63 = false } = {}) {
       document.body.replaceChildren();
       const host = document.createElement('div');
       document.body.append(host);
       const core = globalThis.UxmlCore;
       const f = fonts[font ?? 'inter'];
       const doc = core.parse(`<ui:UXML xmlns:ui="UnityEngine.UIElements">${body}</ui:UXML>`, uss);
-      const r = core.render(doc, host, { theme, size: { width: 800, height: 600 },
-        resolveFont: () => ({ family: f.family, faceInfo: f.face }), ...(states ? { states } : {}) });
+      const r = core.render(doc, host, { theme, size,
+        // The 6.3 regression adapter maps Advanced to the 6.3 line-height metric.
+        // The 6.7 probes leave the dump's FaceInfo unchanged.
+        resolveFont: () => ({ family: f.family, faceInfo: advanced63
+          ? { ...f.face, lineHeight: f.face.ascentLine - f.face.descentLine }
+          : f.face }), ...(states ? { states } : {}) });
       const named = new Map();
       const walk = (n) => {
         const a = n.attributes.find((x) => x.name === 'name');
@@ -153,9 +173,14 @@ await page.evaluate(async (fonts) => {
 }, FONTS);
 
 const results = [];
+const results67 = [];
 const check = (section, name, ok, detail) => {
   results.push({ section, name, ok, detail });
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${section.padEnd(4)} ${name} — ${detail}`);
+};
+const check67 = (name, ok, detail) => {
+  results67.push(ok);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} T13 6.7 ${name}: ${detail}`);
 };
 
 // ---------------------------------------------------------------- T9
@@ -177,7 +202,7 @@ for (const theme of ['runtime', 'editor']) {
         const row = await page.evaluate(({ body, uss, theme, font, text, authorStandard, lines }) => {
           const R = globalThis.R15;
           const d = R.draw(`<ui:VisualElement style="align-items: flex-start;">${body}</ui:VisualElement>`,
-            `${uss} * { -unity-font-definition: url("project://database/Assets/Fonts/f.ttf"); }${authorStandard ? ' #t { -unity-text-generator: standard; }' : ''}`, { theme, font });
+            `${uss} * { -unity-font-definition: url("project://database/Assets/Fonts/f.ttf"); }${authorStandard ? ' #t { -unity-text-generator: standard; }' : ''}`, { theme, font, advanced63: font === 'jua' && !authorStandard });
           const host = R.textHost(d.el('t'), text);
           const standard = authorStandard;
           const fs = 20, r = (d.face.ascentLine - d.face.descentLine) / d.face.pointSize, lh = (d.face.lineHeight ?? d.face.ascentLine - d.face.descentLine) / d.face.pointSize;
@@ -199,6 +224,34 @@ for (const theme of ['runtime', 'editor']) {
       }
     }
   }
+}
+
+// ---------------------------------------------------------------- T13 (Unity 6.7 line advance, sourced from the committed Jua dump)
+for (const { name, element } of LINE_ADVANCE_67_CASES) {
+  const generator = element.style.unityTextGenerator.toLowerCase();
+  const fontSize = Number(element.style.fontSize);
+  const face = element.faceInfo;
+  const expectedAdvance = fontSize * Number(face.lineHeight) / Number(face.pointSize);
+  const text = name === 'adv-jua-file' ? 'A\nB' : 'C\nD';
+  const encodedText = text.replace(/\n/g, '&#10;');
+  const body = `<ui:VisualElement style="align-items: flex-start;"><ui:Label name="t" text="${encodedText}" style="padding: 0; margin: 0; font-size: ${fontSize}px; -unity-text-generator: ${generator};" /></ui:VisualElement>`;
+  const painted = await page.evaluate(({ body }) => {
+    const R = globalThis.R15;
+    const d = R.draw(body,
+      '#t { -unity-font-definition: url("project://database/Assets/Fonts/Jua-Regular.ttf"); }',
+      { theme: 'runtime', font: 'jua', size: { width: 400, height: 300 } });
+    const host = d.el('t');
+    const lines = R.lines(host, true);
+    const result = { centers: lines.map((line) => line.c), lines: lines.length, advance: lines.length > 1 ? lines[1].c - lines[0].c : 0,
+      boxHeight: d.box('t').height, fontSize: parseFloat(getComputedStyle(host).fontSize) };
+    d.r.dispose();
+    return result;
+  }, { body });
+  check67(`${name} painted lines`, painted.lines === 2, `painted ${painted.lines}; Unity dump has two lines`);
+  check67(`${name} painted advance`, Math.abs(painted.advance - expectedAdvance) <= 1,
+    `painted ${painted.advance.toFixed(2)}px; Unity FaceInfo advance ${expectedAdvance.toFixed(2)}px`);
+  check67(`${name} box height`, painted.fontSize === fontSize && painted.boxHeight === element.h,
+    `font ${painted.fontSize}px; box ${painted.boxHeight}px; Unity dump ${element.w}x${element.h}`);
 }
 
 // ---------------------------------------------------------------- T3 (re-check)
@@ -407,5 +460,7 @@ for (const theme of ['runtime', 'editor']) {
 
 await browser.close();
 const failed = results.filter((r) => !r.ok).length;
-console.log(`paint r15: ${results.length - failed}/${results.length}`);
-process.exit(failed === 0 ? 0 : 1);
+const failed67 = results67.filter((ok) => !ok).length;
+console.log(`paint r15 6.3 regression: ${results.length - failed}/${results.length}`);
+console.log(`paint r15 6.7: ${results67.length - failed67}/${results67.length}`);
+process.exit(failed === 0 && failed67 === 0 ? 0 : 1);

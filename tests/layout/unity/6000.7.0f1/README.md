@@ -111,19 +111,52 @@ The browser can substitute another font if Arial or the fallback is absent.
 
 ### Percentage font sizes
 
-The T2 browser test uses the 6.3 panel dumps. When the M2 probe from #29 is
-present, it checks the 6.7 measurement of 50% under a 20px parent. It also
-compares the original percentage input with independent pixel controls for
-both themes. These controls test the rule and are separate from the Unity
-measurement. The historical comparison replays the 6.3 resolved pixel sizes.
-It keeps all eight original box and spacing checks.
+The browser test reports two separate T2 tables. The 6.7 table compares the
+percentage input with the 6000.7.0f1 runtime and editor dumps in `t2/`.
+Its box checks use the distinct-string captures so that each label has a unique
+text in its probe. The test also prints the matching repeated-string box from
+`t2-percent.json` for comparison; the distinct-string capture supplies every
+box expectation.
+The table checks painted font size, letter spacing, and box height exactly,
+with width within 1%. The separate pixel controls check that percentages resolve
+to the same sizes as their pixel equivalents.
 
-### Open judgments (PR #30 review)
+The regression table keeps the original eight 6.3 checks. It replays the 6.3
+resolved pixel sizes and reports its count separately from the 6.7 table. Both
+tables must pass for the script to exit successfully.
 
-- `t-line-advance.uxml` decides the Advanced line advance for a project face whose
-  line height differs from ascent minus descent. The current rule is an assumption.
-- The historical script table repeats each string at seven sizes. The solo
-  measurements below cover `text.uxml`. The script table still needs its own run.
+### Line advance and script heights (2026-12-13 KST)
+
+Windows, 6000.7.0f1, PanelDump r4, runtime theme, 400 × 300 at scale 1.
+Run each line-advance UXML file in its own process. Copy Windows Arial to
+`Assets/Fonts/Arial.ttf` and Jua Regular to `Assets/Fonts/Jua-Regular.ttf`.
+The adjacent JSON files are the original dumps. The repository excludes the fonts.
+
+| Probe | Default Advanced | Project Advanced | Project Standard |
+| --- | ---: | ---: | ---: |
+| t-line-advance (Arial) | 46 | 46 | 46 |
+| t-line-advance-jua | 46 | 45 | 46 |
+
+For the editor check, run the same Jua probe in a new process with
+`-panelSkin editor`. The raw output is `t-line-advance-jua-editor.json`.
+The default Inter label measures 49 px. Jua measures 45 px with Advanced
+and 46 px with Standard, as on the runtime panel.
+
+At 20 px, Jua has a first-line span of 20 px and a line advance of 25 px.
+Advanced rounds the total up. Standard takes the floor and adds 1 px.
+The 6.3 Advanced tests replay the ascent-to-descent span as the line advance.
+The original 6.3 metrics and expected values stay in their fixtures.
+
+For each string in `text.json`, run each of the seven sizes with each generator.
+Use one process per sample. Put one Label in a column with align-items set to
+flex-start. Set margin and padding to zero. Use the runtime default for Advanced
+and set -unity-text-generator to standard in USS for Standard.
+`script-heights-r4.json` records the Label heights in size order.
+The `script-heights/` folder contains the 238 raw PanelDump files.
+Each file name gives the generator, zero-based string index and font size.
+The test rebuilds the table from these files. It also checks the SHA-256
+of their UTF-8 contents in file name order with LF line endings.
+All 238 heights match the historical table. No signed error changed.
 
 ### Isolated runtime text measurements (2026-12-13 KST)
 
