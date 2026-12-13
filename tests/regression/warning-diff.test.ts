@@ -195,6 +195,10 @@ const ALLOWED_DELETIONS = new Set([
   'property:gap',
   'property:row-gap',
   'property:column-gap',
+  // 0.9.0 G: the 0.5.0 warning said slot children are not placed. They are placed now, as
+  // the 6000.7.0f1 dump places them (m2/g-template-slots.json, contract-090/g-template-slots).
+  // G3-12 had a slot that exists, so nothing is warned; an unknown slot still is.
+  'slot',
   // 0.9.0 X1: the 0.5.0 warning said USS has no z-index; 6.7 has it, and the preview
   // draws the measured forms (m2/zindex.json, tests/contract-090/x1-zindex.test.ts).
   'property:z-index',
