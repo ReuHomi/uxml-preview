@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- Inner template for g-tmpl-outer. -->
+<ui:VisualElement name="n-root" style="flex-direction: row; width: 120px; height: 24px;">
+  <ui:VisualElement name="n-pad" style="width: 15px; height: 5px;" />
+  <ui:VisualElement name="n-body" content-container="inner" style="width: 70px; height: 20px; padding: 2px;" />
+</ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- Template for g-template-slots (A20): the content-container is a nested Instance. -->
+<ui:Template name="Inner" src="g-tmpl-inner.uxml" />
+<ui:VisualElement name="o-root" style="width: 200px; height: 40px; padding: 6px;">
+  <ui:Instance template="Inner" name="o-inst" content-container="outer" />
+</ui:VisualElement>
+</ui:UXML>

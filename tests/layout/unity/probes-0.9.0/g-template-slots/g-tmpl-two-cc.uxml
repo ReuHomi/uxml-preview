@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- Template for g-template-slots (A20): two content-container elements. Which one gets the child? -->
+<ui:VisualElement name="t-root" style="flex-direction: row; width: 200px; height: 30px;">
+  <ui:VisualElement name="t-cc-a" content-container="first" style="width: 50px; height: 26px; padding: 2px;" />
+  <ui:VisualElement name="t-cc-b" content-container="second" style="width: 60px; height: 28px; padding: 5px;" />
+</ui:VisualElement>
+</ui:UXML>
