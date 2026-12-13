@@ -8,7 +8,7 @@ import type { FaceInfo } from './measure';
  * two things for free that a flat list would have to reimplement: `overflow:
  * hidden` clips descendants, and painting order follows document order, so a
  * later sibling covers an earlier one — which is how USS decides overlap
- * without z-index. A positive z-index is a CSS z-index (css-map.ts); a
+ * without z-index. A z-index of 0 or more is a CSS z-index (css-map.ts); a
  * negative one moves the element ahead of its siblings in the DOM.
  *
  * Each element carries `data-uxml-node`, so a click can be traced back to a
