@@ -188,6 +188,47 @@ const SIDES: ReadonlyArray<readonly [string, Edge]> = [
 ];
 
 /**
+ * Purpose:      put back the cross-axis margins that yoga-layout 3.2.1 drops in the multi-line
+ *               pass of a wrapping container (CalculateLayout.cpp, the per-line alignment
+ *               switch). `FlexStart` adds the inset instead of the leading margin; `Center`
+ *               centres the border box instead of the margin box. Unity applies the margins.
+ *               USS: measured on 6000.7.0f1 — the M2 stage dumps (8 px) and
+ *               m2/y-wrap-margin.json (row, column, align-self, percent, wrap-reverse, centre);
+ *               tests/contract-090/y-wrap-margin.test.ts.
+ * Deps/Effects: reads the computed layout of `yg` and its parent; call after the last
+ *               calculateLayout. Line sizes are already right (Yoga counts the margins there), so
+ *               only this box moves; its descendants are relative to it and move with it.
+ * Ensures:      {dx: 0, dy: 0} for every other case. Not corrected because unmeasured:
+ *               centre under wrap-reverse. Column wrap-reverse takes the row rule by symmetry
+ *               (same Yoga code path); only row wrap-reverse is measured.
+ */
+function wrapMarginFix(yg: YogaNode): { dx: number; dy: number } {
+  const none = { dx: 0, dy: 0 };
+  const parent = yg.getParent();
+  if (parent === null) return none;
+  const wrap = parent.getFlexWrap();
+  if (wrap === Wrap.NoWrap) return none;
+  if (yg.getPositionType() === PositionType.Absolute || yg.getDisplay() === Display.None) return none;
+  const direction = parent.getFlexDirection();
+  const rowMain = direction === FlexDirection.Row || direction === FlexDirection.RowReverse;
+  // Yoga's resolveChildAlignment: auto takes the parent's align-items; baseline in a column is flex-start.
+  let align = yg.getAlignSelf() === Align.Auto ? parent.getAlignItems() : yg.getAlignSelf();
+  if (align === Align.Baseline && !rowMain) align = Align.FlexStart;
+  const lead = yg.getComputedMargin(rowMain ? Edge.Top : Edge.Left);
+  const trail = yg.getComputedMargin(rowMain ? Edge.Bottom : Edge.Right);
+  let shift = 0;
+  if (align === Align.FlexStart) {
+    // wrap-reverse flips the line after the pass, so the missing leading margin is subtracted
+    // (m2/y-wrap-margin.json, #reverse: rv-a 143, rv-b 126).
+    shift = wrap === Wrap.Wrap ? lead : -lead;
+  } else if (align === Align.Center && wrap === Wrap.Wrap) {
+    // Margin box centred: lead + (line - h - lead - trail) / 2 = Yoga's (line - h) / 2 + this.
+    shift = (lead - trail) / 2;
+  }
+  return rowMain ? { dx: 0, dy: shift } : { dx: shift, dy: 0 };
+}
+
+/**
  * Purpose:      build a Yoga tree, compute layout, hand back boxes in panel
  *               coordinates.
  * Deps/Effects: owns created Yoga nodes until returning the tree, which owns
@@ -824,8 +865,9 @@ export function layoutDocument(
       const yg = yogaOf.get(node);
       if (yg === undefined) return;
       const box = yg.getComputedLayout();
-      let left = offsetX + box.left;
-      let top = offsetY + box.top;
+      const fix = wrapMarginFix(yg);
+      let left = offsetX + box.left + fix.dx;
+      let top = offsetY + box.top + fix.dy;
       boxes.set(node.id, { left, top, width: box.width, height: box.height });
 
       const chain = parts.get(node.id);
@@ -834,8 +876,9 @@ export function layoutDocument(
       if (chain !== undefined && nodes !== undefined) {
         chain.forEach((part, index) => {
           const partBox = nodes[index]!.getComputedLayout();
+          const partFix = wrapMarginFix(nodes[index]!);
           const parentBox = part.parent === null || part.parent === undefined ? boxes.get(node.id)! : chain[part.parent]!.box;
-          part.box = { left: parentBox.left + partBox.left, top: parentBox.top + partBox.top,
+          part.box = { left: parentBox.left + partBox.left + partFix.dx, top: parentBox.top + partBox.top + partFix.dy,
             width: partBox.width, height: partBox.height };
           if (part.text === undefined && spec.fileChildrenHost !== 'owner') {
             left = part.box.left;
