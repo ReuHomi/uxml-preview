@@ -364,3 +364,43 @@ Unity 6.7 LTS: repeat the measurement, then add one row and one fixture.
 - `wrap-container-height`의 단서: 한 줄짜리 column wrap 컨테이너(폭 180px)에서 Unity는 stretch 자식을 컨테이너 폭
   180px로 늘린다(`cs-a` 178 = 180 − margin 2). yoga-layout 3.2.1은 줄의 폭(가장 넓은 자식, 2px)으로 늘리고,
   `cs-a` 높이도 20 대신 22가 된다. 크기 문제라 좌표 보정으로는 고칠 수 없다. 여러 줄일 때와 row 방향은 미측정이다.
+
+## 0.9.0 뒤 정리 (2026-12-14)
+
+### 0.9.0 안에서 닫힌 측정 항목
+
+아래는 0.9.0 작업 중 "덤프 필요"로 적었던 항목이다. 모두 6000.7.0f1 덤프가 들어왔고 테스트가 그 덤프를 읽는다.
+2026-12-14에 `main`(`1186dee`)에서 해당 테스트를 다시 실행해 통과를 확인했다.
+
+| 항목 | 덤프 | 테스트 | 상태 |
+|---|---|---|---|
+| 음수 `z-index`가 부모·조부모 배경 아래로 가는가 | `m2/zindex-neg-depth.json` | `tests/contract-090/x1-zindex-negative.test.ts` | 닫힘. 미리보기도 CSS 규칙으로 부모 배경 아래에 그린다(`f633cd9`) |
+| 명시 `z-index: 0`이 쌓임 맥락을 만드는가 | `m2/zindex-open.json` | `tests/contract-090/x1-zindex-open.test.ts` | 닫힘(`ea37687`) |
+| 읽을 수 없는 값(`align-items: bogus`) | `m2/godot-invalid-value.json` | `tests/layout/unity/m2.test.ts` (G A11) | 닫힘 |
+| 편집기 테마의 줄 간격(Jua) | `t-line-advance-jua-editor.json` | `tests/contract-090/t-line-advance-editor.test.ts` | 닫힘 |
+
+### 남은 항목
+
+- **한 줄 column wrap 컨테이너의 stretch 크기(`wrap-container-height`)** — 위 "0.9.0 Y 후속" 절의 항목이다.
+  Unity는 stretch 자식을 컨테이너 폭으로 늘리고, yoga-layout 3.2.1은 줄 폭으로 늘린다. 크기 차이이므로 좌표 보정으로 고치지 않는다.
+  여러 줄과 row 방향은 미측정이다. 다음 단계: 여러 줄·row 방향 프로브를 6000.7.0f1에서 덤프한 뒤, Yoga에 고칠 곳이 있는지 본다.
+- **위 "6.7 LTS 출시 시 재검토" 절은 0.9.0에서 처리됐다.** 기준 버전이 6.7이 되었고 등록표가 127개 이름을 담는다(0.9.0 U).
+  그 절의 문장은 당시 기록으로 그대로 둔다.
+
+### Unity LTS 지원 기간과 회귀 표
+
+Unity 공식 페이지 기준이다(2026-12-14 확인). Unity는 월만 공개하고 날짜는 공개하지 않는다.
+
+| 버전 | 공식 표기 | 출처 |
+|---|---|---|
+| 6.0 LTS (6000.0) | "supported through October 2026" — 이미 끝남 | <https://unity.com/releases/unity-6/support> |
+| 6.3 LTS (6000.3) | "two-year LTS until December 2027" | <https://unity.com/releases/unity-6/support>, <https://unity.com/releases/unity-6> |
+| 6.7 LTS (6000.7) | "two years", 2026-12-09 출시. 종료 월은 아직 공개되지 않음 | <https://unity.com/blog/unity-6.7-lts-is-now-available> |
+
+Unity Enterprise·Industry 구독자는 세 버전 모두 1년을 더 받는다. 이 미리보기는 일반 지원 기간을 기준으로 한다.
+
+- **6.3 회귀 표 제거 규칙(2026-12-14 사람 결정)** — 새 6.3 측정은 하지 않는다. Unity 6.3 LTS 일반 지원이 끝난 뒤의
+  첫 릴리스에서 6.3 회귀 표(README 회귀 행, `docs/accuracy*.md`의 6.3 절, 6.3 전용 재생 테스트)를 지운다.
+  지우기 전에 위 출처에서 실제 종료일을 다시 확인한다.
+- **6000.0.40f1 편집기 수치** — README의 편집기 테마 행은 6000.0.40f1 측정이다. 6.0 LTS 지원은 끝났다.
+  이 행을 6.7 편집기 측정으로 바꿀지, 기록으로만 둘지는 사람이 정한다.
