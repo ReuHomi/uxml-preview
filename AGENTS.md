@@ -112,7 +112,7 @@ When you widen the public API, answer these questions in the commit message.
 ## Working here
 
 - Reply in the language of the user.
-- Write rules and contributor documents in English. When you edit another document, keep its language.
+- Write documents, records and new log entries in English. Do not translate old log entries.
 - At the start, read the first two sections of `docs/progress.md` (current state, next steps).
 - At the end, update `docs/progress.md` with the procedure in `.claude/skills/devlog/SKILL.md`. Do not edit earlier decisions or log entries.
 - In a pull request from an external contributor, do not update `docs/progress.md`. The maintainer does that.
@@ -125,10 +125,10 @@ When you widen the public API, answer these questions in the commit message.
 
 | Task | Document |
 |---|---|
-| USS properties, selectors, units, 6.7 measurements | `docs/uss-reference.md` (Korean), `docs/uss-vs-css.md` |
+| USS properties, selectors, units, 6.7 measurements | `docs/uss-reference.md`, `docs/uss-vs-css.md` |
 | Writing tests, measuring Unity | `docs/verification.md` |
 | Widening the API, function headers | `docs/code-conventions.md` |
-| Structure, ownership | `docs/architecture.md` (Korean) |
+| Structure, ownership | `docs/architecture.md` |
 | Quoting accuracy numbers | `docs/accuracy.en.md` |
-| What is supported, what is postponed | `docs/supported.en.md`, `docs/backlog.md` (Korean) |
+| What is supported, what is postponed | `docs/supported.en.md`, `docs/backlog.md` |
 | Contribution steps, pull requests | `CONTRIBUTING.md` |

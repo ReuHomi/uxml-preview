@@ -1,406 +1,403 @@
 # Backlog
 
-v0.1 스코프 밖으로 밀린 것들. 지금 하지 않는다.
+Work that was moved out of the current scope. We do not do it now.
 
-형식:
+Format:
 ```
-- [Phase N] 항목 — 왜 미뤘는지 (기록일)
+- [Phase N] item: why it was postponed (date of the entry)
 ```
 
 ---
 
-> **아래 첫 절(2026-08-02 ~ 2026-08-05 기록)은 초기 이월 목록이다.** 줄마다 현재 상태를 고치지 않고 당시 문장을 그대로 둔다.
-> 몇 가지는 이후 처리됐고, 처리 기록은 이 파일 뒤쪽 절과 `docs/progress.md`에 있다. 지금 상태만 모으면:
+> **The first section below (entries from 2026-08-02 to 2026-08-05) is the early carry-over list.** We keep the original statements and do not update them line by line.
+> Some were done later. The records are in the later sections of this file and in `docs/progress.md`. The current state in one place:
 >
-> | 초기 항목 | 지금 |
+> | Early item | Now |
 > |---|---|
-> | ScrollView 지원 | **처리됨** — S1 Step 5(`docs/supported.md`의 ScrollView). 스크롤바 그리기는 아래 "0.7.0 — 컨트롤·테마" 절 1번 |
-> | TextField / Toggle / Slider | **처리됨** — 0.7.0 묶음 C·D·E (`SliderInt`·`RadioButton`·`ProgressBar`·`TextElement`·`RepeatButton`·`GroupBox`·`Box`도 0.7.0) |
-> | Foldout / DropdownField | **여전히 미지원** — 폴백으로 그리고 `unsupported-control`을 낸다 (`MinMaxSlider`도 같다) |
-> | 유니티 기본 테마의 컨트롤별 기본 여백 | **처리됨** — Button 여백은 S1 Step 2(2026-08-05), 두 테마의 전체 측정값은 0.7.0 (`src/controls/theme.ts`) |
-> | 텍스트 측정을 유니티와 맞추기 | **처리됨** — 0.6.0부터 FaceInfo 기반(`docs/accuracy.md` 텍스트 코호트), 생성기별 규칙은 0.7.0 |
-> | 위에 없는 초기 항목(Phase 8·9, 배치모드 자동 촬영, 버전별 호환성 매트릭스 등) | 이 표에서 판정하지 않았다 — 당시 문장 그대로 |
+> | ScrollView support | **Done** in S1 Step 5 (ScrollView in `docs/supported.en.md`). Drawing the scroll bars: item 1 of "Candidates for the next version (0.8)" below |
+> | TextField / Toggle / Slider | **Done** in 0.7.0, bundles C, D and E (`SliderInt`, `RadioButton`, `ProgressBar`, `TextElement`, `RepeatButton`, `GroupBox` and `Box` are also in 0.7.0) |
+> | Foldout / DropdownField | **Still not supported.** Drawn as a fallback with `unsupported-control` (`MinMaxSlider` too) |
+> | Default margins per control in Unity's default theme | **Done.** Button margins in S1 Step 2 (2026-08-05), all measured values of both themes in 0.7.0 (`src/controls/theme.ts`) |
+> | Matching text measurement to Unity | **Done.** Based on FaceInfo from 0.6.0 (text cohort in `docs/accuracy.en.md`), rules per generator in 0.7.0 |
+> | Early items not listed here (Phase 8 and 9, automatic capture in batch mode, compatibility matrix and others) | Not judged in this table. The original statements stand |
 >
-> 위 표는 색인일 뿐 근거가 아니다 — 처리 여부는 각 문서·테스트를 보고 확인한다.
+> This table is an index, not evidence. Check each document and test to confirm that something is done.
 
-- [Phase 7] ScrollView 지원 — v0.1은 컨트롤 3종 고정 (2026-08-02)
-- [Phase 7] TextField / Toggle / Slider / Foldout / DropdownField — 동일 (2026-08-02)
-- ~~[Phase 7] `<ui:Template>` / `<ui:Instance>` 전개~~ — **0.5.0에서 완료·대체됨.**
-  남은 경계와 미측정 항목은 아래 R1 목록으로 이동했다 (2026-08-25)
-- [Phase 8] 엘리먼트 선택 및 속성 편집 — 렌더링 검증 후 (2026-08-02)
-- [Phase 9] Open Design 플러그인화 — v0.1 공개 후 (2026-08-02)
-- [미정] Unity 배치모드 골든 이미지 자동 촬영 — 케이스 30개는 수동이 빠름 (2026-08-02)
-- [미정] 유니티 버전별 호환성 매트릭스 — Unity 6 계열 먼저 (2026-08-02)
-- ~~[Phase 7] 미지원 컨트롤을 일반 `VisualElement`처럼 그리기~~ — **S1 Step 1에서 완료**
-  (2026-08-05). 폴백이 기본 경로가 되도록 `resolveControl`이 `null`을 반환하지 않게 바꿨다 (2026-08-02)
-- [Phase 8] `Attribute`에 `dirty` 추가 — 속성 하나를 고치면 그 태그의 속성이 전부
-  재생성되어 여러 줄 속성이 접힌다. 자식에 쓴 간격 슬라이스를 속성에도 적용하면 된다 (2026-08-02)
-- [Phase 8] 간격을 형제로 승격 — `childrenDirty`가 켜지면 자식 사이 주석이 사라진다.
-  구조 변경이라 편집 UI와 함께 설계한다 (2026-08-02)
-- ~~[Phase 6+] `Button` 골든 케이스 추가~~ — **케이스 6개 작성됨 (S1 Step 2, 2026-08-05).**
-  남은 것은 유니티 대조다. `pnpm golden:emit` 후 `tools/UxmlLayoutDump.cs`를 돌리면
-  `UNMEASURED against Unity` 목록에서 5개가 빠진다 (2026-08-02)
-- [S1 Step 6] **유니티 기본 테마 USS의 컨트롤별 기본 여백** — `Button` 케이스가 대조되면
-  가장 먼저 터질 후보다. 유니티는 테마 USS로 `Button`에 기본 `margin`/`padding`/`border`를
-  주는데 이 렌더러는 아무것도 주지 않는다. 근거는 `needle-mirror/com.unity.ui` (2026-08-05)
-- ~~[Phase 6+] 시각 속성 대조 — `pixelmatch`·`pngjs`~~ — **자동 픽셀 diff는 하지 않기로 했다**
-  (2026-08-05 결정 기록). 대신 CSS 선언 골든(`tests/render/visual.test.ts`, S1 Step 2 완료) +
-  Step 6의 1회 육안 대조 기록. `pixelmatch`·`pngjs`는 devDeps에 남아 있으나 미사용 (2026-08-02)
-- [미정] 텍스트 측정을 유니티와 맞추기 — 행 높이 `font-size * 1.2`는 추측이다.
-  유니티 폰트 에셋의 메트릭을 알아야 하고, 그건 케이스 세트와 다른 종류의 작업이다 (2026-08-02)
-- [Phase 7] `VAR_PATTERN`을 괄호 짝맞춤 스캐너로 교체 — fallback 그룹이 `[^)]*`라
-  `var(--a, var(--b))`를 한 번에 못 읽는다. 치환 루프가 두 바퀴 돌면서 결과적으로
-  맞고 테스트로 고정해뒀지만, **맞는 이유가 패턴이 옳아서가 아니다** (2026-08-03)
-- [Phase 8] 상속 `StyleOrigin`이 깊이만큼 중첩된다 (`inherited → inherited → …`).
-  동작에는 문제가 없고, 편집 UI에서 출처 체인을 거슬러 올라갈 때 성가시다.
-  최종 출처를 평탄화해 함께 들고 있는 편이 낫다 (2026-08-03)
-- [S1 이후] 대표 화면이 **줄바꿈 경계에 앉아 있다** — 슬롯 92px가 뷰포트 안쪽 371px에
-  4개(368px) 들어가서 여유가 3px뿐이다. 캔버스나 스크롤바 폭이 4px만 달라도 4+2가
-  3+3으로 바뀐다. 좌표 대조는 덤프가 하므로 문제없지만 **시각 대조용으로는 부서지기
-  쉽다.** 슬롯 폭을 줄이거나 패널을 넓혀 여유를 두는 편이 낫다 (2026-08-06)
-- [S1 이후] 기존 유니티 기준값이 **중복 키를 가진 채 저장돼 있다** — 덤퍼에 접미사
-  규약을 넣기 전에 뜬 것이라 `unity-dragger` 등 스크롤바 파트 7종이 두 번씩 나오고
-  `JSON.parse`가 마지막(가로, 0×0)만 남긴다. 비교에서는 `NOT_REPRODUCED`라 영향이
-  없지만, **실제로 이걸 세로 스크롤바가 숨겨진 것으로 오독한 적이 있다.**
-  다음 덤프 라운드에서 깨끗하게 다시 받는다 (2026-08-06)
-- [S2] `<Style src>`를 **직렬화 쪽에서도** 쓴다 — 읽기는 지원됐으므로, 생성한 파일에
-  써넣으면 산출물이 자기완결이 된다. 없으면 유니티 개발자가 UI Builder로 열었을 때
-  스타일 없는 화면을 보게 된다 (2026-08-06)
-- [S1 직후] **상태 규칙이 명시도를 이긴다** — 대표 화면 픽셀 측정으로 확인됐다.
-  유니티는 `Button:disabled`(0,1,1)를 `#DropButton`(1,0,0)보다 우선한다. CSS라면
-  ID가 이긴다. 우리 캐스케이드에는 이 축이 없어서 비활성 버튼이 활성과 똑같이 보인다.
-  **규칙의 범위를 모른다** — 인라인까지 이기는지, 상태끼리는 어떻게 되는지.
-  `state-vs-id`·`state-vs-inline` 케이스가 좌표로 판정한다 (2026-08-06)
-- [S1 직후] **중첩 비활성의 불투명도가 곱해진다** — 유니티는 비활성 요소를
-  `opacity: 0.5`로 그린다(대표 화면 픽셀 측정: 배경 3채널 정확 일치). 그런데
-  `enabled="false"`는 하위 트리 전체를 `:disabled`로 만들므로 우리 테마 규칙이
-  각 층에 걸리고 CSS가 곱해서 0.25가 된다. **유니티는 한 번만 흐리게 할 것이 거의
-  확실하지만 측정하지 않았다.** 고치는 방법에 선택지가 있어(선언한 요소에만 걸기 /
-  상속된 것은 억제) 근거 없이 고르지 않았다. 불투명도는 좌표 덤프에 안 나오므로
-  중첩 케이스 스크린샷이 필요하다. `visual-nested-disabled`가 현재 값을 고정해둔다 (2026-08-06)
+- [Phase 7] ScrollView support: v0.1 is fixed at three controls (2026-08-02)
+- [Phase 7] TextField / Toggle / Slider / Foldout / DropdownField: same reason (2026-08-02)
+- ~~[Phase 7] Expand `<ui:Template>` / `<ui:Instance>`~~ **Done and replaced in 0.5.0.**
+  The remaining limits and unmeasured items moved to the R1 list below (2026-08-25)
+- [Phase 8] Select elements and edit attributes: after rendering is verified (2026-08-02)
+- [Phase 9] Turn it into an Open Design plugin: after v0.1 is public (2026-08-02)
+- [Undecided] Capture golden images automatically in Unity batch mode: for 30 cases, by hand is faster (2026-08-02)
+- [Undecided] Compatibility matrix per Unity version: the Unity 6 line first (2026-08-02)
+- ~~[Phase 7] Draw unsupported controls like a plain `VisualElement`~~ **Done in S1 Step 1**
+  (2026-08-05). `resolveControl` no longer returns `null`, so the fallback is the default path (2026-08-02)
+- [Phase 8] Add `dirty` to `Attribute`: changing one attribute regenerates all attributes of the tag, and
+  attributes on several lines collapse into one. The gap slices used for children can be applied to attributes too (2026-08-02)
+- [Phase 8] Promote gaps to siblings: when `childrenDirty` is set, comments between children disappear.
+  This changes the structure, so design it together with the editing UI (2026-08-02)
+- ~~[Phase 6+] Add golden cases for `Button`~~ **6 cases written (S1 Step 2, 2026-08-05).**
+  The comparison with Unity remains. Run `pnpm golden:emit` and then `tools/UxmlLayoutDump.cs`, and 5 cases leave
+  the `UNMEASURED against Unity` list (2026-08-02)
+- [S1 Step 6] **Default margins per control in Unity's default theme USS**: the most likely thing to fail first when the `Button`
+  cases are compared. Unity's theme USS gives `Button` a default `margin`/`padding`/`border`, and
+  this renderer gives nothing. The evidence is `needle-mirror/com.unity.ui` (2026-08-05)
+- ~~[Phase 6+] Compare visual properties with `pixelmatch` and `pngjs`~~ **We decided against automatic pixel diffs**
+  (decision log, 2026-08-05). Instead there are CSS declaration goldens (`tests/render/visual.test.ts`, done in S1 Step 2) and
+  the record of one visual comparison in Step 6. `pixelmatch` and `pngjs` are still in devDeps but unused (2026-08-02)
+- [Undecided] Match text measurement to Unity: the line height `font-size * 1.2` is a guess.
+  It needs the metrics of Unity's font asset, which is a different kind of work from the case set (2026-08-02)
+- [Phase 7] Replace `VAR_PATTERN` with a scanner that matches parentheses: the fallback group is `[^)]*`, so it cannot read
+  `var(--a, var(--b))` in one pass. The substitution loop runs twice, the result is right and a test pins it,
+  but **it is not right because the pattern is right** (2026-08-03)
+- [Phase 8] An inherited `StyleOrigin` nests as deep as the inheritance (`inherited → inherited → …`).
+  The behavior is fine, but it is awkward when the editing UI walks back along the origin chain.
+  It would be better to carry the final origin flattened as well (2026-08-03)
+- [After S1] The representative screen **sits on a wrapping boundary**: four 92px slots (368px) fit into 371px inside the viewport, so
+  only 3px are left. If the canvas or the scroll bar differs by 4px, 4+2 becomes 3+3. The dump compares coordinates, so that is fine,
+  but **the screen is fragile for visual comparison.** Make the slots narrower or the panel wider to leave room (2026-08-06)
+- [After S1] The existing Unity reference values **are stored with duplicate keys**: they were dumped before the dumper had
+  its suffix rule, so the 7 scroll bar parts such as `unity-dragger` appear twice, and `JSON.parse` keeps only the last one
+  (horizontal, 0×0). The comparison treats them as `NOT_REPRODUCED`, so there is no effect,
+  but **we once misread this as a hidden vertical scroll bar.** Dump them again cleanly in the next round (2026-08-06)
+- [S2] Write `<Style src>` **in the serializer too**: reading is supported, so if we write it into generated files,
+  the output becomes self-contained. Without it, a Unity developer who opens the file in UI Builder sees
+  a screen without styles (2026-08-06)
+- [Right after S1] **A state rule beats specificity**: confirmed by measuring pixels of the representative screen.
+  Unity prefers `Button:disabled` (0,1,1) over `#DropButton` (1,0,0). In CSS the ID wins.
+  Our cascade does not have this axis, so a disabled button looks exactly like an enabled one.
+  **We do not know the extent of the rule**: does it beat inline styles, and what happens between states?
+  The cases `state-vs-id` and `state-vs-inline` decide this with coordinates (2026-08-06)
+- [Right after S1] **The opacity of nested disabled elements multiplies**: Unity draws a disabled element with
+  `opacity: 0.5` (pixel measurement of the representative screen: all 3 background channels match exactly). But
+  `enabled="false"` puts the whole subtree in `:disabled`, so our theme rule applies at each level and CSS multiplies it to 0.25.
+  **Unity almost certainly dims only once, but we did not measure it.** There is more than one way to fix it
+  (apply it only to the element that declares it, or suppress the inherited one), so we did not choose without evidence.
+  Opacity does not appear in a coordinate dump, so this needs a screenshot of a nested case. `visual-nested-disabled` pins the current value (2026-08-06)
 
-## 0.5.0 R1 — Template / Instance 후속 항목
+## 0.5.0 R1: Template / Instance follow-ups
 
-0.5.0에서 고치지 않고, 근거와 함께 다음 트랙으로 이월한다.
+Not fixed in 0.5.0. Carried over to the next track with the evidence.
 
-- [R1 / MINOR] `unsupported-control`에 `sourceDocument` 없음 — 여러 문서가 전개된
-  트리에서 어느 파일의 `Toggle`인지 찾을 수 없다. 클론 노드에는 이미 provenance가
-  있으므로 진단에도 전달한다 (2026-08-25).
-- [R1 / MINOR] sibling prefetch 상한 16 vs 코어 깊이 32 — 16단을 넘는 URL은
-  `unresolved`에도 남지 않아 파일 미발견으로 위장할 수 있다. 실무 템플릿에서는
-  드물지만 상한을 맞춘다 (2026-08-25).
-- [R1 / MINOR] `WarningKindMap<T>` 소비자 부재 — sibling은 `switch` + `assertNever`로
-  exhaustive하지만 다른 소비자가 맵을 사용하지 않으면 17번째 진단이 조용히 빠질 수
-  있다. 실제 소비자 채택을 추가한다 (2026-08-25).
-- [R1 / NOTE · 중요] C7 동률 명시도에서 부모 시트와 템플릿 시트의 우선순위 —
-  현재 `styleRoots` 뒤에 템플릿 시트를 붙여 템플릿이 이긴다. G3-6에서만 Unity와
-  일치했고 동률 규칙은 미측정이다. 좌표가 아니라 색·패딩이 조용히 뒤집힐 수 있다
+- [R1 / MINOR] `unsupported-control` has no `sourceDocument`: in a tree expanded from several documents, you cannot tell
+  which file a `Toggle` came from. Cloned nodes already have provenance, so pass it to the diagnostics
+  too (2026-08-25).
+- [R1 / MINOR] The sibling prefetch limit is 16, the core depth is 32: a URL deeper than 16 levels is not even in
+  `unresolved`, so it can look like a file that was not found. This is rare in real templates, but the limits
+  should match (2026-08-25).
+- [R1 / MINOR] `WarningKindMap<T>` has no consumer: the sibling is exhaustive with `switch` + `assertNever`, but
+  if other consumers do not use the map, the 17th diagnostic can go missing silently. Get a real
+  consumer to adopt it (2026-08-25).
+- [R1 / NOTE, important] C7, priority between the parent sheet and the template sheet at equal specificity:
+  the template sheet is appended after `styleRoots`, so the template wins. It matched Unity only in G3-6, and
+  the rule for ties is unmeasured. Colors and padding, not coordinates, can flip silently
   (2026-08-25).
-- [R1 / MINOR] 순환 정체성이 `(name, src 철자, from)` — `a.uxml`과 `./a.uxml`이
-  달라 한 바퀴 더 돌 수 있다. 깊이 32의 유계 fail-closed는 유지된다 (2026-08-25).
-- [R1 / NOTE] `collectDependencies`가 루트 직계 `<Template>`만 수집 — 중첩된
-  VisualElement 안의 선언은 `[]`가 된다. Unity 관행상 선언이 루트에 있어 실무 타격은
-  작지만, 문서화·추후 확장이 필요하다 (2026-08-25).
-- [R1 / NOTE] 템플릿 파일 rename 후 새 경로 미감시 — VS Code 실기에서 rename만
-  하면 기존 `src`는 unresolved로 남았다. 엔트리의 `src`를 새 이름으로 고치면 즉시
-  다시 그리고, 그 뒤 새 템플릿 파일 수정도 감시했다 (2026-08-25).
-- [R1 / 중요] 외부 14개 표본에 템플릿이 사실상 없음 — `<ui:Template>`을 쓰는 문서는
-  1개뿐이다. 외부 표본의 템플릿 기능 검증 근거가 거의 없으므로 다음 트랙에서
-  실제 템플릿 화면 표본을 추가한다 (2026-08-25).
-- [R1 / 중요] 레지스트리 패키지의 template `src` 해석 —
-  `Library/PackageCache`에만 있는 입력은 프리뷰에서 `template-src-unresolved`와
-  `package-path-not-searched`로 실패함을 확인했다. 같은 입력의 Unity 동작은
-  미측정이며 X3의 남은 절반이다 (2026-08-25).
-- [R1 / NOTE] 1차 반례 27개 중 24개를 정규 코어 회귀망으로 승격하지 않았다 —
-  `review/g3-adversarial`을 참조한다. 디스크 CRLF 스캔은 아직 어디서도 자동화하지
-  않는다. 외부 14개 byte roundtrip은 현재 sibling 재관찰 테스트에만 있으며,
-  나머지 반례와 함께 장기 회귀망으로 옮길지 다음 트랙에서 결정한다 (2026-08-25).
+- [R1 / MINOR] The identity used to detect cycles is `(name, spelling of src, from)`: `a.uxml` and `./a.uxml` differ,
+  so the cycle can run once more. The bounded fail-closed at depth 32 still holds (2026-08-25).
+- [R1 / NOTE] `collectDependencies` collects only `<Template>` elements directly under the root: a declaration inside a
+  nested VisualElement gives `[]`. By Unity convention the declarations are at the root, so the practical effect is
+  small, but it needs documentation and a later extension (2026-08-25).
+- [R1 / NOTE] After a template file is renamed, the new path is not watched: in a real VS Code, a rename alone left the
+  existing `src` unresolved. After `src` in the entry file was changed to the new name, it was drawn again at once, and
+  later edits to the new template file were watched too (2026-08-25).
+- [R1 / important] The 14 external samples contain almost no templates: only 1 document uses `<ui:Template>`.
+  There is almost no evidence for the template feature from external samples, so add samples of real
+  template screens in the next track (2026-08-25).
+- [R1 / important] Resolving the template `src` of a registry package:
+  we confirmed that input that exists only in `Library/PackageCache` fails in the preview with `template-src-unresolved` and
+  `package-path-not-searched`. What Unity does with the same input is
+  unmeasured. This is the remaining half of X3 (2026-08-25).
+- [R1 / NOTE] 24 of the 27 counterexamples from the first round were not promoted to the regular core regression tests:
+  see `review/g3-adversarial`. The scan for CRLF on disk is not automated anywhere yet.
+  The byte round trip of the 14 external files exists only in the re-observation test of the sibling.
+  Decide in the next track whether to move it into the long-term regression tests with the other counterexamples (2026-08-25).
 
-## 0.6.0 — 0.5.1이 넘긴 항목
+## 0.6.0: items that 0.5.1 handed over
 
-> **2026-10-16, 0.6.0에서 처리(release/0.6.0):** `:enabled` 자동 적용, `states` 키 경고 3종, 값 수준
-> 판정(`hsl()`·`cubic-bezier()`·`space-evenly`·`opacity %`·`inherit`·`linear-gradient()`; `cursor` 값은 아님),
-> `letter-spacing`/`word-spacing` 측정, 선언 단위 경고의 요소 목록(`nodes`), 6.3 LTS 측정 문항 중
-> 텍스트·효과 계열(등록표 `inferred` 해제). 남은 것: `unsupported-unit` 종류(여전히 발생 지점 없음),
-> `background-position-x/-y` 그리기, `-unity-font` 단독 측정, `transition`/6.6 전용 속성, `white-space` 값.
-> 아래 원문은 기록으로 남긴다.
+> **2026-10-16, handled in 0.6.0 (release/0.6.0):** automatic `:enabled`, the 3 warnings for `states` keys, the findings for
+> values (`hsl()`, `cubic-bezier()`, `space-evenly`, `opacity %`, `inherit`, `linear-gradient()`; not the `cursor` values), the
+> measurement of `letter-spacing`/`word-spacing`, the element list (`nodes`) of declaration warnings, and the text and effect
+> questions of the 6.3 LTS measurement (`inferred` removed in the registry). Remaining: the `unsupported-unit` kind (still never raised),
+> drawing `background-position-x/-y`, measuring `-unity-font` alone, `transition` and the 6.6-only properties, and the `white-space` values.
+> The original text below stays as a record.
 >
-> **2026-10-16, 적대적 검증에서 남긴 것:**
-> - 사용자 폰트의 글자 범위 확인 — 0.6.0은 기본 폰트(Inter)의 한글·한자·가나만 경고한다. 사용자 폰트에
->   없는 글자는 Unity가 대체 폰트로 그리지만 이 미리보기는 모른다. **측정된 영향(2026-10-20):** 대체 글꼴 글자가
->   마지막 줄 첫 글자이면 Unity 런타임 상자가 2px 짧다(텍스트 코호트 `noto-jp-zh-20-w60`, Noto Sans JP에 없는 `张`,
->   프로브 13개 `tests/text-cohort/fallback-zh/`). 글자 범위를 알면 경고하거나 그 줄의 수치를 바꿀 수 있다
-> - 중첩 비활성의 투명도 — **0.7.0(컨트롤·테마)으로 옮겼다**, 아래 0.7.0 절
-> - Label `flex-shrink: 0` — 0.7.0 절로 옮겼다
-> - 공백 접기 — 6.3은 연속 공백을 접고 앞 공백을 버린다(`spaces.json`). 6000.0은 접지 않는다. 미리보기는 6.3을 따른다.
->   `pre-wrap`은 `pre`처럼 공백을 둔다(`spaces-prewrap.json`, 측정 후 측정기 수정). 끝 공백은 미측정
-> - `white-space: pre`의 줄바꿈 — **측정됨**(`te-wrap.json`, 두 버전): Unity는 `pre`도 폭에 맞춰 줄을 바꾼다
->   (60px 상자에서 `normal`·`pre`·`pre-wrap` 모두 두 줄, `nowrap`만 한 줄). 미리보기는 측정·그리기 모두 CSS처럼
->   `pre`를 줄바꿈하지 않는다 — 둘은 서로 맞지만 Unity와 다르다. 고치면 측정과 그리기를 함께 바꿔야 한다
+> **2026-10-16, left over from the adversarial review:**
+> - Checking the character range of user fonts: 0.6.0 warns only about Hangul, Han and Kana in the default font (Inter). Unity draws a character that
+>   is missing from a user font with a fallback font, but this preview does not know that. **Measured effect (2026-10-20):** when a fallback glyph is
+>   the first character of the last line, the box in the Unity runtime is 2px shorter (text cohort `noto-jp-zh-20-w60`, `张` is missing from Noto Sans JP,
+>   13 probes in `tests/text-cohort/fallback-zh/`). If we knew the character range, we could warn or change the numbers for that line
+> - Opacity of nested disabled elements: **moved to 0.7.0 (controls and themes)**, see the 0.7.0 section below
+> - Label `flex-shrink: 0`: moved to the 0.7.0 section
+> - Collapsing spaces: 6.3 collapses runs of spaces and drops leading spaces (`spaces.json`). 6000.0 does not collapse. The preview follows 6.3.
+>   `pre-wrap` keeps spaces like `pre` (`spaces-prewrap.json`, the measuring code was fixed after the measurement). Trailing spaces are unmeasured
+> - Wrapping of `white-space: pre`: **measured** (`te-wrap.json`, both versions): Unity wraps `pre` to the width too
+>   (in a 60px box, `normal`, `pre` and `pre-wrap` all give two lines, and only `nowrap` gives one). The preview does not wrap `pre`, as in CSS, both when it
+>   measures and when it draws. The two agree with each other but differ from Unity. A fix has to change measuring and drawing together
 
-0.5.1의 원칙은 "그려지는 결과는 바꾸지 않고, 말하지 않던 것을 말하게 한다"였다.
-아래는 그 범위를 넘거나 값 수준 판정이 필요해서 넘긴 것이다 (2026-10-13).
+The principle of 0.5.1 was "do not change what is drawn, but say what was not said before".
+The items below go beyond that or need a decision about values, so they were handed over (2026-10-13).
 
-- [0.6.0] `:enabled` 자동 적용 — Unity 문서상 활성 요소는 모두 `:enabled`인데,
-  지금은 `states`로 넘겨야만 켜진다. 켜면 `:enabled` 규칙을 쓴 화면의 그림이 바뀐다
-- [0.6.0] `states` 키가 아무 요소에도 매칭되지 않거나 키 안에 상태 의사 클래스가
-  있을 때 경고. `states` 값에 `USS_STATES` 밖의 이름이 있을 때 경고
-- [0.6.0] `unsupported-unit` — `WarningKind`에 있지만 발생 지점이 없다. 단위 문제는
-  `unsupported-property`로 나간다. 쓸지, 문서상 폐기할지 결정
-- [0.6.0] 값 수준 판정 — `hsl()`, `cubic-bezier()`, `justify-content: space-evenly`,
-  `linear-gradient()`(Unity 6.x 지원 여부 미확인; 0.5.1은 `not-uss`로 보고),
-  `opacity: 50%`, `inherit` 키워드, USS 전용 `cursor` 값(`link`, `resource()`)이
-  브라우저에서 조용히 버려지는 것
-- [0.6.0] `letter-spacing`/`word-spacing`이 그려지지만 글자 측정에 들어가지 않음
-- [0.6.0] `background-position-x/-y` 그리기, scale-mode와 `background-*`를 함께 쓸 때
-  어느 쪽이 이기는지 — 육안 대조 필요 (docs/visual-check.md)
-- [0.6.0] **선언 단위 경고가 영향받는 요소를 잃었다.** 0.5.0 대비 차등 검사
-  (`tests/regression/warning-diff.test.ts`)에서 병합된 776건 중 515건은 0.5.1 경고가
-  요소를 하나도 가리키지 않고(규칙 선언 경고는 `at`만 있음), 261건은 첫 요소 하나만
-  가리킨다(값 수준 경고를 선언당 하나로 합칠 때). 소비자가 "어떤 요소가 영향을 받는가"를
-  알 수 없다. 후보: `Warning`에 `nodes?: NodeId[]`를 더하거나, 요소별 조회 API
+- [0.6.0] Apply `:enabled` automatically: in the Unity documentation every enabled element is `:enabled`, but
+  now it is on only when it is passed in `states`. Turning it on changes the picture of screens that use `:enabled` rules
+- [0.6.0] Warn when a `states` key matches no element or contains a state pseudo-class. Warn when a `states` value
+  has a name outside `USS_STATES`
+- [0.6.0] `unsupported-unit`: it is in `WarningKind`, but nothing raises it. Unit problems come out as
+  `unsupported-property`. Decide whether to use it or to retire it in the documentation
+- [0.6.0] Findings for values: `hsl()`, `cubic-bezier()`, `justify-content: space-evenly`,
+  `linear-gradient()` (support in Unity 6.x not confirmed; 0.5.1 reports it as `not-uss`),
+  `opacity: 50%`, the `inherit` keyword, and the USS-only `cursor` values (`link`, `resource()`) that the browser
+  drops silently
+- [0.6.0] `letter-spacing`/`word-spacing` are drawn but not included in text measurement
+- [0.6.0] Draw `background-position-x/-y`, and find out which side wins when scale-mode and `background-*` are used
+  together. Needs a visual comparison (docs/visual-check.md)
+- [0.6.0] **Warnings per declaration lost the affected elements.** In a differential check against 0.5.0
+  (`tests/regression/warning-diff.test.ts`), of 776 merged warnings, 515 name no element at all in 0.5.1
+  (a rule declaration warning has only `at`), and 261 name only the first element
+  (when warnings about values are merged into one per declaration). A consumer cannot tell which elements are affected.
+  Candidates: add `nodes?: NodeId[]` to `Warning`, or an API to query per element
 
-- [0.6.0] **6.3 LTS 코호트 측정 문항 — 등록표 `unity` 열의 추론 판정 28개 전부.**
-  `inferred: true`인 행은 문서나 측정이 아니라 추론이다. 6.3 LTS 덤프로 판정하고, 판정이 끝난
-  행은 `inferred`를 내린다. 텍스트 측정 계열이 가장 급하다 — `affectsLayout`이 좌표 신뢰
-  여부를 소비자에게 알리는 근거이기 때문이다.
-  - 텍스트 측정 (layout 판정): `letter-spacing`, `word-spacing`, `white-space`,
+- [0.6.0] **Questions for the 6.3 LTS measurement: all 28 inferred judgements in the `unity` column of the registry.**
+  A row with `inferred: true` is an inference, not documentation or a measurement. Decide them with a 6.3 LTS dump, and remove `inferred`
+  from each decided row. The text measurement group is the most urgent, because `affectsLayout` tells consumers whether they can
+  trust the coordinates.
+  - Text measurement (judged as layout): `letter-spacing`, `word-spacing`, `white-space`,
     `-unity-font`, `-unity-font-definition`, `-unity-font-style`, `-unity-paragraph-spacing`,
-    `-unity-text-generator` — 자동 크기 Label의 너비·높이가 값에 따라 바뀌는지
-  - 텍스트 (paint 판정): `-unity-text-auto-size`(상자가 아니라 글자가 맞춰지는지),
-    `text-overflow`, `-unity-text-overflow-position`(말줄임이 상자 크기를 바꾸지 않는지),
+    `-unity-text-generator`: do the width and height of an auto-sized Label change with the value?
+  - Text (judged as paint): `-unity-text-auto-size` (does the text adapt, not the box?),
+    `text-overflow`, `-unity-text-overflow-position` (does the ellipsis leave the box size unchanged?),
     `-unity-editor-text-rendering-mode`, `text-shadow`, `-unity-text-outline`,
     `-unity-text-outline-color`, `-unity-text-outline-width`
-  - 클리핑·효과 (paint 판정): `overflow`, `-unity-overflow-clip-box`, `filter`(6.3+),
-    `backdrop-filter`(6.6+, 6.3 LTS에는 없음 — 6.6 이상에서만), `-unity-material`(6.3+)
-  - 시간 (none 판정, 정지 프레임 기준): `transition`, `transition-delay`,
+  - Clipping and effects (judged as paint): `overflow`, `-unity-overflow-clip-box`, `filter` (6.3+),
+    `backdrop-filter` (6.6+, not in 6.3 LTS; only in 6.6 or later), `-unity-material` (6.3+)
+  - Time (judged as none, for a still frame): `transition`, `transition-delay`,
     `transition-duration`, `transition-property`, `transition-timing-function`,
-    `animation-play-state`(6.6+), `-unity-animation-clip`(6.6+)
+    `animation-play-state` (6.6+), `-unity-animation-clip` (6.6+)
 
-## 다음 버전(0.8) 후보 — 순서대로
+## Candidates for the next version (0.8), in order
 
-0. **기본 글꼴 동봉** — Unity 기본 글꼴(Inter, 공개 라이선스 — 런타임 NotInter와 FaceInfo가 같다)을 미리보기에 넣어, 글꼴을 넘기지 않아도 Unity 글자 폭으로 재게 한다. 라이선스 확인 포함. 근거: 재검증 R3-C4·R1(브라우저 기본 글꼴은 글자 폭이 몇 px 다르고 줄 수가 달라진다). 2026-10-21 사람 결정
-   - **어느 공식 릴리스인가 — 측정됨(2026-11-18, 동봉은 하지 않음).** `EDITOR_DEFAULT_FACE_INFO`(`src/render/measure.ts`)는
-     pointSize 90 · ascent 87.1875 · descent -21.73295 · lineHeight 108.9205. Inter v4.1은 -21.7089844 · 108.896484로 다르다(픽스처).
-     rsms/inter 공식 릴리스 zip의 Regular TTF를 픽스처와 같은 절차(`tests/unity-project/font-assets/FontProbe.cs`, 새 빈 프로젝트,
-     `Assets/Create/Text Core/Font Asset/SDF` 기본 설정, 새 프로세스에서 `faceInfo`를 `ToString("R")`)로 6000.3.25f1에서 쟀다.
+0. **Ship the default font**: include Unity's default font (Inter, an open license; it has the same FaceInfo as NotInter in the runtime) in the preview, so that text is measured with Unity's glyph widths even when no font is passed. This includes checking the license. Evidence: re-check R3-C4 and R1 (the default font of the browser differs by a few px in glyph width, and the number of lines changes). Owner decision, 2026-10-21
+   - **Which official release is it? Measured (2026-11-18; not shipped yet).** `EDITOR_DEFAULT_FACE_INFO` (`src/render/measure.ts`) is
+     pointSize 90, ascent 87.1875, descent -21.73295, lineHeight 108.9205. Inter v4.1 differs: -21.7089844 and 108.896484 (fixture).
+     We measured the Regular TTF from the official rsms/inter release zips on 6000.3.25f1, with the same procedure as the fixtures (`tests/unity-project/font-assets/FontProbe.cs`, a new empty project,
+     the defaults of `Assets/Create/Text Core/Font Asset/SDF`, and `faceInfo` as `ToString("R")` in a new process).
 
-     | 릴리스 | 잰 TTF(zip 안 경로) | ascentLine | descentLine | lineHeight | 기본값과 | Regular woff2(zip 안 경로, 바이트) |
+     | Release | Measured TTF (path in the zip) | ascentLine | descentLine | lineHeight | Compared with the default | Regular woff2 (path in the zip, bytes) |
      |---|---|---|---|---|---|---|
-     | v3.0 | `Inter UI (TTF)/Inter-UI-Regular.ttf` | 86.5482941 | -21.09375 | 107.642044 | 다름 | `Inter UI (web)/…woff2` 88,268 |
-     | v3.5 | `Inter (TTF)/Inter-Regular.ttf` | 87.1875 | -21.732954 | 108.920456 | 같음 | `Inter (web)/…woff2` 88,816 |
-     | v3.9 | `Inter (TTF)/Inter-Regular.ttf` | 87.1875 | -21.732954 | 108.920456 | 같음 | `Inter (web)/…woff2` 92,560 |
-     | v3.10 | `Inter (TTF)/Inter-Regular.ttf` | 87.1875 | -21.732954 | 108.920456 | 같음 | `Inter (web)/…woff2` 92,704 |
-     | v3.15 | `Inter Hinted for Windows/Desktop/Inter-Regular.ttf` | 87.1875 | -21.732954 | 108.920456 | 같음 | `Inter Web/…woff2` 98,804 |
-     | v3.19 | `Inter Hinted for Windows/Desktop/Inter-Regular.ttf` | 87.1875 | -21.732954 | 108.920456 | 같음 | `Inter Web/…woff2` 98,868 |
+     | v3.0 | `Inter UI (TTF)/Inter-UI-Regular.ttf` | 86.5482941 | -21.09375 | 107.642044 | differs | `Inter UI (web)/…woff2` 88,268 |
+     | v3.5 | `Inter (TTF)/Inter-Regular.ttf` | 87.1875 | -21.732954 | 108.920456 | same | `Inter (web)/…woff2` 88,816 |
+     | v3.9 | `Inter (TTF)/Inter-Regular.ttf` | 87.1875 | -21.732954 | 108.920456 | same | `Inter (web)/…woff2` 92,560 |
+     | v3.10 | `Inter (TTF)/Inter-Regular.ttf` | 87.1875 | -21.732954 | 108.920456 | same | `Inter (web)/…woff2` 92,704 |
+     | v3.15 | `Inter Hinted for Windows/Desktop/Inter-Regular.ttf` | 87.1875 | -21.732954 | 108.920456 | same | `Inter Web/…woff2` 98,804 |
+     | v3.19 | `Inter Hinted for Windows/Desktop/Inter-Regular.ttf` | 87.1875 | -21.732954 | 108.920456 | same | `Inter Web/…woff2` 98,868 |
 
-     pointSize는 모두 90. "같음"은 기본값이 적힌 유효숫자 7자리에서 같다는 뜻이다(-21.732954 → -21.73295, 108.920456 → 108.9205).
-     상수는 반올림된 글자에서 읽은 값이라 float32 비트까지 같지는 않다(`Math.fround(-21.73295) ≠ Math.fround(-21.732954)`) — 동봉할 때
-     상수를 R 값으로 바꿀지 정한다. 3.x는 em이 2816이고 ascender 2728 · descender -680 · 줄 간격 0이면 이 값이 나온다.
-     **동봉 후보는 v3.19**(마지막 3.x, Regular woff2 98,868 B). 재지 않은 릴리스: v3.1–v3.4, v3.6–v3.8, v3.11–v3.14, v3.16–v3.18.
-     v3.15·v3.19는 힌팅된 Windows TTF를 쟀고 woff2는 힌팅 없는 웹 파일이다(수직 지표가 같다고 가정 — 동봉 전에 woff2로 다시 잰다).
-     6000.0.40f1에서는 재지 않았다.
+     pointSize is 90 in all of them. "Same" means equal in the 7 significant digits in which the default is written (-21.732954 → -21.73295, 108.920456 → 108.9205).
+     The constant was read from rounded text, so it is not equal down to the float32 bits (`Math.fround(-21.73295) ≠ Math.fround(-21.732954)`). When the font is shipped,
+     decide whether to change the constant to the R value. In 3.x the em is 2816, and ascender 2728, descender -680 and line gap 0 give these values.
+     **The candidate to ship is v3.19** (the last 3.x, Regular woff2 98,868 B). Releases not measured: v3.1–v3.4, v3.6–v3.8, v3.11–v3.14, v3.16–v3.18.
+     For v3.15 and v3.19 we measured the hinted Windows TTF, while the woff2 is the web file without hinting (we assume that the vertical metrics are the same; measure again with the woff2 before shipping).
+     Not measured on 6000.0.40f1.
 
-0. **실제 측정기 층** — 컨트롤 프로브 전체를 기본 측정기 + Unity 글꼴로 다시 돌려 덤프와 비교하는 테스트 층(`tests/text-cohort/measure-real.mjs`의 확장). 측정 흉내 함수로는 C1·R1-W를 못 잡았다. 2026-10-21 사람 결정
+0. **A test layer with the real measurer**: a test layer that runs all control probes again with the default measurer and the Unity font, and compares them with the dumps (an extension of `tests/text-cohort/measure-real.mjs`). The fake measuring functions did not catch C1 and R1-W. Owner decision, 2026-10-21
 
-1. **ScrollView 스크롤바 그리기** — 0.7.0은 폭만 확보하고 그리지 않는다(알려진 차이, `docs/supported.md`·`docs/accuracy.md`).
-   Unity는 `unity-scroller` 아래에 반복 버튼 둘과 Slider를 만든다(`a2-scrollview` 덤프). 만들면 클래스 테스트의 제외
-   (`tests/contract-070/classes.test.ts` 머리말)와 골든의 `NOT_REPRODUCED`를 함께 걷어낸다. 넘칠 때만 보이는 조건부 표시가
-   먼저 측정돼 있다(`accuracy.md` ScrollView 절). 2026-10-18 사람 결정
+1. **Draw the ScrollView scroll bars**: 0.7.0 only reserves the width and does not draw them (a known difference, `docs/supported.en.md`, `docs/accuracy.en.md`).
+   Unity creates two repeat buttons and a Slider under `unity-scroller` (the `a2-scrollview` dump). When we build them, remove the exclusion in the class test
+   (header of `tests/contract-070/classes.test.ts`) and `NOT_REPRODUCED` in the goldens together. The condition that shows them only on overflow
+   is already measured (the ScrollView section of `accuracy.en.md`). Owner decision, 2026-10-18
 
-2. **반 픽셀 반올림** — 정렬별(왼쪽·가운데·오른쪽, 빈 공간의 홀짝 나머지) 반올림을 측정한 뒤 결정. Unity는 가운데 정렬된 글을 반 픽셀에서 올리고 미리보기의 Yoga는 글 노드 위치를 내린다(ProgressBar 제목 x 1px, `bundle-f.test.ts` `KNOWN_HALF_PIXEL`). 글 노드 반올림을 바꾸면 모든 글 상자가 움직이므로 측정·예측이 먼저다. 2026-10-20 사람 결정
+2. **Half-pixel rounding**: measure the rounding per alignment (left, center, right, odd and even remainders of the free space) and then decide. Unity rounds centered text up at a half pixel, and Yoga in the preview rounds the position of the text node down (the ProgressBar title, x 1px, `KNOWN_HALF_PIXEL` in `bundle-f.test.ts`). Changing how text nodes are rounded moves every text box, so measuring and predicting come first. Owner decision, 2026-10-20
 
-3. **공백 — 끝 공백(T6)과 런타임 Label의 연속 공백(N2)** — 측정됨(2026-10-21, `r15-tf-spaces`·`r15-label-spaces`): Label의 연속 공백은 Standard 생성기(런타임 패널 두 버전, 6000.0 에디터)에서 남고 Advanced(6.3 에디터)에서만 접힌다. 미리보기는 어디서나 접어 런타임 Label을 좁게 잰다. 끝 공백은 생성기마다 다르다(TextField `trail     `: Standard는 버리고 Advanced는 센다). 그리는 쪽(CSS가 앞·끝 공백을 다루는 방식)과 함께 정해야 해서 0.7.0에서는 보고만 했다. 2026-10-21 사람 결정(T6은 0.8)
-   - **0.8.0에서 처리(2026-11-18).** Standard의 Label 등은 연속·앞 공백을 남기고 끝 공백을 버린다(재기와 그리기 둘 다). Advanced는 그대로.
-     **T6 정정:** "Standard는 버리고 Advanced는 센다"는 Unity `MeasureTextSize`(덤프의 `measured`) 값이었다. TextField 안 글 상자는
-     **두 생성기 모두 끝 공백을 센다**(`tf-trail` 상자 49 런타임 · 43 에디터, 네 덤프 모두). 미리보기는 이미 그렇게 쟀다 — 고정만 했다
+3. **Spaces: trailing spaces (T6) and runs of spaces in a runtime Label (N2)**: measured (2026-10-21, `r15-tf-spaces`, `r15-label-spaces`). Runs of spaces in a Label stay with the Standard generator (the runtime panel of both versions and the 6000.0 editor) and collapse only with Advanced (the 6.3 editor). The preview collapses them everywhere, so it measures a runtime Label too narrow. Trailing spaces depend on the generator (TextField `trail     `: Standard drops them and Advanced counts them). This has to be decided together with the drawing side (how CSS treats leading and trailing spaces), so 0.7.0 only reported it. Owner decision, 2026-10-21 (T6 goes to 0.8)
+   - **Handled in 0.8.0 (2026-11-18).** With Standard, a Label and similar elements keep runs of spaces and leading spaces and drop trailing spaces (both measuring and drawing). Advanced is unchanged.
+     **Correction to T6:** "Standard drops them and Advanced counts them" was the value of Unity's `MeasureTextSize` (`measured` in the dump). The text box inside a TextField
+     **counts trailing spaces with both generators** (`tf-trail` box: 49 runtime, 43 editor, in all four dumps). The preview already measured it that way, so we only pinned it
      (`tests/contract-080/spaces.test.ts`, `tests/text-cohort/paint-spaces.mjs`).
-   - **두 가정 측정됨(2026-11-18, `r8-trail`·`r8-wrap`, 두 버전·두 테마 단독 덤프, 글자열 모두 다름).** (가) Standard는 Label의 끝 공백을
-     버린다 — 맞음. (나) Standard `normal` 글이 공백 묶음에서 꺾일 때 묶음이 줄 끝에 걸려 센다 — 틀림: 너비는 줄, 그리고 공백과 다음 낱말의
-     시작을 **들어간 마지막 글자(공백 아님)까지만** 센다. 뒤 글자가 안 들어가면 공백은 세지 않는다(런타임 `alpha     beta` 39, 미리보기는 51이었다).
-     고침(`339b1c6`), `tests/text-cohort/measure-spaces.mjs` 39/39
+   - **Two assumptions measured (2026-11-18, `r8-trail` and `r8-wrap`, single dumps for both versions and both themes, every text different).** (a) Standard drops the trailing spaces of a
+     Label: correct. (b) When Standard `normal` text breaks at a run of spaces, the run hangs at the end of the line and is counted: wrong. The width is the line, plus the spaces and the start of the next
+     word, counted **only up to the last character that fits (not a space)**. If no following character fits, the spaces are not counted (runtime `alpha     beta` is 39; the preview had 51).
+     Fixed (`339b1c6`), `tests/text-cohort/measure-spaces.mjs` 39/39
 
-4. **런타임 Standard 꺾임 폭** — 한국어 케이스를 늘려 측정한다. 지금은 1건(`r1w-wrap2` `ko100`, Pretendard 100px)이 규칙("꺾일 때 마지막으로 들어간 글자까지의 폭, floor + 1")보다 4px 좁고, Unity는 거기서 가장 긴 줄을 쓴다. 10px 케이스(`te10`)는 2px 차이다. 둘 다 `measure-real.mjs`의 `KNOWN_R1W`. 2026-10-21 사람 결정
-   - **(2026-11-18) 위 3번 (나)의 규칙으로 둘 다 Unity 너비와 같아졌다**(`ko100` 83, `te10` 77). 규칙의 "다음 낱말 시작"에서 공백까지만 들어가고
-     글자는 못 들어갈 때 공백 폭을 더해 넓었던 것. 사람 승인으로 `KNOWN_R1W`에서 뺐다(`8459b71`) — 이제 너비·높이 모두 판정하고 맞는다.
-   - **남은 것(사람 결정):** 그 둘의 "상자 안에 그림" 행이 1.1·1.4px 넘친다(허용 1px). 글자는 내용 상자 안이다(`ko100` 글자 오른쪽 80.63 / 81,
-     `te10` 75.63 / 77). 넘친 것은 `pre-wrap`에서 줄 끝에 걸린 공백(84.14 · 78.44)이고 `measure-real.mjs`는 그것을 잉크로 센다. Unity 덤프에는
-     줄별 너비가 없어(`measured`는 꺾지 않은 200 · 163) Unity도 넘치는지는 보이지 않는다. 고칠 길 둘: 스크립트가 공백을 잉크에서 빼거나(고정
-     파일 변경), 그리기가 꺾인 줄 끝 공백을 걸지 않게 한다. 허용치는 바꾸지 않았다
+4. **Breaking width of the runtime Standard generator**: measure with more Korean cases. At present 1 case (`r1w-wrap2` `ko100`, Pretendard 100px) is 4px narrower than the rule ("when it breaks, the width up to the last character that fit, floor + 1"), and Unity uses the longest line there. The 10px case (`te10`) differs by 2px. Both are in `KNOWN_R1W` of `measure-real.mjs`. Owner decision, 2026-10-21
+   - **(2026-11-18) With the rule in item 3 (b) above, both equal the Unity width** (`ko100` 83, `te10` 77). They were too wide because, in "the start of the next word", the width of the space was added when only the space fitted
+     and no character did. With the owner's approval they were removed from `KNOWN_R1W` (`8459b71`). Width and height are now both judged, and they match.
+   - **Remaining (owner decision):** the "drawn inside the box" rows of these two overflow by 1.1 and 1.4px (1px is allowed). The characters are inside the content box (right edge of the characters: `ko100` 80.63 / 81,
+     `te10` 75.63 / 77). What overflows is the space that hangs at the end of the line in `pre-wrap` (84.14 and 78.44), which `measure-real.mjs` counts as ink. The Unity dump has no
+     width per line (`measured` is the unbroken 200 and 163), so it does not show whether Unity overflows too. There are two ways to fix it: the script leaves spaces out of the ink (this changes a pinned
+     file), or the drawing does not let the space hang at the end of a broken line. The tolerance was not changed
 
-## 다음 버전(0.9) 후보
+## Candidates for the next version (0.9)
 
-- **탭** — Unity tab rendering is unmeasured. The font asset has m_TabWidth (32 in the fixtures). Measure tab stops before a tab
-  rule is added. 지금 미리보기는 탭을 캔버스 측정처럼 공백 하나로 재고 그린다(0.8.0, `99ecd35` — CSS `pre`가 탭 정지를 그려 상자 밖으로
-  나가던 회귀를 되돌림). 2026-11-18 검토 지적
-- **TextField 1px 차이(검토 보고)** — PR #22 독립 검토가 런타임 `tf-plain`과 에디터 `tf-trail`(`r15-tf-spaces`)의 안쪽 글 상자가 1px 다르고
-  `main`에서도 그렇다고 보고했다. 2026-11-18 재측정(Inter와 Unity FaceInfo를 `:root` `-unity-font-definition`·`resolveFont`로, 6000.3.25f1
-  덤프 대조)에서는 네 필드 × 두 테마 8개 모두 같았다(브랜치와 `main`의 `measure.ts`·`paint.ts` 둘 다). 검토 하네스가 Unity 글꼴 없이 그렸을
-  가능성(`paint-spaces.mjs` S3가 그랬다) — 재현 조건을 받아 다시 본다
+- **Tabs**: Unity tab rendering is unmeasured. The font asset has m_TabWidth (32 in the fixtures). Measure tab stops before a tab
+  rule is added. The preview now measures and draws a tab as one space, like the canvas measurement (0.8.0, `99ecd35`; this undid a regression in which CSS `pre` drew tab
+  stops outside the box). Pointed out in the review of 2026-11-18
+- **A 1px difference in TextField (review report)**: the independent review of PR #22 reported that the inner text box of the runtime `tf-plain` and the editor `tf-trail` (`r15-tf-spaces`) differs by 1px,
+  and that it also does on `main`. A new measurement on 2026-11-18 (Inter and the Unity FaceInfo through `:root` `-unity-font-definition` and `resolveFont`, compared with the 6000.3.25f1
+  dump) gave the same values for all 8 combinations of four fields × two themes (with `measure.ts` and `paint.ts` of both the branch and `main`). The review harness may have drawn without the Unity
+  font (S3 of `paint-spaces.mjs` did). Get the steps to reproduce it and look again
 
-## 0.7.0 — 컨트롤·테마
+## 0.7.0: controls and themes
 
-- **중첩 비활성의 투명도** — 측정됨(`tests/layout/unity/<version>/probe-editor/nested-disabled.json`, 6000.0.40f1·
-  6000.3.25f1, 2026-10-16): Unity는 `enabled="false"`를 쓴 요소에만 `unity-disabled`와 opacity 0.5를 주고, 그 자손은
-  1이다. 이 미리보기는 내장 테마의 `:disabled` 규칙으로 0.5를 줘서 자손이 0.25로 겹친다(Unity 0.5, 미리보기 0.25).
-  테마 규칙의 문제라 0.7.0 테마 작업에서 고친다. 2026-08-06 항목("측정하지 않았다")은 이것으로 판정됐다
-- Label `flex-shrink: 0` — 에디터 테마 값(측정). 넣으면 `inventory`의 `ItemDesc.height`·`y`가 맞는다(+2)
-- **2026-10-17 완료(묶음 A, A2)**: 위 두 항목. 비활성은 `.unity-disabled`에만 0.5, Label·Button `flex-shrink: 0`, 에디터 좌표 662/676
-- **2026-10-17 정정**: 0.6.0 절의 "`white-space: pre`의 줄바꿈 — Unity는 `pre`도 폭에 맞춰 줄을 바꾼다"는 뒤집혔다. `pre-wrap2`(40px,
-  두 버전·두 테마)에서 `pre`는 1줄, `pre-wrap`은 3줄. `te-wrap`은 12px에서 글이 상자에 들어가 구분력이 없었다. 미리보기는 이미 맞다
-- **런타임 테마의 금칙**: 런타임 패널은 금칙이 없고 미리보기도 런타임 테마에서는 금칙 없이 그린다(A2). 에디터 테마(6.3)의 금칙은
-  알려진 차이로 남는다(`zh` 60px). 에디터 테마 금칙을 재현할지는 측정 범위(어떤 문자 쌍)부터 정해야 한다
+- **Opacity of nested disabled elements**: measured (`tests/layout/unity/<version>/probe-editor/nested-disabled.json`, 6000.0.40f1 and
+  6000.3.25f1, 2026-10-16). Unity gives `unity-disabled` and opacity 0.5 only to the element that has `enabled="false"`, and its descendants
+  have 1. This preview gives 0.5 through the `:disabled` rule of the built-in theme, so a descendant multiplies to 0.25 (Unity 0.5, preview 0.25).
+  This is a problem of the theme rule, so fix it in the 0.7.0 theme work. This decides the item of 2026-08-06 ("we did not measure it")
+- Label `flex-shrink: 0`: the value of the editor theme (measured). With it, `ItemDesc.height` and `y` in `inventory` match (+2)
+- **Done 2026-10-17 (bundle A, A2)**: the two items above. Disabled gives 0.5 only on `.unity-disabled`, Label and Button have `flex-shrink: 0`, editor coordinates 662/676
+- **Correction 2026-10-17**: the statement in the 0.6.0 section, "Wrapping of `white-space: pre`: Unity wraps `pre` to the width too", was reversed. In `pre-wrap2` (40px,
+  both versions, both themes), `pre` gives 1 line and `pre-wrap` gives 3. In `te-wrap` the 12px text fitted into the box, so it could not tell the cases apart. The preview is already right
+- **Line-breaking rules (kinsoku) in the runtime theme**: the runtime panel has none, and the preview draws without them in the runtime theme (A2). In the editor theme (6.3) they
+  remain a known difference (`zh` 60px). To decide whether to reproduce them in the editor theme, first define what to measure (which character pairs)
 
-- **해결(0.9.0 U2, 2026-12-13 결정): kind `uss-differs-from-css`를 더했다.** 다른 kind는 바꾸지 않았다. 아래는 그때까지의 기록.
-- **`:root` 경고에 맞는 kind 신설 — `WarningKind`를 바꿀 수 있는 다음 큰 버전에서**(2026-10-17 결정). 지금은 kind
-  `version-dependent`·reason `matches-unity`이고 버전 차이가 아니다. 기존 17종에는 맞는 것이 없다(`unsupported-selector`도
-  사실과 다르다 — `:root`는 지원된다). `WarningKind`는 닫힌 집합이라(`WarningKindMap`, vscode `assertNever`) 새 kind는 소비자
-  컴파일을 깨므로 메이저에서만. 두 소비자는 reason을 먼저 보므로 그때까지 영향 없음(`docs/api.md` 경고 절)
+- **Solved (0.9.0 U2, decision of 2026-12-13): the kind `uss-differs-from-css` was added.** The other kinds did not change. The entry below is the record up to then.
+- **A new kind that fits the `:root` warning, in the next major version that can change `WarningKind`** (decision of 2026-10-17). It now has the kind
+  `version-dependent` and the reason `matches-unity`, but it is not a version difference. None of the existing 17 kinds fits (`unsupported-selector` is not
+  true either, because `:root` is supported). `WarningKind` is a closed set (`WarningKindMap`, `assertNever` in vscode), so a new kind breaks the compilation of
+  consumers and belongs only in a major version. Both consumers look at the reason first, so nothing is affected until then (the warnings section of `docs/api.en.md`)
 
-### 소비자 갱신 — uxml-author가 0.6.0 이상을 받을 때
+### Consumer update: when uxml-author takes 0.6.0 or later
 
-- **`font-fallback`(0.6.0에 새로 생긴 reason)** — 스킬의 `src/check.js` `classify`는 모르는 `reason`을 `default`로
-  `other`에 보내고, `other`는 `judge`에서 `problems`가 되어 **exit 1**이다. 그대로 0.6.0 코어를 묶으면 폰트를
-  지정하지 않은 한국어 UXML이 전부 exit 1이 된다. 스킬은 `case 'font-fallback':`을 더해 알림 채널
-  (`matchesUnity`처럼 보고만 하는 채널)로 보내고 **exit 코드는 바꾸지 않는다**. exit 3 조건
-  (`not-rendered` + `subject.affectsLayout === true`)은 그대로 둔다 — 이 경고는 `affectsLayout: true`를 달지만
-  reason이 `not-rendered`가 아니어서 걸리지 않는다. 보고에는 `subject.missingGlyphs`와 "Unity에서 글자 높이가
-  1~4px 다를 수 있다"를 함께 적는다. 코어 쪽 고정: `tests/contract-060/review-fixes.test.ts` #4
-- `states-key` 경고는 `subject.problem`을 읽는다(0.6.0 D1). `aspect-ratio`는 더 이상 레이아웃 갭 예시가 아니다
+- **`font-fallback` (a new reason in 0.6.0)**: `classify` in `src/check.js` of the skill sends an unknown `reason` through `default` to
+  `other`, and `judge` turns `other` into `problems`, which is **exit 1**. If the 0.6.0 core is bundled as it is, every Korean UXML without a font
+  gives exit 1. The skill adds `case 'font-fallback':`, sends it to the notice channel
+  (a channel that only reports, like `matchesUnity`), and **does not change the exit code**. The condition for exit 3
+  (`not-rendered` + `subject.affectsLayout === true`) stays. This warning carries `affectsLayout: true`, but its
+  reason is not `not-rendered`, so it does not meet the condition. The report shows `subject.missingGlyphs` and "the text height may differ by
+  1 to 4px in Unity". Pinned on the core side: `tests/contract-060/review-fixes.test.ts` #4
+- The `states-key` warning is read through `subject.problem` (0.6.0 D1). `aspect-ratio` is no longer an example of a layout gap
 
-## 6.7 LTS 출시 시 재검토
+## To re-check when 6.7 LTS is released
 
-기준 Unity 버전은 6.3 LTS이고, 등록표(`src/style/registry.ts`)는 6.6까지의 공식 표를
-담는다. Unity 6.7은 지원하지 않는다. 아래는 **6.7 베타 기준** 관찰이며, 6.7 LTS가 나오면
-정식 표로 다시 확인한 뒤 등록할지 정한다 (2026-10-13 결정).
+The reference Unity version is 6.3 LTS, and the registry (`src/style/registry.ts`) holds the official tables up to
+6.6. Unity 6.7 is not supported. The following is what we saw in the **6.7 beta**. When 6.7 LTS is released,
+check the final table again and then decide what to register (decision of 2026-10-13).
 
-- 출처: <https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-uss/properties/reference>
-  (페이지 표기 "Unity 6.7 Beta", 확인 2026-10-13, 126행 — 6.6 표 102행 대비 24개 추가)
-- 추가된 24개 (모두 상속 안 됨):
-  - 간격: `gap`, `row-gap`, `column-gap`
-  - 겹침: `z-index`
-  - CSS Grid (설명상 `display: grid`일 때만 적용): `grid-auto-columns`, `grid-auto-flow`,
+- Source: <https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-uss/properties/reference>
+  (the page says "Unity 6.7 Beta", checked 2026-10-13, 126 rows: 24 more than the 102 rows of the 6.6 table)
+- The 24 additions (none of them inherits):
+  - Spacing: `gap`, `row-gap`, `column-gap`
+  - Stacking: `z-index`
+  - CSS Grid (applies only with `display: grid`, according to the description): `grid-auto-columns`, `grid-auto-flow`,
     `grid-auto-rows`, `grid-column`, `grid-column-end`, `grid-column-start`, `grid-row`,
     `grid-row-end`, `grid-row-start`, `grid-template-columns`, `grid-template-rows`,
     `justify-items`, `justify-self`
-  - 애니메이션: `animation`, `animation-delay`, `animation-direction`, `animation-duration`,
+  - Animation: `animation`, `animation-delay`, `animation-direction`, `animation-duration`,
     `animation-iteration-count`, `animation-name`
-  - 기타: `-unity-curvature`
-- 재검토할 때 함께 볼 것
-  - 0.5.1은 이 이름들을 `not-uss`로 보고한다. 기준(6.3 LTS)에서는 맞는 판정이다
-  - CLAUDE.md의 "`z-index`가 없다", "`display: grid` 없음", "`@keyframes`가 없다" 원칙
-    (현재 "Unity 6.6까지" 한정). 렌더러의 겹침 규칙(형제 순서)은 그대로다
-  - 그라디언트·그림자·블러는 6.7 베타 표에도 없다. 개발 중이라는 출처는
+  - Other: `-unity-curvature`
+- Look at these too when you re-check
+  - 0.5.1 reports these names as `not-uss`. That is correct for the reference version (6.3 LTS)
+  - The principles "no `z-index`", "no `display: grid`" and "no `@keyframes`" in CLAUDE.md
+    (now limited to "up to Unity 6.6"). The stacking rule of the renderer (sibling order) does not change
+  - Gradients, shadows and blur are not in the 6.7 beta table either. The source that says they are in development is
     "UI Toolkit development status and next milestones – November 2025"
     (<https://discussions.unity.com/t/ui-toolkit-development-status-and-next-milestones-november-2025/1698009>,
-    버전 명시 없음)
+    no version given)
 
-## 0.7.1에서 남긴 것
+## Left over from 0.7.1
 
-- **런타임 패널의 기본 폰트(NotInter-Regular)로 쓴 한자·가나** — 필요한 덤프: 런타임 패널(PanelDump,
-  `runtime-panel` 테마) 6000.3.25f1과 6000.0.40f1, 폰트를 지정하지 않은 Label 하나씩에
-  `漢字`·`かな`·혼합 문장, 10/14/20/32px, 상자 w/h와 `unityFontDefinition`. 지금 `font-fallback`의 한자·가나 수치
-  (높이 1~4px, 너비 6~87px 좁음)는 에디터 패널에서만 측정됐고(`docs/design/0.7.0-cjk-text.md` 결과 3), 런타임 테마
-  문구는 그렇게 적는다. 덤프가 나오면 수치를 확정하거나 문구에서 단서를 뺀다. `affectsLayout: true`는 그대로 둔
-  것이다 — 런타임 한글 높이가 측정됐고(`results.json` runtime `inter-ko-*`), 한자·가나가 영향 없다고 볼 근거도 없다
-- 런타임 패널의 폰트 이름: 6000.0.40f1 덤프는 `font=NotInter-Regular`만, 6000.3.25f1 덤프는 에셋 이름
-  `NotInter - Regular SDF`도 보고한다. 문구는 두 버전이 공통으로 보고하는 `NotInter-Regular`를 쓴다
-- **`docs/architecture.md` 갱신** — 맨 앞이 스스로 밝히듯 0.5.0 이후의 템플릿 전개와 폰트 해석이 빠져 있다. 현재 `render()` 흐름
-  (템플릿 전개 → 테마 스타일 → 폰트 해석 → Yoga/부품 → paint)으로 다시 쓸 일이다. 0.7.1 문서 정정 라운드에서는 하지 않았다
-  (사람 지시, 2026-10-22). 읽는 사람이 낡은 그림을 현재로 오해하지 않도록, 갱신 전에는 그 문서를 흐름의 근거로 인용하지 않는다
+- **Han and Kana in the default font of the runtime panel (NotInter-Regular)**: the dump we need is the runtime panel (PanelDump,
+  theme `runtime-panel`) on 6000.3.25f1 and 6000.0.40f1, with one Label each and no font set:
+  `漢字`, `かな` and a mixed sentence at 10/14/20/32px, with the box w/h and `unityFontDefinition`. The current Han and Kana numbers of `font-fallback`
+  (height 1–4px, width 6–87px narrower) were measured only in the editor panel (`docs/design/0.7.0-cjk-text.md`, result 3), and the message for the
+  runtime theme says so. When the dump exists, confirm the numbers or remove the qualification from the message. `affectsLayout: true`
+  stays, because the Hangul height in the runtime was measured (`results.json` runtime `inter-ko-*`) and there is no evidence that Han and Kana have no effect
+- The font name in the runtime panel: the 6000.0.40f1 dump reports only `font=NotInter-Regular`, and the 6000.3.25f1 dump also reports the asset name
+  `NotInter - Regular SDF`. The message uses `NotInter-Regular`, which both versions report
+- **Update `docs/architecture.md`**: as its first lines say, template expansion and font resolution, added after 0.5.0, are missing. It has to be rewritten with the current `render()` flow
+  (template expansion → theme styles → font resolution → Yoga and parts → paint). The 0.7.1 documentation round did not do this
+  (owner's instruction, 2026-10-22). Until it is updated, do not cite that document as evidence for the flow, so that readers do not take an old picture for the current one
 
 ## Font asset reader (0.8.0)
 
-외부 기여자가 구현한다. 이 절은 그에게 넘기는 준비물이다(2026-11-11).
+An external contributor implements it. This section is what we hand over (2026-11-11).
 
-**구현됨(2026-11-18).** PR #21(@xAFK-BOTx)의 리더를 계약 C1–C9에 맞췄다(`src/unity-project/font-asset.ts`). 아래 "스텁" 설명은
-준비 당시의 기록이다. 적대적 검토 입력 14개(`font-asset-2026-11-11/*-input.yaml`)를 돌린 결과: 12개 같음, `k`는 C3이 대신함(seen은 후보
-문서에서), `h`는 다름 — 검토의 기대값은 `m_LineHeight` 없는 것을 허용하는 해석이었고 C5(그 뒤 사람 결정)가 `malformed`로 정했다.
+**Implemented (2026-11-18).** The reader from PR #21 (@xAFK-BOTx) was adapted to the contract C1–C9 (`src/unity-project/font-asset.ts`). The description of the "stub" below is the
+record from the time of preparation. We ran the 14 inputs of the adversarial review (`font-asset-2026-11-11/*-input.yaml`): 12 are the same, `k` is replaced by C3 (seen comes from the candidate
+document), and `h` differs. The review expected a missing `m_LineHeight` to be allowed, and C5 (a later owner decision) made it `malformed`.
 
-- **계약** — `src/unity-project/index.ts`(`uxml-preview/unity-project` 엔트리).
-  `readFontAsset(text: string): FontAssetResult`는 순수 함수이고 파일을 읽지 않는다. 지금은 스텁이라 `not implemented`를 던진다.
-  - 읽음: `{ format: { scriptFileId, scriptGuid, version }, sourceFontGuid: string | null, faceInfo: { pointSize, ascentLine, descentLine, lineHeight? } }`
-    — `faceInfo`는 `resolveFont`가 돌려주는 `FaceInfo`와 같은 타입이고, 값은 float32(`Math.fround`)다. 1.1.0에서는 `lineHeight`도 항상 있다(C5).
-  - 못 읽음: `{ unrecognized: 'not-a-font-asset' | 'unknown-format' | 'malformed', seen: { script?, version? } }` — `faceInfo`가 없다.
-  - 판정 규칙 C1–C9는 `readFontAsset`의 JSDoc이 원본이다(2026-11-11 적대적 검토 뒤 사람 결정). 요지:
-    C1 후보 문서 = 파일 순서로 첫 MonoBehaviour 문서 중 `m_Script`(fileID와 guid 둘 다)가 표의 행과 같은 것, 두 번째 후보는 찾지 않는다.
-    C2 후보의 `m_Version`이 표에 없거나 줄이 없으면 `unknown-format`.
-    C3 `seen`은 후보 문서에서, 후보가 없으면 첫 MonoBehaviour 문서에서, 그것도 없으면 `{}`. 줄이 없으면 키가 없다(빈 문자열 아님).
-    C4 값은 `key: ` 뒤부터 줄 끝까지(CR·LF 제외), 다듬지 않고 YAML 주석·따옴표를 해석하지 않는다.
-    C5 1.1.0에서 `m_PointSize`·`m_AscentLine`·`m_DescentLine`·`m_LineHeight` 모두 필수, 없거나 `m_FaceInfo` 블록이 없으면 `malformed`.
-    C6 `m_FaceInfo`의 직접 필드만 읽는다. C7 숫자는 부호·지수 선택의 완전한 십진수, 뒤에 글이 있거나 `Math.fround` 뒤 유한하지 않으면 `malformed`.
-    C8 `sourceFontGuid`는 후보 문서에서만. 줄이 없거나 빈 값은 null, 32자리 16진수가 아니면 `malformed`.
-    C9 읽음 결과에는 `unrecognized`·`seen` 키가 없고, 못 읽음 결과에는 `format`·`sourceFontGuid`·`faceInfo` 키가 없다.
-  - **명확화(2026-11-18 사람 결정: Unity가 쓰는 형태만 받는다, C1–C9의 뜻은 그대로).** fileID is an integer without a sign and without
+- **Contract**: `src/unity-project/index.ts` (the `uxml-preview/unity-project` entry).
+  `readFontAsset(text: string): FontAssetResult` is a pure function and reads no files. It is a stub now and throws `not implemented`.
+  - Read: `{ format: { scriptFileId, scriptGuid, version }, sourceFontGuid: string | null, faceInfo: { pointSize, ascentLine, descentLine, lineHeight? } }`.
+    `faceInfo` has the same type as the `FaceInfo` that `resolveFont` returns, and the values are float32 (`Math.fround`). In 1.1.0 `lineHeight` is always present (C5).
+  - Not read: `{ unrecognized: 'not-a-font-asset' | 'unknown-format' | 'malformed', seen: { script?, version? } }`, without `faceInfo`.
+  - The JSDoc of `readFontAsset` is the source of the rules C1–C9 (owner decision after the adversarial review of 2026-11-11). In short:
+    C1 The candidate document is the first MonoBehaviour document in file order whose `m_Script` (both fileID and guid) equals a row of the table. Do not look for a second candidate.
+    C2 If the `m_Version` of the candidate is not in the table, or the line is missing, the result is `unknown-format`.
+    C3 `seen` comes from the candidate document, without a candidate from the first MonoBehaviour document, and without that it is `{}`. If a line is missing, the key is missing (not an empty string).
+    C4 A value runs from after `key: ` to the end of the line (without CR and LF). It is not trimmed, and YAML comments and quotes are not interpreted.
+    C5 In 1.1.0, `m_PointSize`, `m_AscentLine`, `m_DescentLine` and `m_LineHeight` are all required. If one is missing, or the `m_FaceInfo` block is missing, the result is `malformed`.
+    C6 Only direct fields of `m_FaceInfo` are read. C7 A number is a complete decimal with an optional sign and exponent. If text follows it, or it is not finite after `Math.fround`, the result is `malformed`.
+    C8 `sourceFontGuid` comes only from the candidate document. A missing line or an empty value is null, and anything other than 32 hexadecimal digits is `malformed`.
+    C9 A read result has no `unrecognized` or `seen` key, and a result that was not read has no `format`, `sourceFontGuid` or `faceInfo` key.
+  - **Clarification (owner decision of 2026-11-18: accept only the form that Unity writes; the meaning of C1–C9 does not change).** fileID is an integer without a sign and without
     leading zeros; "+19001" and "019001" equal no row. A field line is "key: value" (one space after the colon), or exactly "key:" for an
     empty value; "key:value" is not a field. The m_FaceInfo block starts only at the exact line "  m_FaceInfo:"; a line with a trailing
-    space is not the block start. 줄은 LF에서만 끝난다 — U+2028·U+2029·LF 앞이 아닌 CR은 값의 글자다(검토 P2, `5ce6fdf`).
+    space is not the block start. A line ends only at LF. U+2028, U+2029 and a CR that is not before LF are characters of the value (review P2, `5ce6fdf`).
   - unmeasured: two candidate documents in one file
   - unmeasured: when Unity writes an empty or missing m_SourceFontFileGUID
   - unmeasured: a missing m_LineHeight
-  - 위 셋은 규칙이 결과를 하나로 정할 뿐, Unity가 그런 파일을 쓰는지는 측정하지 않았다. 검토 기록: `docs/reviews/font-asset-2026-11-11/`(미추적).
-  - `KNOWN_FONT_ASSET_FORMATS` — 픽스처가 증명한 행만 둔다. 지금 한 행: Text Core `m_Script {fileID: 19001, guid: 0000000000000000e000000000000000}`,
-    `m_Version 1.1.0`, `measuredOn: ['6000.0.40f1', '6000.3.25f1']`. TextMeshPro 에셋은 `m_Version`이 같고 `m_Script`가 달라 행이 아니다.
-- **픽스처** — `tests/unity-project/font-assets/<unity-version>/<font>/` (Inter v4.1, Noto Sans KR 가변 글꼴, 두 Unity 버전,
-  TMP 하나). 측정 방법·출처·SHA-256·문서 순서는 그 폴더의 `README.md`.
-- **고정 테스트** — `tests/unity-project/font-asset-fixtures.test.ts`(Unity 출력), `tests/unity-project/font-asset-synthetic.test.ts`(합성 입력).
-  47개, 스텁에서 전부 실패한다. 기대값을 구현에 맞춰 고치지 않는다.
-- 두 버전 사이의 측정된 차이: `m_EditorClassIdentifier`, `m_IsMultiAtlasTexturesEnabled`, `m_ClearDynamicDataOnBuild`, YAML 문서 순서.
-  두 버전 모두 `m_CreationSettings.sourceFontFileGUID`를 쓴다.
+  - For these three, the rules only fix one result. Whether Unity writes such files was not measured. Review record: `docs/reviews/font-asset-2026-11-11/` (untracked).
+  - `KNOWN_FONT_ASSET_FORMATS` holds only rows that a fixture proves. There is one row now: Text Core `m_Script {fileID: 19001, guid: 0000000000000000e000000000000000}`,
+    `m_Version 1.1.0`, `measuredOn: ['6000.0.40f1', '6000.3.25f1']`. A TextMeshPro asset has the same `m_Version` but a different `m_Script`, so it is not a row.
+- **Fixtures**: `tests/unity-project/font-assets/<unity-version>/<font>/` (Inter v4.1, the Noto Sans KR variable font, both Unity versions,
+  one TMP). The method, the sources, the SHA-256 values and the document order are in the `README.md` of that folder.
+- **Pinned tests**: `tests/unity-project/font-asset-fixtures.test.ts` (Unity output) and `tests/unity-project/font-asset-synthetic.test.ts` (synthetic input).
+  There are 47, and all fail with the stub. Do not change the expectations to match the implementation.
+- Measured differences between the two versions: `m_EditorClassIdentifier`, `m_IsMultiAtlasTexturesEnabled`, `m_ClearDynamicDataOnBuild`, and the order of the YAML documents.
+  Both versions write `m_CreationSettings.sourceFontFileGUID`.
 
 Unity 6.7 LTS: repeat the measurement, then add one row and one fixture.
 
-## 0.9.0 T 검토에서 남긴 것 (PR #30)
+## Left over from the 0.9.0 T review (PR #30)
 
-- Unity 6.7 런타임에서 Arial과 Jua의 행간을 실측했다. 두 생성기 모두 lineHeight를 사용한다.
-- 글자 체계 높이 238건을 각각 별도 프로세스에서 측정했다. 기존 높이와 다른 행은 없다.
-- `text.json`·`controls.json`은 원본 덤프에서 고른 값이다. 원본 PanelDump를 저장소에 넣는다.
-- 런타임 기본 글꼴은 Unity가 OS 글꼴로 고른다. 미리보기는 Windows 메트릭(Arial, Malgun Gothic)을 쓰고 경고하지 않는다.
+- We measured the line spacing of Arial and Jua in the Unity 6.7 runtime. Both generators use lineHeight.
+- We measured 238 text heights per script, each in its own process. No row differs from the existing height.
+- `text.json` and `controls.json` hold values picked from the original dumps. Add the original PanelDump files to the repository.
+- Unity picks the default runtime font from the OS fonts. The preview uses Windows metrics (Arial, Malgun Gothic) and does not warn.
 
-## 0.9.0 Y 후속에서 남긴 것 (wrap 컨테이너)
+## Left over from the 0.9.0 Y follow-up (wrap containers)
 
-- 상대 inset(`top`/`left`, px)은 stretch·center·flex-end에서 Unity처럼 반영한다(`m2/y-wrap-inset.json`).
-  `bottom`/`right`, `%`, `wrap-reverse`는 미측정이다. Yoga 자체 규칙을 따른다.
-- `wrap-container-height`의 단서: 한 줄짜리 column wrap 컨테이너(폭 180px)에서 Unity는 stretch 자식을 컨테이너 폭
-  180px로 늘린다(`cs-a` 178 = 180 − margin 2). yoga-layout 3.2.1은 줄의 폭(가장 넓은 자식, 2px)으로 늘리고,
-  `cs-a` 높이도 20 대신 22가 된다. 크기 문제라 좌표 보정으로는 고칠 수 없다. 여러 줄일 때와 row 방향은 미측정이다.
+- Relative insets (`top`/`left`, px) are applied as in Unity for stretch, center and flex-end (`m2/y-wrap-inset.json`).
+  `bottom`/`right`, `%` and `wrap-reverse` are unmeasured. They follow Yoga's own rules.
+- A clue for `wrap-container-height`: in a column wrap container with one line (width 180px), Unity stretches a stretch child to the container width of
+  180px (`cs-a` 178 = 180 − margin 2). yoga-layout 3.2.1 stretches it to the width of the line (the widest child, 2px), and
+  the height of `cs-a` becomes 22 instead of 20. This is a size problem, so correcting coordinates cannot fix it. Several lines and the row direction are unmeasured.
 
-## 0.9.0 뒤 정리 (2026-12-14)
+## Cleanup after 0.9.0 (2026-12-14)
 
-### 0.9.0 안에서 닫힌 측정 항목
+### Measurement items closed within 0.9.0
 
-아래는 0.9.0 작업 중 "덤프 필요"로 적었던 항목이다. 모두 6000.7.0f1 덤프가 들어왔고 테스트가 그 덤프를 읽는다.
-2026-12-14에 `main`(`1186dee`)에서 해당 테스트를 다시 실행해 통과를 확인했다.
+These items were marked "dump needed" during the 0.9.0 work. All of them now have a 6000.7.0f1 dump, and a test reads that dump.
+On 2026-12-14 we ran these tests again on `main` (`1186dee`) and confirmed that they pass.
 
-| 항목 | 덤프 | 테스트 | 상태 |
+| Item | Dump | Test | State |
 |---|---|---|---|
-| 음수 `z-index`가 부모·조부모 배경 아래로 가는가 | `m2/zindex-neg-depth.json` | `tests/contract-090/x1-zindex-negative.test.ts` | 닫힘. 미리보기도 CSS 규칙으로 부모 배경 아래에 그린다(`f633cd9`) |
-| 명시 `z-index: 0`이 쌓임 맥락을 만드는가 | `m2/zindex-open.json` | `tests/contract-090/x1-zindex-open.test.ts` | 닫힘(`ea37687`) |
-| 읽을 수 없는 값(`align-items: bogus`) | `m2/godot-invalid-value.json` | `tests/layout/unity/m2.test.ts` (G A11) | 닫힘 |
-| 편집기 테마의 줄 간격(Jua) | `t-line-advance-jua-editor.json` | `tests/contract-090/t-line-advance-editor.test.ts` | 닫힘 |
+| Does a negative `z-index` go below the background of the parent and grandparent? | `m2/zindex-neg-depth.json` | `tests/contract-090/x1-zindex-negative.test.ts` | Closed. The preview also draws it below the background of the parent, by the CSS rules (`f633cd9`) |
+| Does an explicit `z-index: 0` create a stacking context? | `m2/zindex-open.json` | `tests/contract-090/x1-zindex-open.test.ts` | Closed (`ea37687`) |
+| A value that cannot be read (`align-items: bogus`) | `m2/godot-invalid-value.json` | `tests/layout/unity/m2.test.ts` (G A11) | Closed |
+| Line spacing in the editor theme (Jua) | `t-line-advance-jua-editor.json` | `tests/contract-090/t-line-advance-editor.test.ts` | Closed |
 
-### 남은 항목
+### Remaining items
 
-- **한 줄 column wrap 컨테이너의 stretch 크기(`wrap-container-height`)** — 위 "0.9.0 Y 후속" 절의 항목이다.
-  Unity는 stretch 자식을 컨테이너 폭으로 늘리고, yoga-layout 3.2.1은 줄 폭으로 늘린다. 크기 차이이므로 좌표 보정으로 고치지 않는다.
-  여러 줄과 row 방향은 미측정이다. 다음 단계: 여러 줄·row 방향 프로브를 6000.7.0f1에서 덤프한 뒤, Yoga에 고칠 곳이 있는지 본다.
-- **위 "6.7 LTS 출시 시 재검토" 절은 0.9.0에서 처리됐다.** 기준 버전이 6.7이 되었고 등록표가 127개 이름을 담는다(0.9.0 U).
-  그 절의 문장은 당시 기록으로 그대로 둔다.
+- **Stretch size in a column wrap container with one line (`wrap-container-height`)**: the item from the "0.9.0 Y follow-up" section above.
+  Unity stretches a stretch child to the container width, and yoga-layout 3.2.1 stretches it to the line width. This is a size difference, so do not fix it by correcting coordinates.
+  Several lines and the row direction are unmeasured. Next step: dump probes for several lines and the row direction on 6000.7.0f1, and then see whether there is something to fix in Yoga.
+- **The section "To re-check when 6.7 LTS is released" above was handled in 0.9.0.** The reference version is now 6.7, and the registry holds 127 names (0.9.0 U).
+  The statements in that section stay as a record of that time.
 
-### Unity LTS 지원 기간과 회귀 표
+### Unity LTS support periods and the regression table
 
-Unity 공식 페이지 기준이다(2026-12-14 확인). Unity는 월만 공개하고 날짜는 공개하지 않는다.
+This follows the official Unity pages (checked 2026-12-14). Unity publishes only the month, not the day.
 
-| 버전 | 공식 표기 | 출처 |
+| Version | Official wording | Source |
 |---|---|---|
-| 6.0 LTS (6000.0) | "supported through October 2026" — 이미 끝남 | <https://unity.com/releases/unity-6/support> |
+| 6.0 LTS (6000.0) | "supported through October 2026" (already over) | <https://unity.com/releases/unity-6/support> |
 | 6.3 LTS (6000.3) | "two-year LTS until December 2027" | <https://unity.com/releases/unity-6/support>, <https://unity.com/releases/unity-6> |
-| 6.7 LTS (6000.7) | "two years", 2026-12-09 출시. 종료 월은 아직 공개되지 않음 | <https://unity.com/blog/unity-6.7-lts-is-now-available> |
+| 6.7 LTS (6000.7) | "two years", released 2026-12-09. The end month is not published yet | <https://unity.com/blog/unity-6.7-lts-is-now-available> |
 
-Unity Enterprise·Industry 구독자는 세 버전 모두 1년을 더 받는다. 이 미리보기는 일반 지원 기간을 기준으로 한다.
+Unity Enterprise and Industry subscribers get one more year for all three versions. This preview follows the general support period.
 
-- **6.3 회귀 표 제거 규칙(2026-12-14 사람 결정)** — 새 6.3 측정은 하지 않는다. Unity 6.3 LTS 일반 지원이 끝난 뒤의
-  첫 릴리스에서 6.3 회귀 표(README 회귀 행, `docs/accuracy*.md`의 6.3 절, 6.3 전용 재생 테스트)를 지운다.
-  지우기 전에 위 출처에서 실제 종료일을 다시 확인한다.
-- **6000.0.40f1 편집기 수치** — README의 편집기 테마 행은 6000.0.40f1 측정이다. 6.0 LTS 지원은 끝났다.
-  이 행을 6.7 편집기 측정으로 바꿀지, 기록으로만 둘지는 사람이 정한다.
+- **Rule for removing the 6.3 regression table (owner decision, 2026-12-14)**: do not make new 6.3 measurements. In the first release after general support for Unity 6.3 LTS
+  ends, remove the 6.3 regression table (the regression row in the README, the 6.3 sections in `docs/accuracy*.md`, and the replay tests that are only for 6.3).
+  Before you remove it, check the actual end date again at the sources above.
+- **The 6000.0.40f1 editor numbers**: the editor theme row in the README is a 6000.0.40f1 measurement. Support for 6.0 LTS is over.
+  The owner decides whether to replace the row with a 6.7 editor measurement or to keep it only as a record.

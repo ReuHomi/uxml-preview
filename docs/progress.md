@@ -1047,10 +1047,11 @@ Unity Hub opened the isolated measurement project. On a real runtime panel, 12 I
 - 히스토리 재작성(2026-12-13): 커밋 메시지와 테스트 주석에서 개인 정보를 지우려고 모든 브랜치와 태그를 다시 썼다. `v0.9.0`은 이제 `dad07aa`을 가리킨다. npm 패키지의 `gitHead`는 재작성 전 해시 `ae17ab3`으로 남는다. 두 커밋의 차이는 테스트 주석 두 줄이고, npm 패키지에는 테스트가 들어가지 않으므로 배포된 내용은 같다.
 - 남은 것: 6.3 회귀 표를 언제까지 둘지는 사용자 결정 대기다.
 
-## 2026-12-24 — 규칙 파일 통합과 기여자 안내
+## 2026-12-24 — One rule file and a contributor guide
 
-- 사용자 결정: 규칙은 `AGENTS.md` 하나로 합치고 역할 분담(Claude/Codex)은 뺀다. 외부 기여자가 코드 품질과 방향성을 알 수 있게 안내를 둔다.
-- `CLAUDE.md`는 `@AGENTS.md` 한 줄만 남겼다. 상위 폴더에서 실행하고 저장소를 추가 폴더로 붙인 구성에서는 Claude Code 2.1.358이 시작할 때 `AGENTS.md`만으로는 읽지 않았고, 이 한 줄이 있으면 읽었다.
-- 코드와 고정 테스트가 `CLAUDE.md rule 6`처럼 번호를 인용하므로 절대 규칙과 검증 규율의 번호는 바꾸지 않았다.
-- 긴 설명은 `docs/verification.md`, `docs/code-conventions.md`, `docs/uss-reference.md` 15절로 옮겼다. `CONTRIBUTING.md`에 방향과 품질 기준을 더하고 PR 템플릿을 새로 두었다.
-- 사용자 결정(같은 날): 외국인 기여자가 읽을 수 있게 규칙과 기여자 문서는 영어로 쓴다. `AGENTS.md`와 새 상세 문서 둘을 영어로 바꿨다. 이 기록과 `docs/backlog.md` 같은 작업 기록은 한국어로 둔다.
+- Owner decision: keep the rules in `AGENTS.md` only, and drop the division of roles between agents. Give outside contributors a guide to the code quality and the direction of the project.
+- `CLAUDE.md` holds one line, `@AGENTS.md`. Claude Code 2.1.358 did not load `AGENTS.md` at the start when it ran in a parent folder with the repository added. With this line it did.
+- The numbers of the absolute rules and the verification rules did not change, because code and pinned tests cite them (`CLAUDE.md rule 6`).
+- Long explanations moved to `docs/verification.md`, `docs/code-conventions.md` and section 15 of `docs/uss-reference.md`. `CONTRIBUTING.md` now states the direction and the quality bar, and there is a pull request template.
+- Owner decision (same day): documents and records that workers read are in English. New entries in this log are in English. Older entries stay as they are.
+- Translated `docs/uss-reference.md`, `docs/architecture.md` and `docs/backlog.md` into English. Section numbers, code spans and measured values were compared with the Korean originals. No statement was updated, except one pointer in the backlog table that named the wrong section (scroll bars: "Candidates for the next version (0.8)", item 1).
