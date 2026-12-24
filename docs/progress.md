@@ -1053,3 +1053,4 @@ Unity Hub opened the isolated measurement project. On a real runtime panel, 12 I
 - `CLAUDE.md`는 `@AGENTS.md` 한 줄만 남겼다. 상위 폴더에서 실행하고 저장소를 추가 폴더로 붙인 구성에서는 Claude Code 2.1.358이 시작할 때 `AGENTS.md`만으로는 읽지 않았고, 이 한 줄이 있으면 읽었다.
 - 코드와 고정 테스트가 `CLAUDE.md rule 6`처럼 번호를 인용하므로 절대 규칙과 검증 규율의 번호는 바꾸지 않았다.
 - 긴 설명은 `docs/verification.md`, `docs/code-conventions.md`, `docs/uss-reference.md` 15절로 옮겼다. `CONTRIBUTING.md`에 방향과 품질 기준을 더하고 PR 템플릿을 새로 두었다.
+- 사용자 결정(같은 날): 외국인 기여자가 읽을 수 있게 규칙과 기여자 문서는 영어로 쓴다. `AGENTS.md`와 새 상세 문서 둘을 영어로 바꿨다. 이 기록과 `docs/backlog.md` 같은 작업 기록은 한국어로 둔다.

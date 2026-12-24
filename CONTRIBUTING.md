@@ -88,7 +88,7 @@ consumer. If a consumer can work around a missing core feature cheaply, it is no
 - Say why the change is needed, how you know the expected values, and what you did not check.
 - In commit messages, explain why. The diff already shows what.
 - AI tools are welcome. If you used them, say so. `AGENTS.md` holds the rules for coding agents, and
-  most tools read it on their own. It is in Korean, but this guide covers what a contributor needs.
+  most tools read it on their own.
 - A sign-off (`git commit -s`) is recommended, not required.
 - Contributions use the repository license (Apache-2.0).
 

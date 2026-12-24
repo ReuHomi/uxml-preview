@@ -1,110 +1,103 @@
-# 검증 규율 — 이유와 사례
+# Verification rules: reasons and cases
 
-지켜야 할 규칙은 `AGENTS.md`에 있다. 이 문서는 각 규칙의 이유와 실제 사례를 남긴다. 번호는 `AGENTS.md`와 같다.
+`AGENTS.md` holds the rules. This document explains why each rule exists. The numbers are the same.
 
-## 검증 규율
+This project claims accuracy, so **not knowing that something is wrong is more dangerous than being wrong**.
+Rules 1 to 5 proved their value again and again during S1, the first renderer milestone. Rule 6 came from the 0.7.0 review.
 
-정확도를 주장하는 프로젝트라, **틀린 것보다 틀렸는지 모르는 것이 위험하다.**
-아래 1–5는 S1 진행 중 매번 값을 했고, 그때그때의 판단에 맡기지 않기 위해 규칙으로 올린다. 6은 0.7.0 검토에서 더했다.
+## 1. Confirm with a mutation what a test catches
 
-### 1. 테스트가 무엇을 잡는지 변이로 확인한다
-
-새 테스트를 쓰면 **의도한 동작을 되돌려서 실제로 실패하는지 본다.**
-통과하는 테스트는 아무것도 증명하지 않는다 — 무엇을 막는지 확인해야 증명이 된다.
+After you write a test, **revert the intended behavior and see the test fail.** A passing test proves nothing
+until you know what it prevents.
 
 ```
-git stash push -- src/     # 또는 해당 동작만 손으로 되돌린다
+git stash push -- src/     # or revert only that behavior by hand
 pnpm test
 git stash pop
 ```
 
-실패하지 않으면 그 테스트는 헛돈다. 실제 사례:
-`states`가 요소별인지 검증하는 테스트를 **상태 셀렉터가 이긴 경우로만** 썼더니
-문서 전역 구현에서도 통과했다. 스테이트리스 셀렉터가 이기는 케이스를 넣어야 갈렸다.
+If it does not fail, the test does nothing. A real case: the test that `states` applies per element covered
+**only cases where a state selector won**. An implementation that applied states to the whole document passed too.
+Only a case where a stateless selector wins could tell them apart.
 
-되돌릴 대상이 없으면(새 기능이라) **동작을 일부러 망가뜨려서** 확인한다.
-`Button: { hasText: false }`, `BoxSizing.ContentBox` 같은 한 줄 변이로 충분하다.
+If there is nothing to revert because the feature is new, **break the behavior on purpose.** One line is enough,
+such as `Button: { hasText: false }` or `BoxSizing.ContentBox`.
 
-### 2. 증명할 수 없는 값은 판정 시점을 잡아둔다
+## 2. Fix the moment when an unprovable value will be decided
 
-측정 수단이 없는데 값을 넣어야 하면, **주석에 "가정"이라 적는 데서 그치지 않는다.**
+If you must add a value that you cannot measure, **do not stop at a comment that says "assumption".**
 
-- 판정 케이스를 만들 수 있으면 만든다 — `theme-class-hook`이 그 예다
-- 측정 수단이 아예 없으면(예: 상태별 색은 좌표 덤프로 못 잰다) **판정 시점을
-  문서에 명시**한다. S1에서는 Step 6 육안 대조 + 상태별 스크린샷이 그 자리다
+- If you can write a case that decides it, write it. `theme-class-hook` is an example.
+- If there is no way to measure it (a coordinate dump cannot measure the color of a state, for example), **write in a
+  document when it will be decided.** In S1 that was the visual comparison in Step 6 with a screenshot for each state.
 
-값을 조용히 넣는 것이 최악이다. 미측정 목록에 잡히지 않고 정답 행세를 한다.
+The worst choice is to add the value silently. It does not show up in the list of unmeasured values, and it passes for a correct answer.
 
-### 3. 기대값이 걸린 케이스는 구현보다 **먼저** 쓴다
+## 3. Write a case with expected values **before** the implementation
 
-구현을 먼저 하면 케이스를 쓸 때 눈앞에 출력이 있고, 그게 기대값에 새어든다.
-결과는 **자기 구현을 정답으로 만드는 케이스**이고, 통과해도 아무 의미가 없다.
+If the implementation comes first, its output is in front of you when you write the case, and it leaks into the expected value.
+The result is **a case that declares your own implementation correct**. It passes and means nothing.
 
-기대값은 **바깥 근거에서 유도한다** — 유니티 문서, `needle-mirror`의 구조,
-유니티 덤프. 그 근거로 케이스를 먼저 쓰고, 구현이 거기에 맞추게 한다.
+**Take expected values from outside:** the Unity documentation, the structure in `needle-mirror`, or a Unity dump.
+Write the case from that evidence first, and make the implementation match it.
 
-특히 위험한 곳은 **구조를 정하는 작업**이다. `ScrollView`의 암묵 계층처럼
-계층을 어떻게 만드느냐가 좌표를 결정하는 경우, 구현을 보고 케이스를 쓰면
-어떤 구조를 골랐든 그 구조가 정답이 된다.
+Work that decides structure is the most at risk. In a case such as the implicit hierarchy of `ScrollView`, the
+hierarchy you choose decides the coordinates. If you look at the implementation first, any structure you chose becomes the right answer.
 
-Step 2에서 스냅샷 자동 생성에 경고를 붙인 것과 같은 위험이고, 그건 구조로
-막았지만 이건 **순서로만 막을 수 있다.**
+In Step 2 we added a warning to automatic snapshot creation for the same risk. There the structure of the tool prevents it.
+Here **only the order of work can prevent it.**
 
-**이 규칙이 실제로 사고를 막은 사례** (2026-08-05, S1 Step 5).
-`ScrollView` 케이스를 구현 전에 써두고 덤프를 돌렸더니, 암묵 자식이 하나도
-안 찍혔다. 원인은 덤퍼가 `element.Children()`을 순회한 것이었다 — 그건 물리
-트리가 아니라 `contentContainer`이고, `ScrollView`가 그것을
-`#unity-content-container`로 덮어써서 **중간 두 층이 통째로 건너뛰어졌다.**
+**This rule prevented a real mistake** (2026-08-05, S1 Step 5). We wrote the `ScrollView` cases before the implementation
+and ran the dump. No implicit child appeared. The dumper was iterating over `element.Children()`, which is not the physical
+tree but the `contentContainer`. `ScrollView` overrides that with `#unity-content-container`, so **two layers in the middle were skipped.**
 
-케이스가 없었다면 이 버그는 구현이 끝난 뒤 "좌표가 왜 안 맞지"로 나타났을
-것이고, 그 상황에서는 **완성된 계층 구현이 먼저 의심받았을 것이다** — 실제
-범인은 그것을 들여다보는 도구였는데. 같은 덤프가 계획서의 2계층 그림도
-반증했다(실제는 3층).
+Without the cases, the bug would have appeared after the implementation as "why do the coordinates differ?", and
+**the finished hierarchy would have been the first suspect**, not the tool that inspected it. The same dump also
+disproved the two-layer drawing in the plan. The real structure has three layers.
 
-### 4. 커버리지 · 정확도 · 측정 여부를 숫자에서 분리한다
+## 4. Keep coverage, accuracy and measurement apart in the numbers
 
-셋은 다른 것이고 섞이면 신뢰를 잃는다.
+They are different things. Mixing them costs trust.
 
-| 숫자 | 뜻 |
+| Number | Meaning |
 |---|---|
-| **정확도** | 유니티와 대조해 일치한 값의 비율. **대외 숫자는 이것 하나** |
-| 커버리지 | 기준값을 확보한 케이스 비율. 정확도가 **아니다** |
-| 컨트롤 범위 | 어떤 컨트롤이 실제로 대조됐는가. 값 개수가 늘어도 자동으로 안 늘어난다 |
+| **Accuracy** | The share of values that matched Unity. **This is the only public number** |
+| Coverage | The share of cases that have a reference value. This is **not** accuracy |
+| Control range | Which controls were really compared. It does not grow when the number of values grows |
 
-242/244가 실은 18개 중 17개가 `VisualElement`만 쓴 것이었고 `Button`은 한 번도
-대조된 적이 없었다. 한정어("Yoga 층까지")는 층만 말하고 컨트롤 범위는 말하지 않았다.
+242/244 once looked good, but 17 of the 18 cases used only `VisualElement`, and `Button` had never been compared.
+The qualifier "up to the Yoga layer" named the layer and said nothing about the controls.
 
-### 5. 큰 변경은 착수 전에 영향 범위를 예측해 적는다
+## 5. Predict the impact of a large change before you start
 
-무엇이 깨질지, 몇 개가 바뀔지를 **코드를 쓰기 전에** 적고 구현 후 대조한다.
-영향 예측은 바꾸는 값을 읽는 모든 테스트를 대상으로 한다. 예측 전에 그 값을 읽는 테스트를 검색해 목록을 만들고, 예측표에 그 목록의 크기를 적는다.
-예측이 빗나가면 맞추려 하지 말고 **왜 틀렸는지 먼저 본다** — 영향 범위를 잘못
-알고 있었다는 뜻이고, 그 오해 위에 쌓은 판단이 더 있을 수 있다.
+Write down what will break and how many values will change **before you write code**, then compare.
+The prediction covers every test that reads the value you change. Search for those tests, make a list, and write its size in the prediction.
+If the prediction is wrong, do not adjust it. **Find out why it was wrong first.** You misunderstood the impact, and other
+decisions may rest on the same misunderstanding.
 
-이 과정에서 **테스트 그물의 구멍이 드러나는 것이 본래 소득**이다.
-`ScrollView` 예측에서 골든 세트에 `ScrollView` 케이스가 하나도 없다는 것,
-즉 좌표가 틀려도 아무것도 실패하지 않는다는 사실이 그렇게 나왔다.
+**The real gain is that this exposes holes in the tests.** The `ScrollView` prediction showed that the golden set had
+no `ScrollView` case at all, so wrong coordinates would not have failed anything.
 
-### 6. 지시 밖 변경은 분리한다 (0.7.0 검토, 2026-10-17)
+## 6. Separate changes that nobody asked for (0.7.0 review, 2026-10-17)
 
-지시에 없는 변경은 별도 커밋으로 분리하고, 보고 맨 위 '지시 밖 변경' 절에 근거와 함께 적는다.
-그 변경을 검사하는 테스트는 그 변경과 독립된 근거(덤프)에서 와야 한다.
-런타임 생성기 변경(`150f9d7`)이 그 예다 — 경고 정리 커밋에 섞였고, 그것을 잡는 테스트가 같은 변경 안에서만 생겼다.
+Put such a change in its own commit, and explain it with its evidence in a section at the top of the report.
+The test for that change must come from evidence that does not depend on the change, such as a dump.
+The runtime generator change (`150f9d7`) is the example. It was mixed into a commit that cleaned up warnings, and the only test that caught it came from the same change.
 
-### 7. 한 프로브 안에서 같은 글자열을 반복하지 않는다 (0.7.0 재검증, 2026-10-21)
+## 7. Do not repeat the same text within one probe (0.7.0 re-check, 2026-10-21)
 
-Unity는 같은 글을 먼저 그리면 뒤의 측정값이 달라진다(오염). 기대값을 주는 프로브에서는 요소마다 다른 글자열을 쓴다.
-`g-clamp`가 그 예다 — 같은 문장을 줄바꿈 설정을 달리해 12번 써서, 런타임에서 따로 그리면 51·25px인 높이가 17·21px로 찍혔고,
-그 값을 R1-W의 기대값으로 썼다가 구현이 반대로 틀렸다. 반복이 불가피하면 그 요소만 남긴 변형을 단독 덤프해 값이 같은지 먼저 확인한다(계획 34절).
+When Unity has already drawn a text, later measurements of the same text change (contamination). In a probe that supplies expected
+values, use a different text for each element.
+`g-clamp` is the example. It used one sentence 12 times with different wrapping settings. Heights that are 51 and 25 px when each is drawn
+alone in the runtime came out as 17 and 21 px. We used those as the expected values of R1-W, and the implementation went the wrong way.
+If repetition is unavoidable, first dump a variant that keeps only that element and confirm that the value is the same.
 
-## 측정되지 않은 값을 다루는 법
+## Handling values that were not measured
 
-유니티 동작을 코드에 넣을 때, 그 값이 **측정된 것인지 문서·소스에서 읽은 것인지**를
-구분해 적는다. 읽은 값은 틀려도 틀린 티가 나지 않는다 — 미측정 목록에 잡히지 않고
-조용히 정답 행세를 한다.
+When you put Unity behavior into code, write whether the value was **measured, or read in the documentation or source**.
+A value that was read shows no sign of being wrong. It does not appear in the list of unmeasured values, and it passes for a correct answer.
 
-추측이 불가피하면 **주석으로 "가정"이라 적는 데서 그치지 말고, 그 가정을 판정할
-케이스를 같이 만든다.** `tests/golden/cases.ts`의 `theme-class-hook`이 그 예다 —
-`.unity-button`이라는 클래스명은 측정된 적이 없어서, 그것만 겨냥한 케이스를 두고
-다음 유니티 덤프가 판정하게 했다. 측정 수단이 아예 없으면 **판정 시점을 명시적으로
-잡아둔다** (예: Step 6 육안 대조).
+If a guess is unavoidable, **do not stop at a comment that says "assumption". Add the case that will decide it.**
+`theme-class-hook` in `tests/golden/cases.ts` is an example. The class name `.unity-button` had never been measured, so
+one case targets only that name and the next Unity dump decides it. If there is no way to measure at all, **fix the moment of
+the decision explicitly**, such as the visual comparison in Step 6.

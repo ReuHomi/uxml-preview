@@ -1,112 +1,107 @@
-# 코드 규약 — 기준과 지난 판단
+# Code conventions: details and past decisions
 
-지켜야 할 규칙은 `AGENTS.md`에 있다. 이 문서는 자세한 기준과 지난 판단을 남긴다.
+`AGENTS.md` holds the rules. This document gives the details and the past decisions.
 
-## 코드 규약 — LCC (Local Contract Coding)
+## Local Contract Coding (LCC)
 
-목표는 **에이전트가 오해 없이 확장할 수 있는 코드**다. 막으려는 실패는 둘이다 —
-숨은 결합을 잘못 읽는 것, 검증되지 않은 가정 위에 쌓는 것.
+The goal is **code that the next person or agent can extend without misunderstanding it**. We want to prevent two failures:
+reading a hidden coupling wrongly, and building on an assumption that nobody checked.
 
-### 제1원칙: 자명하지 않은 것만 적는다
+### First principle: write only what is not self-evident
 
-코드가 이미 보여주는 걸 반복하지 않는다.
-과잉 문서는 잡음이고, **에이전트는 잡음을 신호만큼 성실하게 읽는다.**
+Do not repeat what the code already shows. Too much documentation is noise, and **an agent reads noise as carefully as signal.**
 
-### 드러낼 것 (가치 순)
+### What to expose, most valuable first
 
-1. **Deps/Effects** — 읽는 외부 상태, 발생시키는 이벤트, 요구되는 호출 순서,
-   **소유권(누가 해제하는가)**. 함수 본문만 봐서는 알 수 없다. 가치가 가장 높다
-2. **Purpose** — 코드가 보여줄 수 없는 "왜"
-3. **Ensures** — 자명하지 않은 사후조건만
-4. **Requires** — 호출자가 지켜야 하는 암묵적 사전조건만.
-   strict와 `exactOptionalPropertyTypes`가 대부분을 타입으로 잡으므로 드물어야 한다
+1. **Deps/Effects:** external state that is read, events that are raised, the required call order, and
+   **ownership (who frees it)**. The function body alone cannot show this. It has the highest value.
+2. **Purpose:** the "why" that code cannot show.
+3. **Ensures:** only postconditions that are not self-evident.
+4. **Requires:** only implicit preconditions that the caller must meet. These should be rare, because strict mode and
+   `exactOptionalPropertyTypes` catch most of them as types.
 
-### 순수성 — 이 프로젝트에서의 경계
+### Purity in this project
 
-파서·직렬화·셀렉터 매칭·캐스케이드는 **전부 순수 함수로 쓸 수 있다.**
-순수하면 상태가 드러나고 정확성이 테스트에 고정된다. 기본값은 순수다.
+The parser, the serializer, selector matching and the cascade **can all be pure functions.**
+Pure code exposes its state, and tests can pin its correctness. Pure is the default.
 
-불순한 곳은 셋뿐이고, 셋 다 위험 지점이다:
+Only three places are impure, and all three are risky:
 
-- **Yoga 노드 트리** — WASM 핸들. GC 안 됨. 소유권과 `freeRecursive()` 책임을 반드시 적는다
-- **DOM 페인팅** — 컨테이너를 변형한다
-- **`resolveAsset`** — 호스트가 구현하는 훅. 실패할 수 있다
+- **The Yoga node tree** is a WASM handle. It is not garbage collected. Always write who owns it and who calls `freeRecursive()`.
+- **DOM painting** changes the container.
+- **`resolveAsset`** is a hook that the host implements. It can fail.
 
-여기서는 순수성 대신 Deps/Effects를 적는다. 목적은 같다.
-**경고 목록에 담는 것도 Effect다** (절대 규칙 6).
+In these places, write Deps/Effects instead of aiming for purity. The purpose is the same.
+**Adding to the warning list is an effect too** (absolute rule 6).
 
-### 유니티 근거를 밝힌다
+### Give the Unity evidence
 
-USS 고유 동작을 구현하는 곳에는 근거를 남긴다 — `docs/uss-reference.md`의 절 또는
-유니티 규칙 자체. 이 프로젝트에서 에이전트의 1순위 실패는 **CSS 상식으로 추론하는 것**이고,
-`// USS: flex-direction 기본값은 column (uss-reference §3)` 한 줄이 그걸 막는다.
+Where you implement behavior that is specific to USS, leave the evidence: a section of `docs/uss-reference.md` or the
+Unity rule itself. The most common failure of agents in this project is **reasoning from CSS**, and one line such as
+`// USS: flex-direction defaults to column (uss-reference §3)` prevents it.
 
-### 헤더 형식 (함수마다 선택, 쓸 때는 고정)
+### Header format (optional for each function, fixed when used)
 
-TypeScript이므로 `///`가 아니라 JSDoc을 쓴다 — `///`는 TS에서 triple-slash 지시자라
-의미가 충돌한다.
+Use JSDoc, not `///`. In TypeScript, `///` is a triple-slash directive.
 
 ```ts
 /**
- * Purpose:      자명하지 않은 의도
- * Deps/Effects: 읽는 상태 / 이벤트 / 호출 순서 / 소유권
- * Ensures:      자명하지 않은 사후조건
- * Requires:     암묵적 사전조건
+ * Purpose:      intent that is not self-evident
+ * Deps/Effects: state that is read / events / call order / ownership
+ * Ensures:      postconditions that are not self-evident
+ * Requires:     implicit preconditions
  */
 ```
 
-헤더는 **자명하지 않은 함수에만** 붙인다. 붙일 때는 이 이름을 이 순서로 쓴다.
-에이전트가 어디를 볼지 학습하게 하기 위해서다.
+Add the header **only to functions that are not self-evident**. Use these names in this order, so that readers learn where to look.
 
-### 하지 않는다
+### What we do not do
 
-- 코드가 이미 명백히 보여주는 것을 다시 쓰지 않는다
-- 전체 설계를 함수 헤더에 넣지 않는다. 그건 `docs/architecture.md` 소관이다
-- **조용히 어긋날 수 있는 계약은 테스트에 묶거나 최소한으로 줄인다.**
-  핵심 로직(계산·직렬화·상태 전이)은 계약을 assert나 단위 테스트로 끌어올린다
+- We do not restate what the code clearly shows.
+- We do not put the whole design in a function header. That belongs in `docs/architecture.md`.
+- **We tie a contract that can drift silently to a test, or reduce it to the minimum.**
+  For core logic (calculation, serialization, state transitions), turn the contract into an assertion or a unit test.
 
-## 코어에 무언가를 더하기 전에
+## Before you add anything to the core
 
-이 패키지는 소비자가 여럿이다 — VSCode 뷰어, CLI, 에이전트 플러그인.
-한 소비자의 요청으로 API를 넓힐 때 다음을 답하고 그 답을 커밋
-메시지에 남긴다.
+This package has several consumers: the VS Code viewer, the CLI and the agent plugin.
+When one consumer asks for a wider API, answer the following and keep the answer in the commit message.
 
-1. 다른 소비자도 이것을 필요로 하는가.
-   한 소비자만 쓴다면 그 소비자 안에 있어야 한다
-2. 이것이 없으면 소비자가 무엇으로 우회하는가.
-   우회가 가능하고 비용이 낮으면 아직 코어의 일이 아니다
-3. 훅 시그니처에 인자를 더하는 것인가.
-   세 번째 인자가 필요해지는 시점이 옵션 객체로 바꿀 시점이다.
-   그때는 인자를 더하지 말고 메이저를 올려라
+1. Does another consumer need this too?
+   If only one consumer uses it, it belongs in that consumer.
+2. What would the consumer do without it?
+   If a workaround exists and is cheap, it is not yet core work.
+3. Does this add an argument to a hook signature?
+   The moment a third argument is needed is the moment to change to an options object.
+   Do not add the argument then. Raise the major version.
 
-지금까지의 판단 기록:
-  KNOWN_DIVERGENCES  — 셋 다 필요. 우회 불가(문서에만 있었음)
-  buildGuidIndex     — 뷰어와 CLI 둘 다. 양쪽에 두면 두 개의 진실
-  resolveAsset form  — 우회 시 조용히 틀림. 우회 비용이 무한대
-  절대 참조 판정    — 측정으로 확정. 경로 지식이 호스트에 있다는 경계를
-                      추론으로는 지켰으나 증거 앞에서 옮겼다
+Decisions so far:
 
-## 변경 범위
+| Item | Decision |
+|---|---|
+| `KNOWN_DIVERGENCES` | All three consumers need it. No workaround (it existed only in a document) |
+| `buildGuidIndex` | The viewer and the CLI both need it. Two copies would be two truths |
+| `resolveAsset` form | A workaround would be silently wrong, so its cost is unlimited |
+| Deciding whether a reference is absolute | Settled by measurement. We had reasoned that path knowledge belongs to the host, and moved the boundary when the evidence said otherwise |
 
-**파서 동작과 UXML 보존 로직은 변경하지 않는다.**
-`src/model/types.ts`의 **타입 확장은 파서 동작을 바꾸지 않는 한 허용**하되,
-왕복 테스트 전체 통과를 확인하고 보고한다.
+## What may change
 
-경계가 "파일 잠금"이 아니라 "동작 잠금"인 이유는, 렌더러가 자라면 모델 타입도
-자라야 하기 때문이다 — `StyleOrigin`에 `builtin-theme`를 넣지 않으면 내장 테마 값이
-존재하지 않는 파일을 가리키게 된다. 파일을 잠그면 그런 확장마다 승인이 필요해지고,
-승인이 반복되면 규칙이 형해화된다. 지켜야 하는 것은 **파싱 결과가 달라지지 않는 것**이다.
+**Do not change what the parser does or how UXML is preserved.**
+**You may extend the types** in `src/model/types.ts` if parser behavior stays the same. Confirm that all round-trip tests pass, and report it.
 
-## 스코프 경계
+The boundary locks behavior, not files, because the model types have to grow with the renderer.
+If `StyleOrigin` had no `builtin-theme`, a built-in theme value would point to a file that does not exist. If we locked the
+file, each such extension would need approval, and a rule that is waived again and again stops being a rule. What must hold is that **parse results do not change**.
 
-**전용 렌더러**가 있는 컨트롤은 `VisualElement`, `Label`, `Button`, `Image`,
-S1 Step 5의 `ScrollView`, 그리고 0.7.0 묶음 B의 `GroupBox`·`Box`, 묶음 C의 `TextField`, 묶음 D의 `Slider`·`SliderInt`, 묶음 E의 `Toggle`·`RadioButton`, 묶음 F의 `ProgressBar`·`TextElement`·`RepeatButton`까지다.
-**목록에 없는 컨트롤을 추가하자는 제안은 거절하고** `docs/backlog.md`에 적는다.
-0.7.0의 나머지 묶음(C–F)은 `docs/design/0.7.0-design.md`에서 사람이 승인한 범위이고, 묶음마다 이 목록에 더한다.
+## Scope of the controls
 
-목록이 늘어난 근거는 대표 화면이다 — 인벤토리(S1), 설정 화면(0.7.0 설계 보고) —
-화면이 컨트롤을 결정하고, 컨트롤이 화면을 결정하지 않는다. 반대 방향은 스코프 폭주의 시작점이다.
+The controls with **their own renderer** are `VisualElement`, `Label`, `Button`, `Image`, `ScrollView` (S1 Step 5), and from 0.7.0
+`GroupBox`, `Box`, `TextField`, `Slider`, `SliderInt`, `Toggle`, `RadioButton`, `ProgressBar`, `TextElement` and `RepeatButton`.
+**Decline a proposal to add a control that is not on the list**, and write it in `docs/backlog.md`.
+The owner approved the 0.7.0 additions in `docs/design/0.7.0-design.md`.
 
-모르는 컨트롤 타입을 만나면 **에러를 던지지 말고** "미지원"으로 표시한 채
-트리에 유지한다. 왕복 시 유실되면 안 되기 때문이다.
-렌더링에서는 일반 `VisualElement`처럼 그리고 경고를 남긴다 (`src/controls/registry.ts`).
+The list grew because of representative screens: an inventory (S1) and a settings screen (0.7.0).
+A screen decides the controls. Controls do not decide the screen. The other direction is where scope starts to explode.
+
+When you meet an unknown control type, **do not throw.** Mark it as unsupported and keep it in the tree, because a round trip must not lose it.
+Draw it as a plain `VisualElement` and add a warning (`src/controls/registry.ts`).
