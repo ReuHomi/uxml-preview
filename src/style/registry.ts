@@ -23,8 +23,7 @@
  * disagree.
  */
 
-/** The first Unity release whose reference table lists the property. */
-export type UssVersion = keyof typeof USS_PROPERTY_SOURCE.tables;
+import { REFERENCE_RELEASE, releaseLabel, type UnityRelease } from '../unity-version';
 
 export type Handling = 'layout' | 'paint' | 'none';
 
@@ -33,7 +32,8 @@ export type UnityEffect = 'layout' | 'paint' | 'none';
 
 export interface UssProperty {
   readonly name: string;
-  readonly since: UssVersion;
+  /** The first Unity release whose reference table lists the property. */
+  readonly since: UnityRelease;
   /** Unity's "Inherited" column. */
   readonly inherited: boolean;
   /** What THIS renderer does with it. Observed; see the header. */
@@ -96,11 +96,15 @@ export const USS_PROPERTY_SOURCE = {
   },
   /** Row count of each table on the date above. A test holds the data to these. */
   counts: { '6000.0': 95, '6000.3': 99, '6000.6': 102, '6000.7': 127 },
-} as const;
+} as const satisfies {
+  checked: string;
+  tables: Readonly<Record<UnityRelease, string>>;
+  counts: Readonly<Record<UnityRelease, number>>;
+};
 
 type Row = readonly [
   name: string,
-  since: UssVersion,
+  since: UnityRelease,
   inherited: boolean,
   handling: Handling,
   unity: UnityEffect,
@@ -294,14 +298,6 @@ const NOT_RENDERED_TEXT: Readonly<Record<string, string>> = {
   '-unity-animation-clip': 'not animated by this preview',
 };
 
-// Use the selected reference explicitly. Directory and string order are irrelevant.
-const REFERENCE = '6000.7' satisfies UssVersion;
-
-function versionLabel(version: UssVersion): string {
-  const [major, minor] = version.split('.');
-  return `${major!.replace(/000$/, '')}.${minor}`;
-}
-
 export interface PropertyWarning {
   message: string;
   reason: 'not-uss' | 'not-rendered' | 'invalid-value';
@@ -313,7 +309,7 @@ export interface PropertyWarning {
     replacements?: readonly string[];
     affectsLayout?: boolean;
     applied?: 'paint';
-    unityEffect?: { kind: 'unstyled-from-here'; versions: readonly UssVersion[] };
+    unityEffect?: { kind: 'unstyled-from-here'; versions: readonly UnityRelease[] };
   };
 }
 
@@ -333,7 +329,7 @@ export function propertyWarning(property: string, value: string): PropertyWarnin
     const replacements = CSS_REPLACEMENTS[property];
     return {
       message:
-        `${property}: not in the USS property reference up to Unity ${versionLabel(REFERENCE)}; ignored` +
+        `${property}: not in the USS property reference up to Unity ${releaseLabel(REFERENCE_RELEASE)}; ignored` +
         (replacements === undefined ? '' : `; USS uses ${replacements.join(', ')}`),
       reason: 'not-uss',
       subject: { kind: 'property', property, value, ...(replacements === undefined ? {} : { replacements }) },
@@ -359,7 +355,7 @@ export function propertyWarning(property: string, value: string): PropertyWarnin
     return { reason: 'invalid-value', message: `${property}: USS has initial but not inherit; Unity resolved color: inherit to transparent`, subject };
   }
   const affectsLayout = known.unity === 'layout';
-  const label = known.since === '6000.0' ? '' : ` (Unity ${versionLabel(known.since)}+)`;
+  const label = known.since === '6000.0' ? '' : ` (Unity ${releaseLabel(known.since)}+)`;
   // Drawn, but what it does to layout in Unity is not reproduced: the picture
   // looks right while the boxes may not be. Said, because a consumer judging
   // coordinates (collapsed, overflowing) must know they are not Unity's here.
