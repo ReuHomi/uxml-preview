@@ -22,6 +22,7 @@ UI Toolkit은 버전마다 지원 범위가 넓어지고 있어서 기억에 의
 12. 흔한 실패 패턴
 13. 템플릿 추출 판정
 14. picking-mode
+15. 함정과 Unity 6.7 실측
 
 ---
 
@@ -398,3 +399,117 @@ USS 쪽에서 해결된다. 이것도 C# 할 일에 적는다.
 3D 게임에서 UI 위에 커서가 있는지 확인해야 할 때, uGUI의
 `IsPointerOverGameObject()`는 UI Toolkit에 작동하지 않는다. 패널의 `Pick()`을
 쓴다는 점을 C# 할 일 목록에 메모해둔다.
+
+---
+
+## 15. 함정과 Unity 6.7 실측
+
+`AGENTS.md`의 "USS pitfalls"가 요약이고, 이 절이 근거다.
+
+### 1순위 — 이걸 틀리면 전부 어긋난다
+
+- **`flex-direction` 기본값이 `column`이다.** CSS는 `row`.
+  파서가 CSS 기본값을 가정하면 모든 레이아웃이 90도 틀어진다.
+- **박스 모델이 항상 `border-box` 동작이다.** width/height에 padding과 border 포함.
+  선언 없이도 그렇게 동작하므로 페인팅 시 강제 지정한다.
+- **`z-index`는 6.7부터 있다.** 6.7 문서는 형제 사이의 쌓임만 바꾼다고 적지만, 6000.7.0f1 실측(`m2/zindex.json`)에서는 자식의 `z-index: 10`이 부모의 뒤 형제 위로 올라갔다. 6.6 이하에는 없다.
+  `z-index`가 없으면 겹침 순서는 형제 순서이고, 뒤에 올수록 위다.
+  → 0.9.0(X1)부터 정수 값은 모두 CSS `z-index`로 내보낸다. 6000.7.0f1 실측(`m2/zindex-open.json`, `m2/zindex-neg-depth.json`)은 CSS 쌓임 규칙과 같다. `0`은 쌓임 맥락을 만들고, 음수는 부모·조부모 배경 아래로 가지만 z-index가 있는 조상 아래로는 가지 않는다. 패널 루트가 쌓임 맥락이다.
+- **맨몸 텍스트 노드가 없다.** 모든 텍스트는 `Label`의 `text` 속성이다.
+  `<div>안녕</div>` → `<ui:Label text="안녕" />`
+- **`%` 크기는 부모에 명시적 크기가 없으면 계산되지 않는다.**
+- **margin 상쇄가 없다.** CSS와 다르다.
+
+### 셀렉터
+
+- 타입 셀렉터는 HTML 태그명이 아니라 **C# 클래스명**이다.
+  `VisualElement`, `Label`, `Button`, `TextField`, `ScrollView`
+- 우선순위: 인라인 > `#name` > `.class` > 타입 > `*`
+  동률이면 USS 파일에서 **뒤에 나온 규칙**이 이긴다.
+  요소를 직접 겨냥한 스타일은 상속된 스타일보다 항상 우선한다.
+- **대소문자를 구분**한다.
+- 클래스명 안의 마침표는 새 클래스의 시작으로 해석된다.
+- 지원: 타입, 클래스, `#name`, 자손(` `), 자식(`>`), 복합(`.a.b`), 전체(`*`), `@import`
+- 지원 pseudo-class: `:hover` `:active` `:inactive` `:focus` `:disabled` `:enabled` `:checked` `:root`
+  (Unity "USS selectors: Pseudo-classes" 문서, 2026-10-13 확인. 상태 7개는 `USS_STATES`로 export).
+  **`:selected`는 Unity 문서 목록에 없지만 `:checked`처럼 매칭된다**(6000.7.0f1 실측, `m2/godot-selected.json`, 2026-12-12).
+  문서와 다르므로 경고는 남긴다.
+  `:enabled`는 자동으로 적용된다(6000.0.40f1 및 6000.3.25f1 실측, 2026-10-15).
+- **미지원**: 형제(`+`, `~`), `:nth-child`, `:first/last-child`, `:not()`, `:has()`,
+  속성 셀렉터, `::before`/`::after`, `@media`, Unity가 설정하지 않는 의사 클래스
+- `:root`가 CSS와 다르다. 스타일시트가 적용된 각 요소를 가리키며,
+  그 자식 요소에는 매칭되지 않는다.
+
+### 이름이 다른 속성 (CSS 이름으로 찾으면 없다)
+
+| CSS | USS |
+|---|---|
+| `font-family` | `-unity-font-definition` |
+| `font-weight` / `font-style` | `-unity-font-style` (`normal`/`bold`/`italic`/`bold-and-italic`) |
+| `text-align` | `-unity-text-align` (`upper-left`, `middle-center` 등 세로+가로 조합) |
+| `border-image` (9-slice) | `-unity-slice-left/right/top/bottom` |
+| (대응 없음) | `-unity-background-image-tint-color` |
+| `transform: translate()/scale()/rotate()` | `translate` / `scale` / `rotate` 개별 속성 |
+
+`text-shadow`는 이름이 바뀐 게 아니라 **6.0부터 USS 속성**이다(상속됨). 이 미리보기는
+그리지 않는다. 대체 이름 대응표의 원본은 `src/style/registry.ts`의 `CSS_REPLACEMENTS`다.
+
+### 미지원 속성 — 매핑하지 말고 경고 목록에 담는다
+
+아래는 Unity 6.7의 공식 표 기준이다.
+
+`display: block/inline/inline-block`, `position: fixed/sticky`,
+`float`, `clear`, `overflow: auto/scroll`(→ ScrollView 요소),
+`overflow-wrap`, `word-break`(Unity 6.7까지의 공식 표에 없다),
+`mix-blend-mode`, `clip-path`, `mask`,
+`outline`, `border-style`(실선만), `line-height`, `text-transform`,
+`text-decoration`, 다중 배경, `transform: skew()`, 3D 트랜스폼, `@keyframes`
+
+**6.7에 있지만 이 미리보기가 아직 그리지 않는 것** — 에러가 아니라 `not-rendered`(버전 표기 `Unity 6.7+`)로 경고한다.
+`display: grid`와 grid 속성(실험 기능,
+Unity 프로젝트 설정을 켜야 동작. 미리보기는 flex로 배치), `animation-*`(정지 화면), `-unity-curvature`(월드 공간 전용).
+`linear-gradient()`는 0.9.0(P)부터 그린다. 6000.7.0f1 실측(`m2/gradient*.json`): 정지점은 전부에 위치를 먼저 매긴 뒤 앞의 4개만 쓰고(5개면 0/25/50/75%), 테두리 아래까지 채우며,
+`background-size`와 틴트는 적용되지 않는다.
+`radial-gradient()`는 0.9.0(X2)부터 그린다. 실측(`m2/gradient-radial*.json`)은 CSS의 farthest-corner와 같고, 문서와 달리 `circle`도 원으로 그린다.
+
+`box-shadow`는 0.9.0(X3)부터 그림자 하나를 그리고 경고하지 않는다(`m2/box-shadow*.json`). 목록은 `invalid-value`다.
+
+`gap`/`row-gap`/`column-gap`은 0.9.0(L)부터 Yoga로 배치한다. 6000.7.0f1 덤프(`m2/gap.json`)와 0.5px 안에서 일치한다.
+
+M2 실측(2026-12-12)으로 바뀐 것: `font-size: %`는 6.7에서 부모 크기 기준이다(6.0·6.3은 px로 읽음).
+`flex: <길이 하나>`는 `0 1 <길이>`다(CSS는 `1 1`). 자식의 `z-index`는 부모의 형제 위로도 올라간다(X1에서 반영함).
+
+### 단위
+
+- 지원: `px` `%` `deg` `s` `ms` `auto` `initial`, `#hex`/`rgb()`/`rgba()`/키워드, `var(--x)`
+- 미지원: `em` `rem` `vh` `vw` `vmin` `vmax` `pt` `cm` `in` `calc()`
+
+### 버전 — 속성 목록은 등록표가 유일한 출처다
+
+속성의 존재·상속·도입 버전은 `src/style/registry.ts`(Unity 공식 USS 속성 참조표 전사,
+6000.0 95개 · 6.3 99개 · 6.6 102개 · 6.7 127개, 2026-12-12 확인)에서만 읽는다. 손으로 목록을 다시 만들지 않는다.
+
+- 6.3+: `aspect-ratio`, `filter`, `-unity-material`, `-unity-text-auto-size`
+- 6.6+: `backdrop-filter`, `animation-play-state`, `-unity-animation-clip`
+- 6.7+: `gap` 3개, grid 13개, `z-index`, `box-shadow`, `animation-*` 6개, `-unity-curvature` (새 이름 25개)
+- `background-size`/`position`/`repeat`는 6000.0에 이미 있다 — 버전 의존이 아니다
+- 값 수준 판정(0.6.0, 6000.0.40f1·6000.3.25f1 실측): `hsl()`(6.3)·`cubic-bezier()`·6.0의 `filter`는
+  그 요소와 그 뒤 요소 전부의 스타일을 멈춘다 — 앞선 형제는 유지(`unityEffect: unstyled-from-here`). 인라인 값 하나의 단위 오류는 그 파일의
+  인라인 스타일 전부를 버린다(`file-inline-dropped`). `opacity: 50%`는 50으로, `inherit`는 투명으로 읽힌다.
+  `linear-gradient()`는 6.3에서 경고 아이콘이 된다(6.7에서는 유효한 값이다). `space-evenly`는 동작한다. `white-space` 값은 아직 미판정
+- 글자 높이·간격은 CSS가 아니다: 높이는 FaceInfo 공식(`textHeight`), 자간·어간은 값 × 글자 크기 / 100
+
+### 애니메이션
+
+- **USS에 `@keyframes`가 없다** (6.7 포함). 6.6까지는 트랜지션만 있다.
+  6.7의 `animation-*`는 키프레임을 USS가 아니라 UI Animation Clip 자산(`animation-name: url(...)`)에서 읽는다.
+  미리보기는 정지 화면이므로 움직이기 전 첫 모습만 그린다.
+- 시작값이 `auto`인 속성의 트랜지션은 작동하지 않는다. `0px`처럼 단위를 명시해야 한다.
+- `translate`의 기본값은 `0px`이라 `%`로 전환하려 하면 실패한다. 단위를 맞춘다.
+
+### 이미지 경로 — 렌더러의 특수 문제
+
+`background-image`가 `url("project://database/Assets/...")` 또는 `resource("...")`
+형식이다. **브라우저가 이걸 그대로 로드할 수 없다.**
+`resolveAsset(path) => string | null` 훅을 공개 API로 노출하고,
+리졸브 실패 시 플레이스홀더를 그린 뒤 경고 목록에 담는다.
