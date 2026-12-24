@@ -15,12 +15,51 @@
  */
 
 import type { ElementNode } from '../model/types';
-import { decodeEntities } from '../parser/entities';
+import { decodedAttribute, rawAttribute } from '../model/attributes';
 
 // Measured: bundle-A plan §32, k-bool and k-slider (both Unity versions/themes).
 export function uxmlBoolean(value: string | undefined): boolean | undefined {
   const lower = value?.toLowerCase();
   return lower === 'true' ? true : lower === 'false' ? false : undefined;
+}
+
+/**
+ * Unity's class for the text element inside an input field. It names the part
+ * as well, because the element itself has no name.
+ */
+export const INNER_TEXT_INPUT = 'unity-text-element--inner-input-field-component';
+
+/** Controls whose `value` attribute is a check mark. */
+export function isCheckField(node: ElementNode): boolean {
+  return node.name.local === 'Toggle' || node.name.local === 'RadioButton';
+}
+
+/** Whether the file itself checks the control. States that a caller forces are not counted. */
+export function isCheckedInFile(node: ElementNode): boolean {
+  return node.attributes.some((a) => a.name === 'value' && uxmlBoolean(a.value) === true);
+}
+
+/**
+ * Whether the file disables this element itself, not through an ancestor.
+ *
+ * `enabled="false"` in the file is a state the document declares about itself,
+ * so it applies without anyone passing `states`. Measured: `states-disabled`
+ * writes it and Unity comes back 120 wide, having matched `:disabled`.
+ *
+ * Measured: e-disabled.json in both 6000.3.25f1 themes confirms that
+ * SetEnabled(false) disables file descendants and physical parts.
+ */
+export function isDisabledInFile(node: ElementNode): boolean {
+  return node.attributes.some((a) => a.name === 'enabled' && uxmlBoolean(a.value) === false);
+}
+
+function isSlider(node: ElementNode): boolean {
+  return node.name.local === 'Slider' || node.name.local === 'SliderInt';
+}
+
+/** Controls whose `value` attribute is a number between two limits. See `numericControlValue`. */
+export function isNumericControl(node: ElementNode): boolean {
+  return isSlider(node) || node.name.local === 'ProgressBar';
 }
 
 export function isVertical(value: string | undefined): boolean {
@@ -32,15 +71,14 @@ export function isVertical(value: string | undefined): boolean {
  * Ensures: values are finite and clamped; invalid input retains the attribute default.
  */
 export function numericControlValue(node: ElementNode): { low: number; high: number; value: number; invalid: boolean } {
-  const attr = (name: string): string | undefined => node.attributes.find((a) => a.name === name)?.value;
   const number = (name: string, fallback: number): number => {
-    const value = Number(attr(name) ?? fallback);
+    const value = Number(rawAttribute(node, name) ?? fallback);
     return Number.isFinite(value) ? value : fallback;
   };
   const low = number('low-value', 0);
   const high = number('high-value', node.name.local === 'ProgressBar' ? 100 : 10);
   const fallback = node.name.local === 'ProgressBar' ? 0 : low;
-  const raw = attr('value');
+  const raw = rawAttribute(node, 'value');
   const parsed = Number(raw ?? fallback);
   const invalid = Number.isNaN(parsed) || (node.name.local === 'SliderInt' && Number.isFinite(parsed) && !Number.isInteger(parsed));
   const value = Math.min(Math.max(low, high), Math.max(Math.min(low, high), invalid ? fallback : parsed));
@@ -222,6 +260,19 @@ export function isNonVisual(node: ElementNode): boolean {
   return NON_VISUAL.has(node.name.local);
 }
 
+/** Whether anything the file puts inside this element is laid out and drawn. */
+export function hasVisualChildren(node: ElementNode): boolean {
+  return node.children.some((child) => !isNonVisual(child));
+}
+
+/**
+ * Text controls that Unity sizes from their file children when they have both.
+ * Measured: f-states.json rb-child / te-child size from file children alone.
+ */
+export function childrenSizeText(node: ElementNode): boolean {
+  return (node.name.local === 'TextElement' || node.name.local === 'RepeatButton') && hasVisualChildren(node);
+}
+
 /**
  * Purpose:      the spec to draw `node` with, always.
  * Ensures:      never null. `fallback` is true only for elements a caller
@@ -232,8 +283,8 @@ export function resolveControl(node: ElementNode): ResolvedControl {
   if (node.derived?.kind === 'template-container') return { spec: FALLBACK, fallback: false };
   const spec = CONTROLS[node.name.local];
   if (spec !== undefined) return { spec: node.name.local === 'TextField' ? textFieldSpec(node, spec) :
-    node.name.local === 'Toggle' || node.name.local === 'RadioButton' ? checkFieldSpec(node) :
-    node.name.local === 'Slider' || node.name.local === 'SliderInt' ? sliderSpec(node) :
+    isCheckField(node) ? checkFieldSpec(node) :
+    isSlider(node) ? sliderSpec(node) :
     node.name.local === 'ScrollView' ? scrollViewSpec(node, spec) : spec, fallback: false };
   if (isRoot(node)) return { spec: FALLBACK, fallback: false };
   return { spec: FALLBACK, fallback: true };
@@ -251,7 +302,7 @@ export function implicitClassesOf(node: ElementNode): readonly string[] {
   const classes = resolveControl(node).spec.classes;
   // Unity nested-disabled.json, both panel/editor probes: inherited disabled
   // state does not add this class, so opacity is applied only at explicit sites.
-  return node.attributes.some((a) => a.name === 'enabled' && uxmlBoolean(a.value) === false)
+  return isDisabledInFile(node)
     ? [...classes, 'unity-disabled'] : classes;
 }
 
@@ -263,7 +314,7 @@ export function supportedControlNames(): string[] {
 // Measured: both versions' {probe-panel,probe-editor-070}/{a2-scrollview,c07-existing}.json.
 // Mode changes class hooks only here; retain the measured wrapper geometry.
 function scrollViewSpec(node: ElementNode, base: ControlSpec): ControlSpec {
-  const mode = node.attributes.find((a) => a.name === 'mode')?.value;
+  const mode = rawAttribute(node, 'mode');
   const suffix = mode === 'Horizontal' ? 'horizontal' :
     mode === 'VerticalAndHorizontal' ? 'vertical-horizontal' : 'vertical';
   return {
@@ -280,10 +331,10 @@ function scrollViewSpec(node: ElementNode, base: ControlSpec): ControlSpec {
 // Unity evidence: 6000.3.25f1/{probe-panel,probe-editor-070}/c07-TextField.json
 // and c-textfield.json: physical parts are derived, never written into the AST.
 function textFieldSpec(node: ElementNode, base: ControlSpec): ControlSpec {
-  const attr = (name: string): string => node.attributes.find((a) => a.name === name)?.value ?? '';
+  const attr = (name: string): string => rawAttribute(node, name) ?? '';
   const labelled = attr('label') !== '';
   const multiline = uxmlBoolean(attr('multiline')) === true;
-  const placeholder = (node.attributes.find((a) => a.name === 'value')?.value ?? attr('text')) === '' && attr('placeholder-text') !== '';
+  const placeholder = (rawAttribute(node, 'value') ?? attr('text')) === '' && attr('placeholder-text') !== '';
   return {
     ...base,
     classes: labelled ? base.classes : [...base.classes, 'unity-base-field--no-label'],
@@ -298,10 +349,10 @@ function textFieldSpec(node: ElementNode, base: ControlSpec): ControlSpec {
           ...(placeholder ? ['unity-base-text-field__input--placeholder'] : [])], style: {} },
       ...(multiline ? [{ name: 'unity-base-text-field__multiline-container', unnamed: true,
         classes: ['unity-base-text-field__multiline-container'], style: {} }] : []),
-      { name: 'unity-text-element--inner-input-field-component', kind: 'text',
+      { name: INNER_TEXT_INPUT, kind: 'text',
         textAttribute: 'value', typeName: 'TextElement', unnamed: true,
         classes: ['unity-text-element', 'unity-text-element__selectable',
-          'unity-text-element--inner-input-field-component'], style: {} },
+          INNER_TEXT_INPUT], style: {} },
     ],
   };
 }
@@ -310,14 +361,13 @@ function textFieldSpec(node: ElementNode, base: ControlSpec): ControlSpec {
 export function partTextOf(node: ElementNode, part: ControlPart): string | undefined {
   if (part.textValue !== undefined) return part.textValue;
   if (part.kind === undefined) return undefined;
-  const attr = (name: string): string => decodeEntities(node.attributes.find((a) => a.name === name)?.value ?? '');
+  const attr = (name: string): string => decodedAttribute(node, name) ?? '';
   const text = part.textAttribute === 'value'
-    ? decodeEntities(node.attributes.find((a) => a.name === 'value')?.value ?? node.attributes.find((a) => a.name === 'text')?.value ?? '')
+    ? decodedAttribute(node, 'value') ?? attr('text')
     : attr(part.textAttribute ?? 'text');
   if (part.textAttribute !== 'value') return text;
   if (text === '') return attr('placeholder-text');
-  const mask = decodeEntities(node.attributes.find((a) => a.name === 'mask-character')?.value ??
-    node.attributes.find((a) => a.name === 'maskCharacter')?.value ?? '') || '*';
+  const mask = (decodedAttribute(node, 'mask-character') ?? attr('maskCharacter')) || '*';
   return uxmlBoolean(attr('password')) === true ? mask.charAt(0).repeat(text.length) : text;
 }
 
@@ -333,7 +383,7 @@ export function partParentIndex(parts: readonly ControlPart[], index: number): n
 // Unity evidence: tests/layout/unity/6000.3.25f1/{probe-panel,probe-editor-070}/
 // {c07-Slider,c07-SliderInt,d-slider,d-sliderint}.json: physical siblings and nested TextField.
 function sliderSpec(node: ElementNode): ControlSpec {
-  const attr = (name: string): string => decodeEntities(node.attributes.find((a) => a.name === name)?.value ?? '');
+  const attr = (name: string): string => decodedAttribute(node, name) ?? '';
   const specific = node.name.local === 'SliderInt' ? 'unity-slider-int' : 'unity-slider';
   const labelled = attr('label') !== '';
   const parts: ControlPart[] = [];
@@ -356,9 +406,9 @@ function sliderSpec(node: ElementNode): ControlSpec {
     parts.push({ name: 'unity-text-input', parent: field, typeName: 'TextInput',
       classes: ['unity-base-text-field__input', 'unity-base-field__input', 'unity-text-field__input', 'unity-base-text-field__input--single-line'], style: {} });
     const { value } = numericControlValue(node);
-    parts.push({ name: 'unity-text-element--inner-input-field-component', parent: textInput,
+    parts.push({ name: INNER_TEXT_INPUT, parent: textInput,
       kind: 'text', textValue: String(value), typeName: 'TextElement', unnamed: true,
-      classes: ['unity-text-element', 'unity-text-element__selectable', 'unity-text-element--inner-input-field-component'], style: {} });
+      classes: ['unity-text-element', 'unity-text-element__selectable', INNER_TEXT_INPUT], style: {} });
   }
   // Measured: tests/layout/unity/6000.3.25f1/{probe-panel,probe-editor-070}/
   // d-slider-children.json: contentContainer is the slider itself, after its parts.
@@ -368,7 +418,7 @@ function sliderSpec(node: ElementNode): ControlSpec {
 
 // Measured: 6000.3.25f1/{probe-panel,probe-editor-070}/{c07-Toggle,c07-RadioButton,e-toggle,e-radio}.json.
 function checkFieldSpec(node: ElementNode): ControlSpec {
-  const attr = (name: string): string => decodeEntities(node.attributes.find((a) => a.name === name)?.value ?? '');
+  const attr = (name: string): string => decodedAttribute(node, name) ?? '';
   const specific = node.name.local === 'Toggle' ? 'unity-toggle' : 'unity-radio-button';
   const labelled = attr('label') !== '';
   const parts: ControlPart[] = [];

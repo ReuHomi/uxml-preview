@@ -6,6 +6,8 @@
 
 ## 현재 위치
 
+**2026-12-24 · maintenance, no release** — The source was split by responsibility and the attribute, control and release facts have one place each. The public API, the output and the warnings did not change. The reference version stays Unity 6000.7.0f1. `src/unity-version.ts` lists the steps that add a Unity release.
+
 **2026-12-12 · 0.9.0 T** — 6000.7.0f1 런타임의 기본 생성기를 Advanced로 변경했다. 기본 글꼴 높이와 공백 처리, TextCore 1.2.0 판독을 실측으로 확인했다. 런타임 좌표 일치는 1,056개에서 1,121개로 늘었다(전체 1,148개, 오차 0.5px 이내). 6.3 회귀값은 별도로 1,122/1,148이다. 혼합 문자와 여러 줄에서 남은 높이 오차 및 재현 절차는 tests/layout/unity/6000.7.0f1/README.md에 기록했다.
 
 **2026-12-12 · 0.9.0 M** — 6000.7.0f1 런타임 패널에서 46개 화면을 두 번 측정해 이름 있는 요소 371개의 좌표가 같음을 확인했다. 좌표 비교 42개 화면에서 1,056/1,148개 값이 일치했다. 6.3 회귀 기준과 에디터 수치는 별개다. 기본 글꼴과 텍스트 생성기 차이는 tests/layout/unity/6000.7.0f1/README.md에 기록했다.
@@ -40,6 +42,8 @@
 정확도 세트는 서로 다른 질문을 답하므로 합산하지 않는다. `docs/accuracy.md`.
 
 ## 다음 할 일
+
+(2026-12-24) Unity 7: when a final 7000.0 build is out, follow the steps in `src/unity-version.ts`. Read the property table again first; do not copy the 6.7 values as measured.
 
 (2026-11-18) 0.8.0: PR 리뷰·머지(머지 커밋으로, #21이 머지로 기록되게) → CHANGELOG 날짜 → 배포(사람). 그 전에 Noto Sans JP/SC 글꼴로 `pnpm test:text` 전체를 한 번 돌린다(이번에는 run·paint·measure-real을 못 돌림). states 키 두 경우와 Inter v3.19 동봉은 사람 결정(`docs/backlog.md`).
 
@@ -247,8 +251,18 @@
 | 2026-11-18 | PR #21의 리더를 계약에 맞추되 PR의 테스트 7개는 입력을 그대로 두고 기대값만 계약으로 | 지시. 4개 기대값이 바뀜(C5 셋, C8 하나), "Unity가 지수 표기를 쓴다" 주장은 측정 픽스처에 없어 제목에서 뺐다. PR 커밋 메시지·본문의 주장은 히스토리라 남는다 |
 | 2026-11-18 | T6을 "TextField 끝 공백은 두 생성기 모두 센다"로 정정, 미리보기 동작은 그대로 고정 | 덤프의 상자(49·43)가 근거. 이전 기록의 "Standard는 버린다"는 `measured`(MeasureTextSize) 값이었다 |
 | 2026-11-18 | states 키 두 경우(모르는 `activeStates` 이름, `{`가 든 키)는 코어를 바꾸지 않음 | 둘 다 Unity에 대응이 없어 덤프·측정 규칙이 없다. backlog에 기록, 사람 결정 |
+| 2026-12-24 | Do not add a `7000.0` column to the property table yet | Unity 7.0 is a beta, and nothing was measured in it. Its published property table has the same names and the same inherited properties as 6.7, but a table that was read is not a measurement. An empty extension point costs nothing; a copied column would look like evidence |
+| 2026-12-24 | Keep "Unity 6.7" as text in messages that report a fact | Such a message names the version where the fact was measured or read. If it followed the reference version, it would claim a measurement that nobody made as soon as the reference moves |
 
 ## 세션 로그
+
+### 2026-12-24 (maintenance: structure and Unity 7 preparation)
+- `src/model/attributes.ts` reads attributes. `src/controls/registry.ts` answers questions about control kinds that were string comparisons in several files. `src/unity-version.ts` holds the list of releases; the tables in `src/style/registry.ts` do not compile until a new release has its values.
+- `src/index.ts` only exports. Parsing, serializing and rendering of a document moved to `parser/document.ts`, `serializer/document.ts` and `render/render.ts`. The same 66 names are exported.
+- `src/layout/yoga.ts` and `src/render/paint.ts` were split: style conversion, control passes, text notices, wrap margins and text drawing are separate modules.
+- Checks: `pnpm typecheck`, `pnpm test` (2037 passed, 1 skipped) and `pnpm build` pass. 1,300 renders before and after gave the same HTML, boxes and warnings. 872 renders in Chromium gave the same HTML and the same element positions. `tests/structure/unity-version.test.ts` is new; three mutations made it fail.
+- Not run: `pnpm test:text`, because it needs the measurement fonts.
+- `display: grid` still falls back to flex. `src/layout/style-to-yoga.ts` is the place to extend.
 
 ### 2026-11-18 밤 (0.8.0 — measure-real 잉크만)
 

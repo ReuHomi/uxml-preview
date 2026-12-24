@@ -161,6 +161,7 @@ If there is no hook, or it returns `null`, the rules of that sheet do not take p
 ```
 src/
 ├── index.ts          public API
+├── unity-version.ts  Unity releases, and the steps to add one
 ├── model/            data model definitions
 ├── parser/           UXML and USS → model
 ├── serializer/       model → UXML and USS
