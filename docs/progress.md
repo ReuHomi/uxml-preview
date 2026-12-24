@@ -43,7 +43,7 @@
 
 ## 다음 할 일
 
-(2026-12-24) Unity 7: when a final 7000.0 build is out, follow the steps in `src/unity-version.ts`. Read the property table again first; do not copy the 6.7 values as measured. The file list in `docs/architecture.md` does not name the new modules yet; add them after the translation of that file is merged.
+(2026-12-24) Unity 7: when a final 7000.0 build is out, follow the steps in `src/unity-version.ts`. Read the property table again first; do not copy the 6.7 values as measured.
 
 (2026-11-18) 0.8.0: PR 리뷰·머지(머지 커밋으로, #21이 머지로 기록되게) → CHANGELOG 날짜 → 배포(사람). 그 전에 Noto Sans JP/SC 글꼴로 `pnpm test:text` 전체를 한 번 돌린다(이번에는 run·paint·measure-real을 못 돌림). states 키 두 경우와 Inter v3.19 동봉은 사람 결정(`docs/backlog.md`).
 
