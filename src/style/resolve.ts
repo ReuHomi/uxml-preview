@@ -27,6 +27,7 @@ import type {
   UxmlDocument,
   Warning,
 } from '../model/types';
+import { rawAttribute } from '../model/attributes';
 import { uxmlBoolean, implicitClassesOf, partParentIndex, partTextOf, resolveControl, supportedControlNames } from '../controls/registry';
 import type { Theme } from '../controls/theme';
 import { DEFAULT_THEME, RUNTIME_TEXT_VERSION, THEME_SHEETS, THEME_UNITY_VERSIONS } from '../controls/theme';
@@ -388,11 +389,9 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
   const NO_STATES: ReadonlySet<string> = new Set();
 
   const writtenClasses = (node: ElementNode): string[] => {
-    const raw = node.attributes.find((a) => a.name === 'class')?.value;
+    const raw = rawAttribute(node, 'class');
     return raw === undefined ? [] : raw.split(/\s+/).filter((c) => c.length > 0);
   };
-  const attributeNamed = (node: ElementNode, name: string): string | undefined =>
-    node.attributes.find((a) => a.name === name)?.value;
 
   const shared = {
     /**
@@ -424,7 +423,7 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
         : resolveControl(target.owner).spec.parts[target.depth]?.typeName ??
           (resolveControl(target.owner).spec.parts[target.depth]?.kind === 'leading-text' ? 'Label' : 'VisualElement'),
     idOf: (target: Target): string | undefined =>
-      target.kind === 'element' ? attributeNamed(target.node, 'name')
+      target.kind === 'element' ? rawAttribute(target.node, 'name')
         : resolveControl(target.owner).spec.parts[target.depth]?.kind === 'leading-text' || resolveControl(target.owner).spec.parts[target.depth]?.unnamed ? undefined : target.name,
     // Implicit classes are as real as written ones for matching: in Unity the
     // element genuinely carries them, which is why `.unity-button` in author USS

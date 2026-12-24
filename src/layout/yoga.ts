@@ -21,6 +21,7 @@ import { loadYoga, Align, Direction, Display, Edge, FlexDirection, Justify, Meas
 import type { Node as YogaNode, Yoga } from 'yoga-layout/load';
 
 import type { ElementNode, NodeId, Warning } from '../model/types';
+import { decodedAttribute, rawAttribute } from '../model/attributes';
 import type { ComputedStyle } from '../style/resolve';
 import { uxmlBoolean, isVertical, numericControlValue, isNonVisual, partParentIndex, partTextOf, resolveControl } from '../controls/registry';
 import type { Theme } from '../controls/theme';
@@ -31,7 +32,6 @@ import type { Length } from '../render/values';
 import { runtimeFace, textHeight, EDITOR_DEFAULT_FACE_INFO } from '../render/measure';
 import type { FaceInfo } from '../render/measure';
 import type { Foreground } from '../render/images';
-import { decodeEntities } from '../parser/entities';
 
 let engine: Yoga | null = null;
 
@@ -480,8 +480,7 @@ export function layoutDocument(
   }
 
   function textOf(node: ElementNode): string | undefined {
-    const text = node.attributes.find((a) => a.name === 'text')?.value;
-    return text === undefined ? undefined : decodeEntities(text);
+    return decodedAttribute(node, 'text');
   }
 
   /**
@@ -614,7 +613,7 @@ export function layoutDocument(
       const clipHeight = heightMode === MeasureMode.AtMost && Number.isFinite(availableHeight) &&
         read(style, 'position') !== 'absolute' &&
         !(partName === 'unity-text-element--inner-input-field-component' &&
-          uxmlBoolean(node.attributes.find((a) => a.name === 'multiline')?.value) === true);
+          uxmlBoolean(rawAttribute(node, 'multiline')) === true);
       return {
         width: clip ? Math.min(measured.width, availableWidth) : measured.width,
         height: clipHeight ? Math.min(measured.height, availableHeight) : measured.height,
@@ -631,7 +630,7 @@ export function layoutDocument(
 
   function build(node: ElementNode, parent: YogaNode | null): void {
     if (['Slider', 'SliderInt', 'ProgressBar'].includes(node.name.local) && numericControlValue(node).invalid) {
-      const raw = node.attributes.find((a) => a.name === 'value')?.value;
+      const raw = rawAttribute(node, 'value');
       const problem = Number.isNaN(Number(raw)) ? 'a number' : 'a whole number';
       warnings.push({ kind: 'malformed', reason: 'invalid-value', node: node.id,
         subject: { kind: 'control', type: node.name.local },
@@ -692,7 +691,7 @@ export function layoutDocument(
     }
 
     // USS: rich text is enabled by default (tests/layout/unity/<version>/probe-editor/rich-text.json).
-    const richText = node.attributes.find((attribute) => attribute.name === 'enable-rich-text')?.value ?? '';
+    const richText = rawAttribute(node, 'enable-rich-text') ?? '';
     // Unity Manual 6000.3, Supported rich text tags: exact names, with optional tag arguments.
     const richTextTag = /<\/?(?:a|align|allcaps|alpha|b|br|color|cspace|font|font-weight|gradient|i|indent|line-height|line-indent|lowercase|margin|mark|mspace|nobr|noparse|pos|s|size|smallcaps|space|sprite|style|sub|sup|u|uppercase|voffset|width|link)(?:[=\s][^<>]*)?>/i;
     if (drawsText && richText.trim().toLowerCase() !== 'false' && richTextTag.test(text)) {
@@ -927,8 +926,8 @@ export function layoutDocument(
       const { low, high, value: sliderValue } = numericControlValue(node);
       const ratio = high === low ? 0 : (sliderValue - low) / (high - low);
       let t = Number.isFinite(ratio) ? Math.min(1, Math.max(0, ratio)) : 0;
-      if (uxmlBoolean(node.attributes.find((a) => a.name === 'inverted')?.value) === true) t = 1 - t;
-      const vertical = isVertical(node.attributes.find((a) => a.name === 'direction')?.value);
+      if (uxmlBoolean(rawAttribute(node, 'inverted')) === true) t = 1 - t;
+      const vertical = isVertical(rawAttribute(node, 'direction'));
       const value = vertical ? `0px ${(1 - t) * (container.box.height - dragger.box.height)}px`
         : `${t * (container.box.width - dragger.box.width)}px 0px`;
       for (const part of chain.filter((p) => p.name === 'unity-dragger' || p.name === 'unity-dragger-border')) {

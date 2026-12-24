@@ -17,6 +17,7 @@ import type { FaceInfo } from './measure';
  */
 
 import type { ElementNode, NodeId, Warning } from '../model/types';
+import { rawAttribute } from '../model/attributes';
 import type { ComputedStyle } from '../style/resolve';
 import type { LayoutBox, LayoutPart } from '../layout/yoga';
 import { uxmlBoolean, isNonVisual, resolveControl } from '../controls/registry';
@@ -324,7 +325,7 @@ export function paint(
     }
 
     const { spec } = resolveControl(node);
-    const text = node.attributes.find((a) => a.name === 'text')?.value;
+    const text = rawAttribute(node, 'text');
     const drawsText = spec.hasText && text !== undefined && text.length > 0;
     const tint = style.get(BACKGROUND_TINT);
     if (css.background?.url.startsWith('data:image/svg+xml') && style.get('overflow')?.value === 'hidden'

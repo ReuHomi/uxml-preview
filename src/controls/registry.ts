@@ -15,7 +15,7 @@
  */
 
 import type { ElementNode } from '../model/types';
-import { decodeEntities } from '../parser/entities';
+import { decodedAttribute, rawAttribute } from '../model/attributes';
 
 // Measured: bundle-A plan §32, k-bool and k-slider (both Unity versions/themes).
 export function uxmlBoolean(value: string | undefined): boolean | undefined {
@@ -32,15 +32,14 @@ export function isVertical(value: string | undefined): boolean {
  * Ensures: values are finite and clamped; invalid input retains the attribute default.
  */
 export function numericControlValue(node: ElementNode): { low: number; high: number; value: number; invalid: boolean } {
-  const attr = (name: string): string | undefined => node.attributes.find((a) => a.name === name)?.value;
   const number = (name: string, fallback: number): number => {
-    const value = Number(attr(name) ?? fallback);
+    const value = Number(rawAttribute(node, name) ?? fallback);
     return Number.isFinite(value) ? value : fallback;
   };
   const low = number('low-value', 0);
   const high = number('high-value', node.name.local === 'ProgressBar' ? 100 : 10);
   const fallback = node.name.local === 'ProgressBar' ? 0 : low;
-  const raw = attr('value');
+  const raw = rawAttribute(node, 'value');
   const parsed = Number(raw ?? fallback);
   const invalid = Number.isNaN(parsed) || (node.name.local === 'SliderInt' && Number.isFinite(parsed) && !Number.isInteger(parsed));
   const value = Math.min(Math.max(low, high), Math.max(Math.min(low, high), invalid ? fallback : parsed));
@@ -263,7 +262,7 @@ export function supportedControlNames(): string[] {
 // Measured: both versions' {probe-panel,probe-editor-070}/{a2-scrollview,c07-existing}.json.
 // Mode changes class hooks only here; retain the measured wrapper geometry.
 function scrollViewSpec(node: ElementNode, base: ControlSpec): ControlSpec {
-  const mode = node.attributes.find((a) => a.name === 'mode')?.value;
+  const mode = rawAttribute(node, 'mode');
   const suffix = mode === 'Horizontal' ? 'horizontal' :
     mode === 'VerticalAndHorizontal' ? 'vertical-horizontal' : 'vertical';
   return {
@@ -280,10 +279,10 @@ function scrollViewSpec(node: ElementNode, base: ControlSpec): ControlSpec {
 // Unity evidence: 6000.3.25f1/{probe-panel,probe-editor-070}/c07-TextField.json
 // and c-textfield.json: physical parts are derived, never written into the AST.
 function textFieldSpec(node: ElementNode, base: ControlSpec): ControlSpec {
-  const attr = (name: string): string => node.attributes.find((a) => a.name === name)?.value ?? '';
+  const attr = (name: string): string => rawAttribute(node, name) ?? '';
   const labelled = attr('label') !== '';
   const multiline = uxmlBoolean(attr('multiline')) === true;
-  const placeholder = (node.attributes.find((a) => a.name === 'value')?.value ?? attr('text')) === '' && attr('placeholder-text') !== '';
+  const placeholder = (rawAttribute(node, 'value') ?? attr('text')) === '' && attr('placeholder-text') !== '';
   return {
     ...base,
     classes: labelled ? base.classes : [...base.classes, 'unity-base-field--no-label'],
@@ -310,14 +309,13 @@ function textFieldSpec(node: ElementNode, base: ControlSpec): ControlSpec {
 export function partTextOf(node: ElementNode, part: ControlPart): string | undefined {
   if (part.textValue !== undefined) return part.textValue;
   if (part.kind === undefined) return undefined;
-  const attr = (name: string): string => decodeEntities(node.attributes.find((a) => a.name === name)?.value ?? '');
+  const attr = (name: string): string => decodedAttribute(node, name) ?? '';
   const text = part.textAttribute === 'value'
-    ? decodeEntities(node.attributes.find((a) => a.name === 'value')?.value ?? node.attributes.find((a) => a.name === 'text')?.value ?? '')
+    ? decodedAttribute(node, 'value') ?? attr('text')
     : attr(part.textAttribute ?? 'text');
   if (part.textAttribute !== 'value') return text;
   if (text === '') return attr('placeholder-text');
-  const mask = decodeEntities(node.attributes.find((a) => a.name === 'mask-character')?.value ??
-    node.attributes.find((a) => a.name === 'maskCharacter')?.value ?? '') || '*';
+  const mask = (decodedAttribute(node, 'mask-character') ?? attr('maskCharacter')) || '*';
   return uxmlBoolean(attr('password')) === true ? mask.charAt(0).repeat(text.length) : text;
 }
 
@@ -333,7 +331,7 @@ export function partParentIndex(parts: readonly ControlPart[], index: number): n
 // Unity evidence: tests/layout/unity/6000.3.25f1/{probe-panel,probe-editor-070}/
 // {c07-Slider,c07-SliderInt,d-slider,d-sliderint}.json: physical siblings and nested TextField.
 function sliderSpec(node: ElementNode): ControlSpec {
-  const attr = (name: string): string => decodeEntities(node.attributes.find((a) => a.name === name)?.value ?? '');
+  const attr = (name: string): string => decodedAttribute(node, name) ?? '';
   const specific = node.name.local === 'SliderInt' ? 'unity-slider-int' : 'unity-slider';
   const labelled = attr('label') !== '';
   const parts: ControlPart[] = [];
@@ -368,7 +366,7 @@ function sliderSpec(node: ElementNode): ControlSpec {
 
 // Measured: 6000.3.25f1/{probe-panel,probe-editor-070}/{c07-Toggle,c07-RadioButton,e-toggle,e-radio}.json.
 function checkFieldSpec(node: ElementNode): ControlSpec {
-  const attr = (name: string): string => decodeEntities(node.attributes.find((a) => a.name === name)?.value ?? '');
+  const attr = (name: string): string => decodedAttribute(node, name) ?? '';
   const specific = node.name.local === 'Toggle' ? 'unity-toggle' : 'unity-radio-button';
   const labelled = attr('label') !== '';
   const parts: ControlPart[] = [];

@@ -69,6 +69,7 @@ export { KNOWN_DIVERGENCES } from './known-divergences';
 export type { KnownDivergence } from './known-divergences';
 
 import { decodeEntities } from './parser/entities';
+import { rawAttribute } from './model/attributes';
 import { resolveNamespaces } from './controls/namespace';
 import { parseUxml } from './parser/uxml';
 import { parseUss } from './parser/uss';
@@ -142,7 +143,7 @@ function styleReferences(
 ): Array<{ url: string; scope: NodeId }> {
   for (const child of node.children) {
     if (child.name.local === 'Style') {
-      const src = child.attributes.find((a) => a.name === 'src')?.value;
+      const src = rawAttribute(child, 'src');
       // Decoded here, not stored decoded: the model keeps the raw text so the
       // file round-trips, and the host needs the value the text stands for.
       if (src !== undefined && src.length > 0) {
