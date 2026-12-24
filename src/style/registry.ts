@@ -397,3 +397,7 @@ export function propertyWarning(property: string, value: string): PropertyWarnin
 export const USS_STATES = ['hover', 'active', 'inactive', 'focus', 'disabled', 'enabled', 'checked'] as const;
 
 export type UssState = (typeof USS_STATES)[number];
+
+export function isUssState(name: string): name is UssState {
+  return (USS_STATES as readonly string[]).includes(name);
+}

@@ -63,10 +63,6 @@ export const INITIAL: Readonly<Record<string, string>> = {
   'font-size': '12px',
 };
 
-export function initialValue(property: string): string | undefined {
-  return INITIAL[property];
-}
-
 export type Length =
   | { kind: 'px'; value: number }
   | { kind: 'percent'; value: number }
@@ -123,14 +119,6 @@ export function parseNumber(text: string): number | null {
   const value = text.trim();
   if (!/^-?(\d+\.?\d*|\.\d+)$/.test(value)) return null;
   return Number(value);
-}
-
-/** Seconds or milliseconds to milliseconds. */
-export function parseDuration(text: string): number | null {
-  const match = /^(-?(?:\d+\.?\d*|\.\d+))(ms|s)$/i.exec(text.trim());
-  if (match === null) return null;
-  const number = Number(match[1]);
-  return match[2]!.toLowerCase() === 's' ? number * 1000 : number;
 }
 
 /**

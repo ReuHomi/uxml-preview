@@ -23,6 +23,45 @@ export function uxmlBoolean(value: string | undefined): boolean | undefined {
   return lower === 'true' ? true : lower === 'false' ? false : undefined;
 }
 
+/**
+ * Unity's class for the text element inside an input field. It names the part
+ * as well, because the element itself has no name.
+ */
+export const INNER_TEXT_INPUT = 'unity-text-element--inner-input-field-component';
+
+/** Controls whose `value` attribute is a check mark. */
+export function isCheckField(node: ElementNode): boolean {
+  return node.name.local === 'Toggle' || node.name.local === 'RadioButton';
+}
+
+/** Whether the file itself checks the control. States that a caller forces are not counted. */
+export function isCheckedInFile(node: ElementNode): boolean {
+  return node.attributes.some((a) => a.name === 'value' && uxmlBoolean(a.value) === true);
+}
+
+/**
+ * Whether the file disables this element itself, not through an ancestor.
+ *
+ * `enabled="false"` in the file is a state the document declares about itself,
+ * so it applies without anyone passing `states`. Measured: `states-disabled`
+ * writes it and Unity comes back 120 wide, having matched `:disabled`.
+ *
+ * Measured: e-disabled.json in both 6000.3.25f1 themes confirms that
+ * SetEnabled(false) disables file descendants and physical parts.
+ */
+export function isDisabledInFile(node: ElementNode): boolean {
+  return node.attributes.some((a) => a.name === 'enabled' && uxmlBoolean(a.value) === false);
+}
+
+function isSlider(node: ElementNode): boolean {
+  return node.name.local === 'Slider' || node.name.local === 'SliderInt';
+}
+
+/** Controls whose `value` attribute is a number between two limits. See `numericControlValue`. */
+export function isNumericControl(node: ElementNode): boolean {
+  return isSlider(node) || node.name.local === 'ProgressBar';
+}
+
 export function isVertical(value: string | undefined): boolean {
   return value?.toLowerCase() === 'vertical';
 }
@@ -221,6 +260,19 @@ export function isNonVisual(node: ElementNode): boolean {
   return NON_VISUAL.has(node.name.local);
 }
 
+/** Whether anything the file puts inside this element is laid out and drawn. */
+export function hasVisualChildren(node: ElementNode): boolean {
+  return node.children.some((child) => !isNonVisual(child));
+}
+
+/**
+ * Text controls that Unity sizes from their file children when they have both.
+ * Measured: f-states.json rb-child / te-child size from file children alone.
+ */
+export function childrenSizeText(node: ElementNode): boolean {
+  return (node.name.local === 'TextElement' || node.name.local === 'RepeatButton') && hasVisualChildren(node);
+}
+
 /**
  * Purpose:      the spec to draw `node` with, always.
  * Ensures:      never null. `fallback` is true only for elements a caller
@@ -231,8 +283,8 @@ export function resolveControl(node: ElementNode): ResolvedControl {
   if (node.derived?.kind === 'template-container') return { spec: FALLBACK, fallback: false };
   const spec = CONTROLS[node.name.local];
   if (spec !== undefined) return { spec: node.name.local === 'TextField' ? textFieldSpec(node, spec) :
-    node.name.local === 'Toggle' || node.name.local === 'RadioButton' ? checkFieldSpec(node) :
-    node.name.local === 'Slider' || node.name.local === 'SliderInt' ? sliderSpec(node) :
+    isCheckField(node) ? checkFieldSpec(node) :
+    isSlider(node) ? sliderSpec(node) :
     node.name.local === 'ScrollView' ? scrollViewSpec(node, spec) : spec, fallback: false };
   if (isRoot(node)) return { spec: FALLBACK, fallback: false };
   return { spec: FALLBACK, fallback: true };
@@ -250,7 +302,7 @@ export function implicitClassesOf(node: ElementNode): readonly string[] {
   const classes = resolveControl(node).spec.classes;
   // Unity nested-disabled.json, both panel/editor probes: inherited disabled
   // state does not add this class, so opacity is applied only at explicit sites.
-  return node.attributes.some((a) => a.name === 'enabled' && uxmlBoolean(a.value) === false)
+  return isDisabledInFile(node)
     ? [...classes, 'unity-disabled'] : classes;
 }
 
@@ -297,10 +349,10 @@ function textFieldSpec(node: ElementNode, base: ControlSpec): ControlSpec {
           ...(placeholder ? ['unity-base-text-field__input--placeholder'] : [])], style: {} },
       ...(multiline ? [{ name: 'unity-base-text-field__multiline-container', unnamed: true,
         classes: ['unity-base-text-field__multiline-container'], style: {} }] : []),
-      { name: 'unity-text-element--inner-input-field-component', kind: 'text',
+      { name: INNER_TEXT_INPUT, kind: 'text',
         textAttribute: 'value', typeName: 'TextElement', unnamed: true,
         classes: ['unity-text-element', 'unity-text-element__selectable',
-          'unity-text-element--inner-input-field-component'], style: {} },
+          INNER_TEXT_INPUT], style: {} },
     ],
   };
 }
@@ -354,9 +406,9 @@ function sliderSpec(node: ElementNode): ControlSpec {
     parts.push({ name: 'unity-text-input', parent: field, typeName: 'TextInput',
       classes: ['unity-base-text-field__input', 'unity-base-field__input', 'unity-text-field__input', 'unity-base-text-field__input--single-line'], style: {} });
     const { value } = numericControlValue(node);
-    parts.push({ name: 'unity-text-element--inner-input-field-component', parent: textInput,
+    parts.push({ name: INNER_TEXT_INPUT, parent: textInput,
       kind: 'text', textValue: String(value), typeName: 'TextElement', unnamed: true,
-      classes: ['unity-text-element', 'unity-text-element__selectable', 'unity-text-element--inner-input-field-component'], style: {} });
+      classes: ['unity-text-element', 'unity-text-element__selectable', INNER_TEXT_INPUT], style: {} });
   }
   // Measured: tests/layout/unity/6000.3.25f1/{probe-panel,probe-editor-070}/
   // d-slider-children.json: contentContainer is the slider itself, after its parts.

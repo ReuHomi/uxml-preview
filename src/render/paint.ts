@@ -20,7 +20,7 @@ import type { ElementNode, NodeId, Warning } from '../model/types';
 import { rawAttribute } from '../model/attributes';
 import type { ComputedStyle } from '../style/resolve';
 import type { LayoutBox, LayoutPart } from '../layout/yoga';
-import { uxmlBoolean, isNonVisual, resolveControl } from '../controls/registry';
+import { childrenSizeText, hasVisualChildren, INNER_TEXT_INPUT, isCheckedInFile, resolveControl } from '../controls/registry';
 import { decodeEntities } from '../parser/entities';
 import { toCss } from './css-map';
 import type { CssMapOptions } from './css-map';
@@ -329,7 +329,7 @@ export function paint(
     const drawsText = spec.hasText && text !== undefined && text.length > 0;
     const tint = style.get(BACKGROUND_TINT);
     if (css.background?.url.startsWith('data:image/svg+xml') && style.get('overflow')?.value === 'hidden'
-        && node.children.some(child => !isNonVisual(child))) {
+        && hasVisualChildren(node)) {
       warnings.push({
         kind: 'unsupported-property', reason: 'not-rendered', node: node.id,
         subject: { kind: 'property', property: 'overflow', affectsLayout: false },
@@ -347,11 +347,8 @@ export function paint(
       }
     }
 
-    // Measured: f-states.json rb-child / te-child retain their file children.
-    const childrenSizeText = ['TextElement', 'RepeatButton'].includes(node.name.local) &&
-      node.children.some((child) => !isNonVisual(child));
     if (drawsText) paintText(el, decodeEntities(text), style, css, fontPx);
-    if (!drawsText || childrenSizeText) {
+    if (!drawsText || childrenSizeText(node)) {
       // Match Yoga's file-child host: owner when declared, otherwise the last
       // non-text part. All parts are appended before the file children.
       let host = el;
@@ -405,7 +402,7 @@ export function paint(
         // e-toggle.json: Unity's built-in check/d_toggle_on textures are not
         // loadable assets here. Substitute a mark without an asset warning.
         if (node.name.local === 'Toggle' && part.name === 'unity-checkmark' &&
-          (options.checkedNodes?.has(node.id) ?? node.attributes.some((a) => a.name === 'value' && uxmlBoolean(a.value) === true))) {
+          (options.checkedNodes?.has(node.id) ?? isCheckedInFile(node))) {
           const svg = options.document.createElementNS('http://www.w3.org/2000/svg', 'svg');
           svg.setAttribute('viewBox', '0 0 24 24');
           svg.setAttribute('width', '100%');
@@ -414,9 +411,9 @@ export function paint(
           const path = options.document.createElementNS('http://www.w3.org/2000/svg', 'path');
           path.setAttribute('d', 'M5 12 L10 17 L19 6');
           path.setAttribute('fill', 'none');
-          path.setAttribute('stroke', isAuthor(part.style, '-unity-background-image-tint-color')
-            ? part.style.get('-unity-background-image-tint-color')!.value
-            : options.theme === 'editor' ? '#eeeeee' : part.style.get('-unity-background-image-tint-color')?.value ?? '#323232');
+          path.setAttribute('stroke', isAuthor(part.style, BACKGROUND_TINT)
+            ? part.style.get(BACKGROUND_TINT)!.value
+            : options.theme === 'editor' ? '#eeeeee' : part.style.get(BACKGROUND_TINT)?.value ?? '#323232');
           path.setAttribute('stroke-width', '2.5');
           path.setAttribute('stroke-linecap', 'round');
           path.setAttribute('stroke-linejoin', 'round');
@@ -428,10 +425,10 @@ export function paint(
         builtParts.push({ el: partEl, box: part.box, border: partBorderOrigin(part) });
         if (part.text !== undefined) {
           paintText(partEl, part.text, part.style, partCss, partFontPx,
-            part.name === 'unity-text-element--inner-input-field-component');
+            part.name === INNER_TEXT_INPUT);
           // Unity evidence: 6000.3.25f1/{probe-panel,probe-editor-070}/
           // c07-TextField.json: multiline value newlines survive NoWrap.
-          if (part.name === 'unity-text-element--inner-input-field-component') {
+          if (part.name === INNER_TEXT_INPUT) {
             partEl.style.whiteSpace = part.style.get('white-space')?.value === 'normal' ? 'pre-wrap' : 'pre';
           }
         } else {

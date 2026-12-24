@@ -28,13 +28,13 @@ import type {
   Warning,
 } from '../model/types';
 import { rawAttribute } from '../model/attributes';
-import { uxmlBoolean, implicitClassesOf, partParentIndex, partTextOf, resolveControl, supportedControlNames } from '../controls/registry';
+import { implicitClassesOf, isCheckField, isCheckedInFile, isDisabledInFile, partParentIndex, partTextOf, resolveControl, supportedControlNames } from '../controls/registry';
 import type { Theme } from '../controls/theme';
 import { DEFAULT_THEME, RUNTIME_TEXT_VERSION, THEME_SHEETS, THEME_UNITY_VERSIONS } from '../controls/theme';
 import { parseUss } from '../parser/uss';
 import { attributeValueStart, parseDeclarationList } from '../parser/uss';
 import { expandForCascade, expandShorthand, isInherited } from './properties';
-import { propertyWarning, USS_STATES } from './registry';
+import { isUssState, propertyWarning, USS_STATES } from './registry';
 import {
   buildParentMap,
   matchesSelector,
@@ -232,8 +232,7 @@ function buildStateMap(
       selectors.some((selector) => matchesSelector<Target>(selector, { kind: 'element', node }, base)) ||
       node.children.some(matches);
     if (!matches(doc.root)) {
-      const stateInKey = selectors.some((selector) => statesRequiredBy(selector).some((state) =>
-        (USS_STATES as readonly string[]).includes(state)));
+      const stateInKey = selectors.some((selector) => statesRequiredBy(selector).some(isUssState));
       warnings.push({
         kind: 'unsupported-selector', reason: 'invalid-value',
         message: `states key "${key}" matches no element` + (stateInKey
@@ -242,33 +241,22 @@ function buildStateMap(
       });
     }
     for (const state of new Set(states)) {
-      if ((USS_STATES as readonly string[]).includes(state)) continue;
+      if (isUssState(state)) continue;
       warnings.push({
         kind: 'unsupported-selector', reason: 'invalid-value',
         message: `states key "${key}" lists unknown state "${state}"; Unity sets no such state`,
         subject: { kind: 'states-key', key, problem: 'unknown-state', state },
       });
     }
-    parsed.push({ selectors, states: states.filter((state) => (USS_STATES as readonly string[]).includes(state)) });
+    parsed.push({ selectors, states: states.filter(isUssState) });
   }
 
   const map = new Map<ElementNode, ReadonlySet<string>>();
   const disabledSubtree = new Set<ElementNode>();
 
-  /**
-   * `enabled="false"` in the file is a state the document declares about itself,
-   * so it applies without anyone passing `states`. Measured: `states-disabled`
-   * writes it and Unity comes back 120 wide, having matched `:disabled`.
-   *
-   * Measured: e-disabled.json in both 6000.3.25f1 themes confirms that
-   * SetEnabled(false) disables file descendants and physical parts.
-   */
-  const disabledHere = (node: ElementNode): boolean =>
-    node.attributes.some((a) => a.name === 'enabled' && uxmlBoolean(a.value) === false);
-
   const visit = (node: ElementNode, inheritedDisabled: boolean): void => {
-    const disabled = inheritedDisabled || disabledHere(node);
-    const set = new Set([...global].filter((state) => (USS_STATES as readonly string[]).includes(state)));
+    const disabled = inheritedDisabled || isDisabledInFile(node);
+    const set = new Set<string>([...global].filter(isUssState));
     if (disabled) disabledSubtree.add(node);
     if (disabled) set.add('disabled');
     // Measured 2026-10-15: tests/layout/unity/probes-0.6.0 and
@@ -281,8 +269,7 @@ function buildStateMap(
     }
     // USS: Disabled alone, never Enabled too (e-disabled / v-enabled Unity probes).
     if (set.has('disabled')) set.delete('enabled');
-    if ((node.name.local === 'Toggle' || node.name.local === 'RadioButton') &&
-      node.attributes.some((a) => a.name === 'value' && uxmlBoolean(a.value) === true)) set.add('checked');
+    if (isCheckField(node) && isCheckedInFile(node)) set.add('checked');
     map.set(node, set);
     for (const child of node.children) visit(child, disabled);
   };
@@ -443,7 +430,7 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
   const globalStates = new Set<string>();
   // This API's own input check; no Unity counterpart. Report unknown names once per resolution.
   for (const state of options?.activeStates ?? []) {
-    if ((USS_STATES as readonly string[]).includes(state)) globalStates.add(state);
+    if (isUssState(state)) globalStates.add(state);
     else warnings.push({
       kind: 'malformed', reason: 'invalid-value',
       message: `Unknown state '${state}' in activeStates; it is ignored. Accepted: ${USS_STATES.join(', ')}.`,
@@ -460,7 +447,7 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
       for (const state of globalStates) states.add(state);
       if (states.has('disabled')) states.delete('enabled');
       const part = resolveControl(target.owner).spec.parts[target.depth];
-      if ((target.owner.name.local === 'Toggle' || target.owner.name.local === 'RadioButton') &&
+      if (isCheckField(target.owner) &&
         part?.classes?.includes(target.owner.name.local === 'Toggle' ? 'unity-toggle__input' : 'unity-radio-button__input') &&
         stateMap.get(target.owner)?.has('checked')) states.add('checked');
       return states;
@@ -529,7 +516,7 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
       for (const part of selector.parts) {
         for (const simple of part.simple) {
           if (simple.kind !== 'pseudo' || simple.name === 'root') continue;
-          if (!(USS_STATES as readonly string[]).includes(simple.name)) unknownStates.add(simple.name);
+          if (!isUssState(simple.name)) unknownStates.add(simple.name);
         }
       }
     }

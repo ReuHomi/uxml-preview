@@ -23,7 +23,10 @@ import type { Node as YogaNode, Yoga } from 'yoga-layout/load';
 import type { ElementNode, NodeId, Warning } from '../model/types';
 import { decodedAttribute, rawAttribute } from '../model/attributes';
 import type { ComputedStyle } from '../style/resolve';
-import { uxmlBoolean, isVertical, numericControlValue, isNonVisual, partParentIndex, partTextOf, resolveControl } from '../controls/registry';
+import {
+  childrenSizeText, hasVisualChildren, INNER_TEXT_INPUT, isNonVisual, isNumericControl, isVertical,
+  numericControlValue, partParentIndex, partTextOf, resolveControl, uxmlBoolean,
+} from '../controls/registry';
 import type { Theme } from '../controls/theme';
 import { DEFAULT_THEME, verticalScrollbarWidth } from '../controls/theme';
 import type { ComputedValue, DeclarationLocator } from '../style/resolve';
@@ -550,7 +553,7 @@ export function layoutDocument(
     };
     // r15-tf-spaces: preserve significant spaces; ordinary single-space text
     // retains its existing host-measurer context (normal and pre-wrap agree).
-    if (partName === 'unity-text-element--inner-input-field-component' && / {2}|^ | $/m.test(text)) {
+    if (partName === INNER_TEXT_INPUT && / {2}|^ | $/m.test(text)) {
       context.whiteSpace = context.whiteSpace === 'normal' ? 'pre-wrap' : 'pre';
     }
     const font = options.fonts?.get(style);
@@ -607,12 +610,12 @@ export function layoutDocument(
       );
       // Measured: g-clamp.json — AtMost clips text except absolute elements and TextField inner text.
       const clip = widthMode === MeasureMode.AtMost && Number.isFinite(availableWidth) &&
-        read(style, 'position') !== 'absolute' && partName !== 'unity-text-element--inner-input-field-component';
+        read(style, 'position') !== 'absolute' && partName !== INNER_TEXT_INPUT;
       // Measured: g-clamp-h.json clips single-line inner text; c-edge.json (§32)
       // preserves multiline inner text height and leaves absolute text unconstrained.
       const clipHeight = heightMode === MeasureMode.AtMost && Number.isFinite(availableHeight) &&
         read(style, 'position') !== 'absolute' &&
-        !(partName === 'unity-text-element--inner-input-field-component' &&
+        !(partName === INNER_TEXT_INPUT &&
           uxmlBoolean(rawAttribute(node, 'multiline')) === true);
       return {
         width: clip ? Math.min(measured.width, availableWidth) : measured.width,
@@ -629,7 +632,7 @@ export function layoutDocument(
   }
 
   function build(node: ElementNode, parent: YogaNode | null): void {
-    if (['Slider', 'SliderInt', 'ProgressBar'].includes(node.name.local) && numericControlValue(node).invalid) {
+    if (isNumericControl(node) && numericControlValue(node).invalid) {
       const raw = rawAttribute(node, 'value');
       const problem = Number.isNaN(Number(raw)) ? 'a number' : 'a whole number';
       warnings.push({ kind: 'malformed', reason: 'invalid-value', node: node.id,
@@ -721,13 +724,10 @@ export function layoutDocument(
       }
     }
 
-    // Measured: f-states.json rb-child / te-child size from file children alone.
-    const childrenSizeText = ['TextElement', 'RepeatButton'].includes(node.name.local) &&
-      node.children.some((child) => !isNonVisual(child));
-    if (drawsText && !childrenSizeText) {
+    if (drawsText && !childrenSizeText(node)) {
       // Yoga refuses to measure a node that has children, and would not ask for
       // an intrinsic size anyway. Text wins; dropping it silently would be worse.
-      if (node.children.some((child) => !isNonVisual(child))) {
+      if (hasVisualChildren(node)) {
         warn(
           `<${node.name.local}> has both a text attribute and children; children are not drawn`,
           node,
@@ -742,7 +742,7 @@ export function layoutDocument(
     // stay in the normal layout tree. Never size a box from its background.
     const foreground = options.images?.get(node.id);
     const image = foreground?.asset;
-    if (image && !node.children.some(child => !isNonVisual(child))) {
+    if (image && !hasVisualChildren(node)) {
       if (foreground.ratio) yg.setAspectRatio(foreground.ratio);
       const axis = (n: number | undefined, available: number, mode: MeasureMode) => {
         const natural = n && n > 0 && Number.isFinite(n) ? n : 0;
