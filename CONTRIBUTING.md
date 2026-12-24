@@ -19,8 +19,8 @@ We do not plan to:
 - make USS behave like CSS where Unity does not;
 - add a control because it is on a list. A real screen has to need it.
 
-Open work is in `docs/backlog.md` (Korean). If something there interests you, open an issue. We can
-translate the item and prepare the measurements for you.
+Open work is in `docs/backlog.md`. If something there interests you, open an issue. We can prepare the
+measurements for you.
 
 ## Before you start
 
