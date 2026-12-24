@@ -19,13 +19,14 @@ import type { FaceInfo } from './measure';
 import type { ElementNode, NodeId, Warning } from '../model/types';
 import { rawAttribute } from '../model/attributes';
 import type { ComputedStyle } from '../style/resolve';
-import type { LayoutBox, LayoutPart } from '../layout/yoga';
+import type { LayoutBox, LayoutPart } from '../layout/types';
 import { childrenSizeText, hasVisualChildren, INNER_TEXT_INPUT, isCheckedInFile, resolveControl } from '../controls/registry';
 import { decodeEntities } from '../parser/entities';
 import { toCss } from './css-map';
 import type { CssMapOptions } from './css-map';
 import { BACKGROUND_TINT, paintImages } from './images';
 import type { Foreground } from './images';
+import type { ResolvedFont } from './fonts';
 import { INITIAL, parseLength, resolveFontPx } from './values';
 
 export const NODE_ATTRIBUTE = 'data-uxml-node';
@@ -56,7 +57,7 @@ export interface PaintOptions extends CssMapOptions {
   document: Document;
   checkedNodes?: ReadonlySet<NodeId>;
   theme?: Theme;
-  fonts?: ReadonlyMap<ComputedStyle, { family: string; faceInfo?: FaceInfo }>;
+  fonts?: ReadonlyMap<ComputedStyle, ResolvedFont>;
 }
 
 /**
