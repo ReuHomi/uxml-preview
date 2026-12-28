@@ -1069,3 +1069,7 @@ Unity Hub opened the isolated measurement project. On a real runtime panel, 12 I
 - Long explanations moved to `docs/verification.md`, `docs/code-conventions.md` and section 15 of `docs/uss-reference.md`. `CONTRIBUTING.md` now states the direction and the quality bar, and there is a pull request template.
 - Owner decision (same day): documents and records that workers read are in English. New entries in this log are in English. Older entries stay as they are.
 - Translated `docs/uss-reference.md`, `docs/architecture.md` and `docs/backlog.md` into English. Section numbers, code spans and measured values were compared with the Korean originals. No statement was updated, except one pointer in the backlog table that named the wrong section (scroll bars: "Candidates for the next version (0.8)", item 1).
+
+## 2026-12-28 — Sponsor button
+
+- Owner decision: show the GitHub Sponsor button in the three repositories. Added `.github/FUNDING.yml` with `github: ReuHomi`. The README files have no sponsor text.
