@@ -73,7 +73,8 @@ time and check each exit code.
 ## Where a change belongs
 
 This package (the core) has several consumers: the VS Code extension
-([vscode-uxml-preview](https://github.com/ReuHomi/vscode-uxml-preview)), a CLI and the agent
+([vscode-uxml-preview](https://github.com/ReuHomi/vscode-uxml-preview)), the DSH plugin
+([dsh-uxml-preview](https://github.com/ReuHomi/dsh-uxml-preview)), a CLI and the agent
 skill ([uxml-author](https://github.com/ReuHomi/uxml-author)). The **core** holds what every
 consumer needs and what must have one answer: parsing and round trips, styles, layout,
 painting, Unity measurements, warnings, and pure readers of Unity files such as
@@ -81,6 +82,9 @@ painting, Unity measurements, warnings, and pure readers of Unity files such as
 and finding assets in a project. The **skill** holds authoring work: prompts, checks for
 generated UI, and its own reports. If only one consumer needs something, it goes in that
 consumer. If a consumer can work around a missing core feature cheaply, it is not yet core work.
+
+See [docs/README.md](docs/README.md) for the documentation index and
+[docs/architecture.md](docs/architecture.md) for the 0.9.0 module layout and invariants.
 
 ## Your pull request
 

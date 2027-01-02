@@ -34,7 +34,7 @@ all runs in the page.
 
 | If you are | Use |
 |---|---|
-| **Designing a screen** | The [playground](https://reuhomi.github.io/uxml-preview/) in the browser, or [UXML Preview for VS Code](https://github.com/ReuHomi/vscode-uxml-preview) beside your project files |
+| **Designing a screen** | The [playground](https://reuhomi.github.io/uxml-preview/) in the browser, [UXML Preview for VS Code](https://github.com/ReuHomi/vscode-uxml-preview), or [UXML Preview for DSH](https://github.com/ReuHomi/dsh-uxml-preview) beside your project files |
 | **Having an AI agent write UI** | [uxml-author](https://github.com/ReuHomi/uxml-author) — a skill that writes UXML/USS, renders it with this library and checks the result before handing it over |
 | **Building a tool** | This library: `npm install uxml-preview`, then the [API](https://github.com/ReuHomi/uxml-preview/blob/main/docs/api.en.md) |
 
@@ -83,6 +83,8 @@ render(doc, container, { size, resolveFont: () => font });
 - [Supported](https://github.com/ReuHomi/uxml-preview/blob/main/docs/supported.en.md) — controls, properties, states, versions, and how far each was checked
 - [Accuracy](https://github.com/ReuHomi/uxml-preview/blob/main/docs/accuracy.en.md) — every number, how it was measured, every known difference
 - [API](https://github.com/ReuHomi/uxml-preview/blob/main/docs/api.en.md) — `parse`, `render`, `serialize`, the hooks, warnings, `classifyVisibility`, `readFontAsset` for Unity font assets, and `prepareSvg` for static SVG images
+- [Architecture](https://github.com/ReuHomi/uxml-preview/blob/main/docs/architecture.md) — module boundaries, package entries, and rendering pipeline
+- [Documentation index](https://github.com/ReuHomi/uxml-preview/blob/main/docs/README.md) — full list of current guides, specs, and historical records
 - [Changelog](https://github.com/ReuHomi/uxml-preview/blob/main/CHANGELOG.md)
 - [Visual check](https://github.com/ReuHomi/uxml-preview/blob/main/docs/visual-check.md) — the one side-by-side comparison of colour and texture with Unity (2026-08, Korean)
 

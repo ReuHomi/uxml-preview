@@ -291,7 +291,7 @@ reference tables.
 - 6.6+: `backdrop-filter`, `animation-play-state`, `-unity-animation-clip`
 - 6.7+: `gap`, `grid-*`, `justify-items`, `justify-self`, `animation`, `animation-name`, `box-shadow`, `z-index`, `-unity-curvature`
 
-Of these only `aspect-ratio` is laid out; the rest are not drawn, and their warnings carry
+As of 0.9.0, among the 6.3–6.7 additions the preview lays out `aspect-ratio` (6.3+) and `gap`/`row-gap`/`column-gap` (6.7+), and paints `box-shadow` (6.7+, single shadow), `z-index` (6.7+, integer stacking rules), and `linear-gradient()`/`radial-gradient()` on `background-image` (6.7+, first 4 stops). The rest are not drawn, and their warnings carry
 `subject.since` (e.g. `6000.3`).
 
 ## Warnings

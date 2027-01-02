@@ -111,8 +111,22 @@ describe('examples', () => {
     return e!;
   };
 
-  it('names say what was compared: no "slots" (not supported), coordinates for the representative screen', () => {
-    expect(EXAMPLES.some((e) => /slot/i.test(e.name))).toBe(false);
+  it('names say what was compared: any "slot" example uses real 0.9.0 template slots, and representative screen names coordinates', () => {
+    const slotExamples = EXAMPLES.filter((e) => /slot/i.test(e.name));
+    expect(slotExamples.length).toBeGreaterThan(0);
+    for (const e of slotExamples) {
+      expect(e.uxml, `${e.name} must pass a slot="..." child`).toMatch(/\bslot="/);
+      expect(
+        Object.values(e.files ?? {}).some((text) => /\bslot-name="/.test(text)),
+        `${e.name} must declare slot-name="..." in a template file`,
+      ).toBe(true);
+      const r = draw(e.uxml, e.uss, e.files, e.panel);
+      try {
+        expect(r.all.filter((w) => w.kind === 'template-slot-unsupported'), e.name).toEqual([]);
+      } finally {
+        r.dispose();
+      }
+    }
     expect(find(/^Representative screen/).name).toMatch(/coordinates/);
   });
 

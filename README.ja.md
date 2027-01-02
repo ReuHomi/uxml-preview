@@ -34,7 +34,7 @@ UI Toolkit 自身が使用する Yoga エンジンを採用し、描画結果は
 
 | 用途 | 推奨ツール |
 |---|---|
-| **画面をデザインする** | ブラウザ上の[プレイグラウンド](https://reuhomi.github.io/uxml-preview/)、またはプロジェクトファイルの隣で使える [UXML Preview for VS Code](https://github.com/ReuHomi/vscode-uxml-preview) |
+| **画面をデザインする** | ブラウザ上の[プレイグラウンド](https://reuhomi.github.io/uxml-preview/)、[UXML Preview for VS Code](https://github.com/ReuHomi/vscode-uxml-preview)、または [UXML Preview for DSH](https://github.com/ReuHomi/dsh-uxml-preview) |
 | **AI エージェントに UI を書かせる** | [uxml-author](https://github.com/ReuHomi/uxml-author) — UXML/USS を記述し、本ライブラリで描画・結果確認まで行ってから出力するスキル |
 | **ツールを開発する** | 本ライブラリ：`npm install uxml-preview`、詳細は [API ドキュメント](https://github.com/ReuHomi/uxml-preview/blob/main/docs/api.en.md) |
 
@@ -83,6 +83,8 @@ render(doc, container, { size, resolveFont: () => font });
 - [サポート範囲](https://github.com/ReuHomi/uxml-preview/blob/main/docs/supported.en.md)（英語） — コントロール、プロパティ、ステート、バージョン、およびそれぞれの検証範囲
 - [精度](https://github.com/ReuHomi/uxml-preview/blob/main/docs/accuracy.en.md)（英語） — すべての数値、測定方法、既知の差異一覧
 - [API](https://github.com/ReuHomi/uxml-preview/blob/main/docs/api.en.md)（英語） — `parse`、`render`、`serialize`、各種フック、警告、`classifyVisibility`、Unity フォントアセットを読む `readFontAsset`、静的 SVG 画像を検査する `prepareSvg`
+- [アーキテクチャ](https://github.com/ReuHomi/uxml-preview/blob/main/docs/architecture.md)（英語） — モジュール境界・エントリポイント・描画パイプライン
+- [ドキュメント索引](https://github.com/ReuHomi/uxml-preview/blob/main/docs/README.md)（英語） — 最新ガイド・設計文書・過去記録の一覧
 - [変更履歴](https://github.com/ReuHomi/uxml-preview/blob/main/CHANGELOG.md)（英語）
 - [目視比較](https://github.com/ReuHomi/uxml-preview/blob/main/docs/visual-check.md)（韓国語） — 色や質感を Unity と並べて比較した単発の検証記録（2026-08）
 

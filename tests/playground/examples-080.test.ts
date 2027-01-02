@@ -12,7 +12,7 @@
  *     the playground reads it with readFontAsset to answer resolveFont. Noto Sans KR's FaceInfo (ascent 104.4,
  *     descent -25.92, lineHeight 130.32 at 90) is taller than the default font's (87.1875, -21.73295, 108.9205),
  *     so the same three lines stand taller, and Korean text set in that font raises no font-fallback warning.
- *   - The two "Trap:" examples are one ("Traps: …"), and the first example a visitor sees is a 0.8.0 one.
+ *   - The two "Trap:" examples are one ("Traps: …"). (Owner decision 2027-01-02: EXAMPLES[0] moved to the Unity 6.7 flagship showcase.)
  */
 
 import { readFileSync } from 'node:fs';
@@ -57,8 +57,8 @@ const box = (r: RenderResult, name: string) => {
   return r.boxes.get(id as never)!;
 };
 
-it('the first example a visitor sees is a 0.8.0 one', () => {
-  expect(EXAMPLES[0]!.name).toMatch(/^New in 0\.8\.0/);
+it('the first example a visitor sees is the Unity 6.7 flagship showcase', () => {
+  expect(EXAMPLES[0]!.name).toMatch(/^Showcase: Unity 6\.7/);
 });
 
 describe('New in 0.8.0: spaces follow the text generator', () => {

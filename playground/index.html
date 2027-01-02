@@ -3,131 +3,461 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>uxml-preview — playground</title>
+  <title>uxml-preview — Unity 6.7 LTS playground</title>
   <style>
     :root {
-      --bg: #1c1d21;
-      --panel: #24262b;
-      --line: #34373e;
-      --text: #d8dae0;
-      --muted: #8b8f99;
+      --bg: #15171b;
+      --panel: #1d2026;
+      --surface: #252932;
+      --line: #323744;
+      --line-soft: #292d38;
+      --text: #e2e6ef;
+      --muted: #8f96a6;
       --accent: #6ea8fe;
-      --warn: #e0a458;
-      --author: #e58d83;
-      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --accent-bg: rgba(110, 168, 254, 0.16);
+      --ok: #5cc98f;
+      --ok-bg: rgba(92, 201, 143, 0.14);
+      --warn: #e5b25d;
+      --warn-bg: rgba(229, 178, 93, 0.14);
+      --err: #ef7b73;
+      --err-bg: rgba(239, 123, 115, 0.14);
+      --sel: #f97316;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
     body {
-      display: flex; flex-direction: column;
-      background: var(--bg); color: var(--text);
-      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12px;
+      overflow: hidden;
     }
+
+    /* Header / Controls */
     header {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 14px; border-bottom: 1px solid var(--line);
-      flex: 0 0 auto; flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      flex: 0 0 auto;
+      flex-wrap: wrap;
     }
-    header h1 { font-size: 13px; font-weight: 600; margin: 0; letter-spacing: .02em; }
-    header .tag {
-      font-size: 11px; color: var(--muted);
-      border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px;
+    .brand { display: inline-flex; align-items: center; gap: 7px; margin-right: 4px; }
+    header h1 { font-size: 13px; font-weight: 700; margin: 0; letter-spacing: -0.01em; font-family: var(--mono); }
+    .pill-ver {
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--accent);
+      background: var(--accent-bg);
+      border: 1px solid rgba(110, 168, 254, 0.35);
+      border-radius: 99px;
+      padding: 2px 7px;
+      white-space: nowrap;
     }
-    header .spacer { margin-left: auto; }
+    .spacer { margin-left: auto; }
     select, input, button {
-      background: var(--panel); color: var(--text);
-      border: 1px solid var(--line); border-radius: 4px;
-      padding: 4px 8px; font: inherit;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font: inherit;
+      font-size: 12px;
     }
-    input[type="number"] { width: 68px; }
-    button { cursor: pointer; }
+    select:focus, input:focus, button:focus-visible { outline: 1px solid var(--accent); border-color: var(--accent); }
+    input[type="number"] { width: 64px; font-family: var(--mono); text-align: right; }
+    button { cursor: pointer; white-space: nowrap; transition: border-color 120ms, background 120ms; }
     button:hover { border-color: var(--accent); }
     label.field { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
-    a.repo { color: var(--muted); font-size: 11px; text-decoration: none; border-bottom: 1px solid var(--line); }
-    a.repo:hover { color: var(--accent); }
+    a.repo {
+      color: var(--muted);
+      font-size: 11px;
+      text-decoration: none;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+    }
+    a.repo:hover { color: var(--text); border-color: var(--accent); }
+    #preset { max-width: 300px; }
 
+    /* Segmented theme toggle */
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* State bar */
+    .state-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line-soft);
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+    }
+    .state-label { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .state-target {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+    .state-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .state-chip[aria-pressed="true"] {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-subtle {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 2px 6px;
+    }
+    .btn-subtle:hover { color: var(--text); border-color: var(--line); }
+
+    /* Main Split Layout */
     main { flex: 1 1 auto; display: flex; min-height: 0; }
-    .col { display: flex; flex-direction: column; min-width: 0; }
-    .col.left { flex: 0 0 42%; border-right: 1px solid var(--line); }
-    .col.right { flex: 1 1 auto; min-width: 0; }
+    .col { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .col.left { flex: 0 0 42%; border-right: 1px solid var(--line); background: var(--panel); }
+    .col.right { flex: 1 1 auto; background: var(--bg); }
+
+    /* Editor Toolbar & Tabs */
+    .editor-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+      flex: 0 0 auto;
+      overflow-x: auto;
+    }
+    .file-tabs { display: inline-flex; align-items: center; gap: 3px; min-width: 0; overflow-x: auto; }
+    .file-tab {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+    }
+    .file-tab[aria-selected="true"] {
+      background: var(--surface);
+      border-color: var(--line);
+      color: var(--text);
+    }
+    .rt-badge {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid rgba(92, 201, 143, 0.35);
+      white-space: nowrap;
+    }
+    .rt-badge.bad {
+      background: var(--err-bg);
+      color: var(--err);
+      border-color: rgba(239, 123, 115, 0.45);
+    }
+    .editor-stack { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
     .pane { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
     .pane + .pane { border-top: 1px solid var(--line); }
     .pane-label {
-      padding: 6px 12px; font-size: 11px; color: var(--muted);
-      border-bottom: 1px solid var(--line); flex: 0 0 auto;
-      letter-spacing: .06em; text-transform: uppercase;
-      display: flex; align-items: center; gap: 10px;
+      padding: 5px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.14);
+      border-bottom: 1px solid var(--line-soft);
+      flex: 0 0 auto;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
     }
-    .pane-label .meta { margin-left: auto; text-transform: none; letter-spacing: 0; }
-    .pane-label .meta.bad { color: var(--warn); }
+    .pane-label .meta { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 11px; }
+    .pane-label .meta.bad { color: var(--err); }
     textarea {
-      flex: 1 1 auto; resize: none; border: 0; outline: none;
-      background: transparent; color: var(--text);
-      font: inherit; line-height: 1.55; padding: 12px; tab-size: 2;
+      flex: 1 1 auto;
+      resize: none;
+      border: 0;
+      outline: none;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      padding: 12px;
+      tab-size: 2;
     }
+    textarea[readonly] { color: var(--muted); background: #181a20; }
+    .hidden { display: none !important; }
 
-    /* The viewport the panel is shown inside. Deliberately a light, obviously
-       non-UI backdrop: the sample panel is a dark grey, and against the old
-       near-identical stage colour you could not tell whether it had drawn. */
+    /* Viewport & Scaled Panel */
     #viewport {
-      flex: 1 1 auto; margin: 12px; border: 1px solid var(--line);
-      border-radius: 4px; position: relative; overflow: auto;
-      background-color: #6e727c;
+      flex: 1 1 auto;
+      margin: 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      position: relative;
+      overflow: auto;
+      background-color: #2c313b;
       background-image:
-        linear-gradient(45deg, #5f636c 25%, transparent 25%, transparent 75%, #5f636c 75%),
-        linear-gradient(45deg, #5f636c 25%, transparent 25%, transparent 75%, #5f636c 75%);
+        linear-gradient(45deg, #242832 25%, transparent 25%, transparent 75%, #242832 75%),
+        linear-gradient(45deg, #242832 25%, transparent 25%, transparent 75%, #242832 75%);
       background-size: 16px 16px;
       background-position: 0 0, 8px 8px;
-      display: grid; place-items: safe center;
+      display: grid;
+      place-items: safe center;
     }
-    /* Scaled for display only. Yoga still lays out at the true panel size, so
-       the numbers a user reads off the DOM are the real ones. */
+    #scaler { position: relative; }
     #panel {
       transform-origin: 0 0;
-      position: relative; overflow: hidden;
+      position: relative;
+      overflow: hidden;
       background: #2b2d33;
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 8px 24px rgba(0, 0, 0, .35);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 12px 32px rgba(0, 0, 0, 0.45);
+      cursor: crosshair;
     }
     #panel[data-theme="runtime"] {
       background-color: #ffffff;
       background-image:
-        linear-gradient(45deg, #cccccc 25%, transparent 25%, transparent 75%, #cccccc 75%),
-        linear-gradient(45deg, #cccccc 25%, transparent 25%, transparent 75%, #cccccc 75%);
+        linear-gradient(45deg, #d7dbe2 25%, transparent 25%, transparent 75%, #d7dbe2 75%),
+        linear-gradient(45deg, #d7dbe2 25%, transparent 25%, transparent 75%, #d7dbe2 75%);
       background-size: 32px 32px;
       background-position: 0 0, 16px 16px;
     }
-    #warnings {
-      flex: 0 0 auto; max-height: 26%; overflow: auto;
-      border-top: 1px solid var(--line); padding: 8px 12px;
-      font-size: 12px; color: var(--text); line-height: 1.6;
+    .overlay-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2147483000; }
+    .overlay-box {
+      position: absolute;
+      border: 2px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+      pointer-events: none;
     }
-    #warnings:empty { display: none; }
-    .warning-row { display: flex; align-items: baseline; gap: 8px; }
-    .warning-row + .warning-row { margin-top: 6px; }
+    .overlay-box.selected {
+      border-color: var(--sel);
+      background: rgba(249, 115, 22, 0.1);
+    }
+    .overlay-tag {
+      position: absolute;
+      left: -2px;
+      top: -21px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: #0284c7;
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 11px;
+      white-space: nowrap;
+      line-height: 17px;
+    }
+    .overlay-box.selected .overlay-tag { background: var(--sel); }
+
+    /* Bottom Dock: Diagnostics + Inspector */
+    .dock {
+      flex: 0 0 230px;
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line);
+      background: var(--panel);
+      min-height: 0;
+    }
+    .dock-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-bottom: 1px solid var(--line-soft);
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+    }
+    .dock-tab {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dock-tab[aria-selected="true"] {
+      background: var(--surface);
+      border-color: var(--line);
+      color: var(--text);
+    }
+    .count {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .count.err { background: var(--err-bg); color: var(--err); }
+    .count.warn { background: var(--warn-bg); color: var(--warn); }
+    .filter-row { margin-left: auto; display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .filter-btn { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: transparent; border: 1px solid transparent; color: var(--muted); }
+    .filter-btn[aria-pressed="true"] { background: var(--accent-bg); border-color: rgba(110, 168, 254, 0.35); color: var(--accent); }
+
+    #warnings {
+      flex: 1 1 auto;
+      overflow: auto;
+      padding: 8px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .empty-msg { color: var(--muted); font-size: 12px; padding: 8px 2px; }
+    .warning-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .warning-row:hover { background: var(--surface); border-color: var(--line); }
+    .warning-row + .warning-row { margin-top: 3px; }
     .warning-row > div { min-width: 0; overflow-wrap: anywhere; }
     .badge {
-      flex: 0 0 auto; padding: 0 5px; border: 1px solid currentColor;
-      border-radius: 3px; font-size: 10px; color: var(--muted);
+      flex: 0 0 auto;
+      padding: 1px 6px;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--muted);
     }
-    .badge-not-uss, .badge-invalid-value { color: var(--author); }
+    .badge-not-uss, .badge-invalid-value, .badge-malformed, .badge-asset-unresolved, .badge-import-unresolved { color: var(--err); }
     .badge-not-rendered { color: var(--muted); }
     .badge-font-fallback, .badge-version-dependent { color: var(--warn); }
-    .badge-matches-unity { color: var(--muted); }
-    .warning-details {
-      margin: 2px 0 0; padding-left: 16px; font-size: 11px; color: var(--muted);
+    .badge-matches-unity { color: var(--accent); }
+    .warning-details { margin: 2px 0 0; padding-left: 16px; font-size: 11px; color: var(--muted); }
+
+    /* Inspector Split */
+    #inspector-pane { flex: 1 1 auto; display: flex; min-height: 0; }
+    .tree-col { flex: 0 0 38%; border-right: 1px solid var(--line-soft); overflow: auto; padding: 4px; }
+    .detail-col { flex: 1 1 auto; overflow: auto; padding: 8px 12px; }
+    .tree-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 3px 6px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-align: left;
     }
-    code { color: var(--accent); }
+    .tree-row:hover { background: var(--surface); }
+    .tree-row[aria-pressed="true"] { background: rgba(249, 115, 22, 0.18); color: #fff; font-weight: 600; }
+    .tree-meta { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .box-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin: 6px 0 10px;
+      font-family: var(--mono);
+    }
+    .box-cell {
+      background: var(--bg);
+      border: 1px solid var(--line-soft);
+      border-radius: 4px;
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+    .box-cell span { display: block; color: var(--muted); font-size: 10px; }
+    .style-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+    .style-table th, .style-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--line-soft);
+      text-align: left;
+      vertical-align: top;
+    }
+    .style-table th { color: var(--muted); font-weight: 600; font-size: 10px; text-transform: uppercase; }
+    .origin-tag {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 3px;
+      font-size: 10px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .origin-inline { color: var(--err); border-color: rgba(239, 123, 115, 0.45); }
+    .origin-rule { color: var(--accent); border-color: rgba(110, 168, 254, 0.45); }
+    .origin-builtin-theme { color: var(--warn); border-color: rgba(229, 178, 93, 0.4); }
+    .candidate-list { margin-top: 2px; font-size: 10px; color: var(--muted); }
+    .candidate-list del { opacity: 0.7; }
+    code { color: var(--accent); font-family: var(--mono); }
   </style>
 </head>
 <body>
   <header>
-    <h1>uxml-preview</h1>
-    <span class="tag">playground</span>
+    <div class="brand">
+      <h1>uxml-preview</h1>
+      <span class="pill-ver">Unity 6.7 LTS · 0.9.0</span>
+    </div>
 
     <label class="field">
       example
       <select id="preset"></select>
     </label>
+
+    <div class="seg-group" role="group" aria-label="Unity theme">
+      <button type="button" class="seg-btn" id="theme-runtime" aria-pressed="true">Runtime</button>
+      <button type="button" class="seg-btn" id="theme-editor" aria-pressed="false">Editor</button>
+    </div>
 
     <span class="spacer"></span>
 
@@ -136,11 +466,11 @@
       <select id="size-preset"></select>
     </label>
     <label class="field">
-      <input id="panel-w" type="number" min="1" max="8192" step="1" />
+      <input id="panel-w" type="number" min="1" max="8192" step="1" aria-label="Panel width" />
       &times;
-      <input id="panel-h" type="number" min="1" max="8192" step="1" />
+      <input id="panel-h" type="number" min="1" max="8192" step="1" aria-label="Panel height" />
     </label>
-    <button id="swap" title="Swap width and height">&#8646;</button>
+    <button id="swap" type="button" title="Swap width and height">&#8646;</button>
     <label class="field">
       zoom
       <select id="zoom">
@@ -153,19 +483,50 @@
         <option value="2">200%</option>
       </select>
     </label>
-    <button id="share" title="Copy a link to this document">share</button>
-    <a class="repo" href="https://github.com/ReuHomi/uxml-preview">GitHub</a>
+    <button id="share" type="button" title="Copy shareable URL including theme and states">Share</button>
+    <a class="repo" href="https://github.com/ReuHomi/uxml-preview" target="_blank" rel="noopener">GitHub</a>
   </header>
+
+  <div class="state-bar">
+    <span class="state-label">states</span>
+    <span class="state-target" id="state-target">target: all elements</span>
+    <button type="button" class="state-chip" data-state="hover" aria-pressed="false">:hover</button>
+    <button type="button" class="state-chip" data-state="active" aria-pressed="false">:active</button>
+    <button type="button" class="state-chip" data-state="focus" aria-pressed="false">:focus</button>
+    <button type="button" class="state-chip" data-state="disabled" aria-pressed="false">:disabled</button>
+    <button type="button" class="state-chip" data-state="checked" aria-pressed="false">:checked</button>
+    <button type="button" class="btn-subtle" id="states-clear">clear</button>
+    <span class="spacer" style="font-size:11px;color:var(--muted);">Click any element on the canvas to inspect provenance &amp; test per-element states.</span>
+  </div>
 
   <main>
     <div class="col left">
-      <div class="pane">
-        <div class="pane-label">UXML</div>
-        <textarea id="uxml" spellcheck="false"></textarea>
+      <div class="editor-bar">
+        <div class="seg-group" role="group" aria-label="Editor layout">
+          <button type="button" class="seg-btn" id="mode-split" aria-pressed="true">Split</button>
+          <button type="button" class="seg-btn" id="mode-files" aria-pressed="false">Files</button>
+        </div>
+        <div class="file-tabs" id="file-tabs"></div>
+        <button type="button" class="btn-subtle" id="add-file" title="Add virtual .uxml or .uss file">+ File</button>
+        <span class="rt-badge" id="rt-badge">round-trip: exact</span>
       </div>
-      <div class="pane">
-        <div class="pane-label">USS</div>
-        <textarea id="uss" spellcheck="false"></textarea>
+
+      <div class="editor-stack" id="split-editors">
+        <div class="pane">
+          <div class="pane-label">Entry.uxml</div>
+          <textarea id="uxml" spellcheck="false"></textarea>
+        </div>
+        <div class="pane">
+          <div class="pane-label">Entry.uss</div>
+          <textarea id="uss" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="editor-stack hidden" id="single-editor">
+        <div class="pane">
+          <div class="pane-label"><span id="active-file-label">Entry.uxml</span><span class="meta" id="active-file-note"></span></div>
+          <textarea id="file-content" spellcheck="false"></textarea>
+        </div>
       </div>
     </div>
 
@@ -175,9 +536,38 @@
         <span class="meta" id="meta"></span>
       </div>
       <div id="viewport">
-        <div id="scaler"><div id="panel"></div></div>
+        <div id="scaler">
+          <div id="panel"></div>
+          <div class="overlay-layer" id="overlay-layer">
+            <div class="overlay-box hidden" id="hover-box"><div class="overlay-tag" id="hover-tag"></div></div>
+            <div class="overlay-box selected hidden" id="select-box"><div class="overlay-tag" id="select-tag"></div></div>
+          </div>
+        </div>
       </div>
-      <div id="warnings"></div>
+
+      <section class="dock">
+        <div class="dock-bar">
+          <button type="button" class="dock-tab" id="dock-diag" aria-selected="true">
+            Diagnostics <span class="count" id="diag-count">0</span>
+          </button>
+          <button type="button" class="dock-tab" id="dock-inspector" aria-selected="false">
+            Inspector &amp; Tree <span class="count" id="tree-count">0</span>
+          </button>
+          <div class="filter-row" id="diag-filters">
+            <button type="button" class="filter-btn" data-group="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-btn" data-group="issues" aria-pressed="false">Issues</button>
+            <button type="button" class="filter-btn" data-group="differences" aria-pressed="false">Preview / Version</button>
+            <button type="button" class="filter-btn" data-group="notes" aria-pressed="false">Unity notes</button>
+          </div>
+        </div>
+        <div id="warnings"></div>
+        <div id="inspector-pane" class="hidden">
+          <div class="tree-col" id="tree-list"></div>
+          <div class="detail-col" id="inspector-detail">
+            <div class="empty-msg">Select an element from the canvas or tree to inspect its Yoga box and style provenance.</div>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 

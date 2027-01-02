@@ -60,7 +60,7 @@ The UXML namespace is usually `ui:` (`<ui:VisualElement>`). Follow the conventio
 | scroll container (`overflow: auto`) | `ScrollView` | D | Replace it with the dedicated element |
 | long repeated list | `ListView` | D | Needed for performance from several hundred items |
 | `table`, `tr`, `td` | nested `VisualElement` | D | Unity 6.7 can use grid layout. The preview uses flex |
-| `svg` (inline) | — | C | No vector support. Bake it to PNG |
+| `svg` (inline) | `Image` + static `.svg` asset | C (inline) / B (file) | Inline `<svg>` in UXML is not supported. Static `.svg` files are supported on Unity 6.7 (`VectorImage`) and checked by `uxml-preview/svg` (`prepareSvg`; see [static-svg.md](static-svg.md)) |
 | `canvas` | — | C | |
 | `iframe`, `video`, `audio` | — | C | |
 | `form` | `VisualElement` | A | There is no form concept. Submitting is C# |

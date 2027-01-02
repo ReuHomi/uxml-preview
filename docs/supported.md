@@ -266,8 +266,7 @@ render(doc, el, { states: { '#UseButton': ['hover'], '#DropButton': ['disabled']
 - 6.6+: `backdrop-filter`, `animation-play-state`, `-unity-animation-clip`
 - 6.7+: `gap`, `grid-*`, `justify-items`, `justify-self`, `animation`, `animation-name`, `box-shadow`, `z-index`, `-unity-curvature`
 
-이 중 `aspect-ratio`만 배치하고 나머지는 그리지 않는다. 그리지 않는 속성의 경고에는
-`subject.since`(예: `6000.3`)가 붙는다.
+0.9.0 기준 6.3–6.7 속성 중 배치·그리기에 반영하는 것은 `aspect-ratio`(6.3+, 배치), `gap`/`row-gap`/`column-gap`(6.7+, 배치), `box-shadow`(6.7+, 단일 그림자), `z-index`(6.7+, 정수 쌓임 규칙)이며, `background-image`의 `linear-gradient()`·`radial-gradient()`(6.7+, 정지점 앞 4개)도 그린다. 나머지는 그리지 않으며 경고에 `subject.since`(예: `6000.3`)가 붙는다.
 
 ## 경고
 

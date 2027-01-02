@@ -1,8 +1,16 @@
 # Architecture
 
-> **Last updated 2026-08-15 (0.5.0).** The data flow and the module boundaries still hold. This document does not cover what came later:
-> `resolveFont` and FaceInfo text height (0.6.0), the template expansion module, and the `uxml-preview/svg` entry (0.9.0). For the
-> public API, [API](api.en.md) is current.
+> **Last updated 2027-01-02 (0.9.0).** For the public API contract, [API](api.en.md) (`dist/*.d.ts`) is current.
+
+## Package entries (`package.json` `exports`)
+
+Three entries keep the main renderer browser-safe and optional dependencies out of the default bundle:
+
+| Entry | File | Environment / deps | Role |
+|---|---|---|---|
+| `uxml-preview` | `src/index.ts` | `yoga-layout/load` (WASM); DOM needed only for `render` | Parsing, round-trip serialization, template expansion, style cascade, Yoga layout, DOM painting, warnings |
+| `uxml-preview/svg` | `src/svg.ts` | `saxes` (pure JS, no DOM or filesystem) | Static SVG subset check, `data:` URL output, and `whiteOnly` check (`prepareSvg`) |
+| `uxml-preview/unity-project` | `src/unity-project/index.ts` | `node:fs/promises`, `node:path` (**Node only**) | `.meta` `buildGuidIndex` and TextCore `.asset` `readFontAsset` |
 
 ## Data flow
 
@@ -45,6 +53,8 @@
              ▼
            screen
 ```
+
+In 0.9.0, `src/render/render.ts` owns the seven-step `render()` sequence on top of the parsed model: `expandTemplates` (writes a separate derived tree so the source AST and round trips stay untouched) → `resolveNamespaces` → `resolveStyles` → `resolveFonts` → `resolveImages` → `layoutDocument` → `paint`.
 
 ## Main design decisions
 
@@ -156,17 +166,59 @@ If it fails to resolve, we draw a placeholder and add a warning.
 So the host can resolve an import relative to its parent. The path can be `project://database/...`, so only the host knows the content of the file.
 If there is no hook, or it returns `null`, the rules of that sheet do not take part and a warning remains.
 
+The same `resolveImport(url, from)` hook also loads `<ui:Template src="…">` documents (hosts prefetching templates can list URLs with `collectDependencies(source)`), and `resolveFont(path, form)` supplies font families and `FaceInfo` metrics for `-unity-font-definition`.
+
 ## Directories
 
 ```
 src/
-├── index.ts          public API
-├── unity-version.ts  Unity releases, and the steps to add one
-├── model/            data model definitions
-├── parser/           UXML and USS → model
-├── serializer/       model → UXML and USS
-├── style/            selector matching, priority, cascade
-├── layout/           Yoga bridge, text measurement
-├── render/           DOM painting, CSS mapping
-└── controls/         control type definitions
+├── index.ts                 public API surface
+├── known-divergences.ts     known Unity differences (KNOWN_DIVERGENCES)
+├── svg.ts                   uxml-preview/svg entry (prepareSvg)
+├── unity-version.ts         Unity releases, and the steps to add one
+├── model/
+│   ├── attributes.ts        shared attribute lookup helper
+│   └── types.ts             data model definitions and 18 warning kinds
+├── parser/
+│   ├── document.ts          parse() entry combining UXML, USS, and imports
+│   ├── entities.ts          XML entity decoding (used outside the model)
+│   ├── uss.ts               USS scanner and parser
+│   └── uxml.ts              UXML scanner and parser
+├── serializer/
+│   ├── document.ts          serialize() entry
+│   ├── uss.ts               span-based USS serializer
+│   └── uxml.ts              span-based UXML serializer
+├── template/
+│   └── expand.ts            <ui:Template>/<ui:Instance>, slots, collectDependencies
+├── style/
+│   ├── properties.ts        inheritance and shorthand expansion
+│   ├── registry.ts          Unity 6.7 USS property table (127 names, version, handling)
+│   ├── resolve.ts           selector matching, priority, cascade, explainProperty
+│   ├── selector.ts          USS selector parser
+│   └── specificity.ts       specificity calculation and comparison
+├── layout/
+│   ├── control-passes.ts    control-specific layout adjustments
+│   ├── style-reader.ts      resolved-style readers for layout
+│   ├── style-to-yoga.ts     USS-to-Yoga property mapping
+│   ├── text-notices.ts      layout-time text warnings
+│   ├── types.ts             layout types (LayoutBox, MeasureText, TextContext)
+│   ├── wrap-margin.ts       wrap-container margin handling
+│   └── yoga.ts              Yoga WASM bridge and liveNodeCount
+├── render/
+│   ├── css-map.ts           USS-to-CSS conversion, images, gradients, shadows, z-index
+│   ├── fonts.ts             -unity-font-definition resolution (resolveFont)
+│   ├── images.ts            Image / --unity-image pre-resolution and SvgResult
+│   ├── measure.ts           FaceInfo and default text measurement
+│   ├── paint-text.ts        text painting, leading offsets, CJK break opportunities
+│   ├── paint.ts             nested DOM painting and node/part attributes
+│   ├── render.ts            7-step render() orchestration and try/catch disposal
+│   ├── values.ts            color, length, and function parsing
+│   └── visibility.ts        element visibility classifier
+├── controls/
+│   ├── namespace.ts         UXML namespace and tag normalization
+│   ├── registry.ts          15 supported controls and fallback definitions
+│   └── theme.ts             runtime / editor theme measurements (DEFAULT_THEME)
+└── unity-project/
+    ├── font-asset.ts        pure TextCore .asset reader (readFontAssetText)
+    └── index.ts             Node-only uxml-preview/unity-project entry
 ```
