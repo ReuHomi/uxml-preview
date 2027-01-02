@@ -18,7 +18,7 @@ Index of `uxml-preview` documentation, grouped by role and status.
 |---|---|
 | [AGENTS.md](../AGENTS.md) | Single copy of the rules for agents and contributors (`CLAUDE.md` imports it) |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Project direction, contribution workflow, and core vs consumer boundaries |
-| [architecture.md](architecture.md) | 0.9.0 package entries, 7-step `render()` flow, invariants, ownership, and 40-file `src/` layout |
+| [architecture.md](architecture.md) | 0.9.0 package entries, 7-step `render()` flow, invariants, ownership, and 41-file `src/` layout |
 | [uss-reference.md](uss-reference.md) | HTML/CSS → UXML/USS portability grades (A/B/C/D), pitfalls, and Unity 6.7 measurements (§15) |
 | [verification.md](verification.md) | Rationale and historical cases behind the verification rules |
 | [code-conventions.md](code-conventions.md) | Code quality rules, JSDoc headers, and past decisions |

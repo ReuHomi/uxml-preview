@@ -34,9 +34,14 @@ Reads UXML and USS text into a model (`UxmlDocument`). It does not fail — brok
 `<Style src="…">` or `@import`, and of a document named by `<ui:Template src="…">`. Return `null`
 when it cannot be found (a warning is recorded).
 
-- `from` is the URL of the file containing the reference, exactly as this hook received it as
-  `url` when that file was resolved. `null` for references in the entry UXML. A relative
+- `from` names the file containing the reference. `null` for references in the entry UXML. A relative
   `@import` cannot be resolved without it
+- Return the text, or `{ text, id }` (`ResolvedImport`, since the release after 0.9.0). With an `id`, `from` is that id
+  for every reference inside the file. With a plain string, `from` is the `url` this hook received for the file, unchanged
+- Return an `id` when references are relative. From the second level on, a URL does not say which file it came from:
+  `@import "Base.uss"` in `a/Common.uss` and in `b/Common.uss` gives `"Base.uss"` for both. Use one spelling for one file
+  (a normalized path). An import cycle ends when an id repeats; if ids never repeat, the core stops after 1,000 imported
+  stylesheets or 10,000 Instances and warns
 - An existing one-argument callback keeps working. If a third argument is ever needed, the hook
   becomes an options object and the major version goes up
 - `collectDependencies(source)` returns template dependency URLs in source order, for prefetching
@@ -151,8 +156,8 @@ Optional fields on `property`:
 
 `{ in: 'uxml', span }` or `{ in: 'uss', sheet, span, url, from }`. `span` is `start`/`end`
 offsets into the original text. There is no line number — it can be counted from the offset, and a
-stored one points at the wrong place after an edit. On a USS location, `url` and `from` are the
-arguments `resolveImport` received for that sheet, so `sheet` can be mapped back to a file
+stored one points at the wrong place after an edit. On a USS location, `url` is the `id`
+that `resolveImport` returned for that sheet, else the `url` it received, and `from` is the argument it received, so `sheet` can be mapped back to a file
 without the expanded document.
 
 ## `classifyVisibility(result)`

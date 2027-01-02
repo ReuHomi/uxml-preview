@@ -233,8 +233,9 @@ export interface StyleSheet {
   /** The text this sheet's spans index into. */
   source: string;
   /**
-   * Where the text came from — a path for `@import`ed sheets, null for the one
-   * passed directly to `parse()`. Used in warning messages only.
+   * Where the text came from: the `id` that `resolveImport` returned, else the
+   * URL that named the sheet. Null for the one passed directly to `parse()`.
+   * Nested imports get it as `from`, and warnings and provenance report it.
    */
   origin: string | null;
   /** Containing URL used to resolve origin in a derived template document. */

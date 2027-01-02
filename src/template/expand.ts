@@ -11,6 +11,8 @@
 
 import { isNonVisual } from '../controls/registry';
 import { decodeEntities } from '../parser/entities';
+import { readImportResult } from '../parser/resolved-import';
+import type { ImportResult } from '../parser/resolved-import';
 import { parseUxml } from '../parser/uxml';
 import { decodedAttribute, rawAttribute } from '../model/attributes';
 import type {
@@ -24,7 +26,7 @@ import type {
   Warning,
 } from '../model/types';
 
-export type TemplateResolver = (url: string, from: string | null) => string | null;
+export type TemplateResolver = (url: string, from: string | null) => ImportResult;
 type TemplateDocumentParser = (source: string, resolver: TemplateResolver | undefined) => UxmlDocument;
 
 let parseTemplateDocument: TemplateDocumentParser | undefined;
@@ -76,6 +78,15 @@ export interface TemplateExpansion {
  */
 export const TEMPLATE_DEPTH_LIMIT = 32;
 
+/**
+ * How many Instances of files with a host id one expansion clones.
+ *
+ * A template that contains itself is found by its id. A host that gives that file a new id each
+ * time hides the cycle, and a template with two Instances of itself then grows as 2^depth before
+ * the depth limit ends it. Not a Unity limit.
+ */
+const IDENTIFIED_INSTANCE_LIMIT = 10_000;
+
 interface TemplateDeclaration {
   name: string;
   src: string;
@@ -83,7 +94,10 @@ interface TemplateDeclaration {
 }
 
 interface LoadedTemplate {
+  /** The id the host gave the file, else the URL that named it. */
   url: string;
+  /** Whether `url` is an id from the host. */
+  identified: boolean;
   from: string | null;
   document: UxmlDocument;
   declarations: Map<string, TemplateDeclaration>;
@@ -107,6 +121,9 @@ interface ExpansionContext {
   readonly sourceOffsets: WeakMap<UxmlDocument, number>;
   readonly sources: string[];
   sourceLength: number;
+  /** Instances expanded from a file that the host gave an id; see IDENTIFIED_INSTANCE_LIMIT. */
+  identifiedInstances: number;
+  limitReported: boolean;
   readonly nextId: () => NodeId;
   /** Resolved declaration identities currently being expanded. */
   readonly stack: Array<{ key: string; label: string }>;
@@ -412,6 +429,8 @@ function makeContext(document: UxmlDocument, resolver: TemplateResolver | undefi
     sourceOffsets: new WeakMap([[document, 0]]),
     sources: [document.source],
     sourceLength: document.source.length,
+    identifiedInstances: 0,
+    limitReported: false,
     sheets: [...document.sheets],
     styleRoots: [...(document.styleRoots ?? [])],
     nextId: () => next++ as NodeId,
@@ -429,8 +448,8 @@ function loadTemplate(
   const key = cacheKey(declaration.src, from);
   if (context.cache.has(key)) return context.cache.get(key) ?? null;
 
-  const text = context.resolver?.(declaration.src, from) ?? null;
-  if (text === null) {
+  const loaded = readImportResult(context.resolver?.(declaration.src, from), declaration.src);
+  if (loaded === null) {
     context.cache.set(key, null);
     addWarning(
       context.warnings,
@@ -464,15 +483,16 @@ function loadTemplate(
   }
   // A <Style src> written in this UXML is relative to this UXML, while an
   // @import is relative to the stylesheet that contains it. parse() signals
-  // the former with `from === null`, so supply the template URL there only.
+  // the former with `from === null`, so supply the template's own name there only.
   const parsed = parser(
-    text,
+    loaded.text,
     context.resolver === undefined
       ? undefined
-      : (url, nestedFrom) => context.resolver!(url, nestedFrom ?? declaration.src),
+      : (url, nestedFrom) => context.resolver!(url, nestedFrom ?? loaded.id),
   );
   const record: LoadedTemplate = {
-    url: declaration.src,
+    url: loaded.id,
+    identified: loaded.identified,
     from,
     document: parsed,
     declarations: templateDeclarations(parsed),
@@ -694,6 +714,22 @@ function expandInstance(
     return container;
   }
 
+  if (record.identified && ++context.identifiedInstances > IDENTIFIED_INSTANCE_LIMIT) {
+    if (!context.limitReported) {
+      context.limitReported = true;
+      addWarning(
+        context.warnings,
+        'template-depth-exceeded',
+        `Template "${declaration.name}" and the Instances after it were not expanded: this document already ` +
+          `has ${IDENTIFIED_INSTANCE_LIMIT} of them. Check that resolveImport returns the same id for the same file`,
+        instance,
+        sourceDocument,
+        { reason: 'not-rendered' },
+      );
+    }
+    return container;
+  }
+
   ensureSource(record.document, context);
   context.stack.push(pathEntry);
   const templateMap = cloneTemplateChildren(record, container, context, depth);
@@ -799,6 +835,7 @@ export function expandTemplates(document: UxmlDocument): TemplateExpansion {
   const entryStyleRootCount = context.styleRoots.length;
   const entry: LoadedTemplate = {
     url: '',
+    identified: false,
     from: null,
     document,
     declarations: templateDeclarations(document),

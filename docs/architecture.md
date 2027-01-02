@@ -182,6 +182,7 @@ src/
 ├── parser/
 │   ├── document.ts          parse() entry combining UXML, USS, and imports
 │   ├── entities.ts          XML entity decoding (used outside the model)
+│   ├── resolved-import.ts   what resolveImport may return (text, or text and id)
 │   ├── uss.ts               USS scanner and parser
 │   └── uxml.ts              UXML scanner and parser
 ├── serializer/

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- **`resolveImport` may return `{ text, id }`** (#24). The id names the file, and the core passes it back as `from` for
+  every reference inside that file, in stylesheets and in templates. Use it when references are relative: from the
+  second level on, a URL alone did not say which file it came from, so two `@import "Base.uss"` chains got the same
+  `from` and one of them lost its styles. A host that returns a string gets the same calls, sheets and warnings as
+  before. Code that calls a `TemplateResolver` itself must now accept the object too. New types: `ResolvedImport`, `ImportResult`.
+
 ### Fixed
 
 - `var()` with parentheses in its fallback. `color: var(--c, rgb(1, 2, 3))` with `--c: #ff0000` gave `#ff0000)`, without a

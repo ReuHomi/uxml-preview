@@ -45,6 +45,7 @@ export type {
 // Parsing, templates, serialization
 export { parse };
 export type { ParseOptions } from './parser/document';
+export type { ImportResult, ResolvedImport } from './parser/resolved-import';
 export { serialize } from './serializer/document';
 export { collectDependencies, expandTemplates, TEMPLATE_DEPTH_LIMIT } from './template/expand';
 export type { TemplateExpansion, TemplateResolver } from './template/expand';
