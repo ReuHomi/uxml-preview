@@ -58,7 +58,7 @@ UXML 네임스페이스는 보통 `ui:` (`<ui:VisualElement>`). 프로젝트 관
 | 스크롤 컨테이너 (`overflow: auto`) | `ScrollView` | D | 전용 요소로 교체 |
 | 긴 반복 목록 | `ListView` | D | 수백 개 이상이면 성능상 필요 |
 | `table`, `tr`, `td` | `VisualElement` 중첩 | D | Unity 6.7에서 grid 배치 가능. 미리보기에서는 flex 사용 |
-| `svg` (인라인) | — | C | 벡터 미지원. PNG로 구워야 함 |
+| `svg` (인라인) | `Image` + 정적 `.svg` 에셋 | C (인라인) / B (파일) | UXML 인라인 `<svg>`는 미지원. 정적 `.svg` 파일은 Unity 6.7 VectorImage와 미리보기 `uxml-preview/svg`(`prepareSvg`)로 부분집합 지원([static-svg.md](static-svg.md)) |
 | `canvas` | — | C | |
 | `iframe`, `video`, `audio` | — | C | |
 | `form` | `VisualElement` | A | 폼 개념 없음. 제출은 C# |

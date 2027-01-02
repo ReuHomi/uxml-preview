@@ -26,7 +26,8 @@ claims accuracy against Unity, so the rules below are about keeping that claim t
 ## Where a change belongs
 
 This package (the core) has several consumers: the VS Code extension
-([vscode-uxml-preview](https://github.com/ReuHomi/vscode-uxml-preview)), a CLI and the agent
+([vscode-uxml-preview](https://github.com/ReuHomi/vscode-uxml-preview)), the DSH plugin
+([dsh-uxml-preview](https://github.com/ReuHomi/dsh-uxml-preview)), a CLI and the agent
 skill ([uxml-author](https://github.com/ReuHomi/uxml-author)). The **core** holds what every
 consumer needs and what must have one answer: parsing and round trips, styles, layout,
 painting, Unity measurements, warnings, and pure readers of Unity files such as
@@ -35,9 +36,13 @@ and finding assets in a project. The **skill** holds authoring work: prompts, ch
 generated UI, and its own reports. If only one consumer needs something, it goes in that
 consumer. If a consumer can work around a missing core feature cheaply, it is not yet core work.
 
+See [docs/README.md](docs/README.md) for the documentation index and
+[docs/architecture.md](docs/architecture.md) for the 0.9.0 module layout and invariants.
+
 ## The font asset reader (0.8.0)
 
 `readFontAsset` was the first task handed to a contributor: the contract, fixtures and pinned tests
 came first, and the reader came from PR #21 (thank you, @xAFK-BOTx), adapted to the contract rules
 C1-C9 in its JSDoc. That is the shape a contribution here takes: tests whose expected values come
-from Unity, then the code. Open candidates are in `docs/backlog.md` (for example "다음 버전(0.9) 후보").
+from Unity, then the code. Open candidates and deferred items are tracked in
+[docs/backlog.md](docs/backlog.md) and GitHub issues.

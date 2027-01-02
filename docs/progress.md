@@ -6,6 +6,11 @@
 
 ## 현재 위치
 
+**2027-01-02 · 놀이터 전면 개편 · 문서 0.9.0 최신화 (브랜치 `feat/playground-and-docs-090`, PR 대기, 머지·배포 안 함).**
+- 놀이터(`playground/`): Unity 6.7 플래그십(지원 컨트롤 15종·white-only SVG·`gap`·`linear-gradient`·`box-shadow`)과 템플릿 슬롯 카드 쇼케이스를 `EXAMPLES[0]`·`[1]`로 추가하고, Theme 토글(`runtime`/`editor`), 의사 상태 칩, 멀티파일 탭(`+ File`), 실시간 `round-trip: exact` 배지, Yoga 박스 오버레이 인스펙터(`explainProperty` 재사용), 경고 3분류(`describeWarning` 재사용), `state.ts` URL 코덱(`theme`/`states` 호환)을 구성했다. `tests/playground/overhaul-090.test.ts`와 변이 검사 3건 통과(승인된 고정 목록 제약 2줄만 갱신).
+- 문서: `docs/README.md` 색인 신설, `docs/architecture.md` 0.9.0 파이프라인·3 진입점·28파일 반영, `docs/supported.md`·`supported.en.md`·`docs/uss-reference.md`의 낡은 6.3–6.7/SVG 기술 정정, `CONTRIBUTING.md`·`README*.md` 4개에 `dsh-uxml-preview` 및 전체 URL 문서 링크 추가(새 분수·상대 링크 0건).
+- 생태계 후속 이슈 등록(`#45`–`#51`, `#24` 코멘트, `dsh-uxml-preview#15`–`#16`, `agy-uxml-preview` 비공개 저장소 및 PR `#4`).
+
 **2026-12-12 · 0.9.0 T** — 6000.7.0f1 런타임의 기본 생성기를 Advanced로 변경했다. 기본 글꼴 높이와 공백 처리, TextCore 1.2.0 판독을 실측으로 확인했다. 런타임 좌표 일치는 1,056개에서 1,121개로 늘었다(전체 1,148개, 오차 0.5px 이내). 6.3 회귀값은 별도로 1,122/1,148이다. 혼합 문자와 여러 줄에서 남은 높이 오차 및 재현 절차는 tests/layout/unity/6000.7.0f1/README.md에 기록했다.
 
 **2026-12-12 · 0.9.0 M** — 6000.7.0f1 런타임 패널에서 46개 화면을 두 번 측정해 이름 있는 요소 371개의 좌표가 같음을 확인했다. 좌표 비교 42개 화면에서 1,056/1,148개 값이 일치했다. 6.3 회귀 기준과 에디터 수치는 별개다. 기본 글꼴과 텍스트 생성기 차이는 tests/layout/unity/6000.7.0f1/README.md에 기록했다.

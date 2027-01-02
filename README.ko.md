@@ -34,7 +34,7 @@
 
 | 이런 분이라면 | 이것을 |
 |---|---|
-| **화면을 디자인한다** | 브라우저의 [놀이터](https://reuhomi.github.io/uxml-preview/), 또는 프로젝트 파일 옆에서 [UXML Preview for VS Code](https://github.com/ReuHomi/vscode-uxml-preview) |
+| **화면을 디자인한다** | 브라우저의 [놀이터](https://reuhomi.github.io/uxml-preview/), [UXML Preview for VS Code](https://github.com/ReuHomi/vscode-uxml-preview), 또는 [UXML Preview for DSH](https://github.com/ReuHomi/dsh-uxml-preview) |
 | **AI 에이전트에게 UI를 맡긴다** | [uxml-author](https://github.com/ReuHomi/uxml-author) — UXML/USS를 쓰고, 이 라이브러리로 그려 결과를 확인한 뒤 넘겨주는 스킬 |
 | **도구를 만든다** | 이 라이브러리: `npm install uxml-preview`, 그다음 [API](https://github.com/ReuHomi/uxml-preview/blob/main/docs/api.md) |
 
@@ -83,6 +83,8 @@ render(doc, container, { size, resolveFont: () => font });
 - [지원 범위](https://github.com/ReuHomi/uxml-preview/blob/main/docs/supported.md) — 컨트롤·속성·상태·버전, 그리고 각각 어디까지 확인했는지
 - [정확도](https://github.com/ReuHomi/uxml-preview/blob/main/docs/accuracy.md) — 모든 수치, 잰 방법, 알려진 차이 전부
 - [API](https://github.com/ReuHomi/uxml-preview/blob/main/docs/api.md) — `parse`, `render`, `serialize`, 훅, 경고, `classifyVisibility`, Unity 글꼴 에셋을 읽는 `readFontAsset`, 정적 SVG 이미지를 검사하는 `prepareSvg`
+- [아키텍처](https://github.com/ReuHomi/uxml-preview/blob/main/docs/architecture.md) — 모듈 경계, 패키지 진입점, 렌더링 파이프라인
+- [문서 색인](https://github.com/ReuHomi/uxml-preview/blob/main/docs/README.md) — 최신 가이드·설계 문서·동결 기록 전체 목록
 - [변경 기록](https://github.com/ReuHomi/uxml-preview/blob/main/CHANGELOG.md) (영문)
 - [육안 대조](https://github.com/ReuHomi/uxml-preview/blob/main/docs/visual-check.md) — 색과 질감을 Unity와 나란히 놓고 본 1회 기록(2026-08)
 
