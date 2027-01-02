@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<ui:VisualElement name="cal-rows" class="cal-rows m2-px"><ui:VisualElement class="top" /><ui:VisualElement class="bottom" /></ui:VisualElement>
+<ui:VisualElement name="plain" class="box plain m2-px" />
+<ui:VisualElement name="test" class="box test m2-px" />
+<ui:VisualElement name="canary" class="canary" />
+</ui:UXML>

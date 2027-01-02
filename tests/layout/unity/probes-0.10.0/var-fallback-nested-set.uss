@@ -1,0 +1,10 @@
+/* #47 question 1: var() as the fallback. The inner variable exists. */
+.cal-rows { width: 20px; height: 20px; flex-shrink: 0; }
+.top { height: 10px; background-color: rgb(255, 0, 0); }
+.bottom { height: 10px; background-color: rgb(0, 0, 255); }
+.box { width: 60px; height: 20px; flex-shrink: 0; }
+:root { --set-b: rgb(0, 128, 255); }
+.plain { background-color: rgb(0, 128, 255); }
+.test { background-color: var(--missing-a, var(--set-b, red)); }
+/* After the rule under test: if it loses its width, the whole sheet stopped. */
+.canary { width: 33px; height: 3px; flex-shrink: 0; }

@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- Two imports of one file in one scope. x-*.uss sets width 10px and mid-*.uss sets 20px on the
+     same class. 10 = the later import counts. 20 = only the first import counts. Each block has its own files. -->
+<ui:VisualElement name="dup-same" style="height: 12px; flex-shrink: 0;">
+  <ui:Style src="dup-import/main-same-1.uss" />
+  <ui:VisualElement name="t-same" class="t-same" style="height: 10px;" />
+</ui:VisualElement>
+<ui:VisualElement name="dup-dot" style="height: 12px; flex-shrink: 0;">
+  <ui:Style src="dup-import/main-dot-1.uss" />
+  <ui:VisualElement name="t-dot" class="t-dot" style="height: 10px;" />
+</ui:VisualElement>
+<ui:VisualElement name="dup-sheets" style="height: 12px; flex-shrink: 0;">
+  <ui:Style src="dup-import/main-sheets-1.uss" />
+  <ui:Style src="dup-import/mid-sheets.uss" />
+  <ui:Style src="dup-import/main-sheets-3.uss" />
+  <ui:VisualElement name="t-sheets" class="t-sheets" style="height: 10px;" />
+</ui:VisualElement>
+<ui:VisualElement name="dup-style" style="height: 12px; flex-shrink: 0;">
+  <ui:Style src="dup-import/x-style.uss" />
+  <ui:Style src="dup-import/mid-style.uss" />
+  <ui:Style src="dup-import/main-style-3.uss" />
+  <ui:VisualElement name="t-style" class="t-style" style="height: 10px;" />
+</ui:VisualElement>
+<ui:VisualElement name="dup-control" style="height: 12px; flex-shrink: 0;">
+  <ui:Style src="dup-import/main-control-1.uss" />
+  <ui:VisualElement name="t-control" class="t-control" style="height: 10px;" />
+</ui:VisualElement>
+<ui:VisualElement name="canary" style="width: 33px; height: 3px;" />
+</ui:UXML>

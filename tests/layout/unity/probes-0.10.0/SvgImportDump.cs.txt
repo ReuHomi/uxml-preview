@@ -1,0 +1,79 @@
+// #46: what the 6000.7 SVG importer does with rendering-hint attributes.
+//
+//   Unity.exe -batchmode -quit -projectPath <p> -executeMethod UxmlPreview.Probe.SvgImportDump.Run
+//     -svgFolder Assets/SvgProbe -svgOutput <file.json> -logFile <log>
+//
+// For each .svg: force one import, keep the console messages of that import, and write the whole
+// serialized VectorImage (vertices, indices, size). Equal "asset" text = equal geometry and colours.
+// The asset name is removed first, because it is the file name.
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace UxmlPreview.Probe
+{
+    public static class SvgImportDump
+    {
+        static readonly List<string> Messages = new List<string>();
+
+        public static void Run()
+        {
+            string folder = Arg("-svgFolder") ?? "Assets/SvgProbe";
+            string output = Path.GetFullPath(Arg("-svgOutput"));
+            var files = Directory.GetFiles(folder, "*.svg").Select(f => f.Replace('\\', '/'))
+                .OrderBy(f => f, System.StringComparer.Ordinal).ToArray();
+            Application.LogCallback log = (text, stack, type) => Messages.Add(type + ": " + text);
+            var sb = new StringBuilder("{\n  \"unityVersion\": " + J(Application.unityVersion) + ",\n  \"files\": [\n");
+            for (int i = 0; i < files.Length; i++)
+            {
+                Messages.Clear();
+                Application.logMessageReceived += log;
+                AssetDatabase.ImportAsset(files[i], ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                Application.logMessageReceived -= log;
+                var all = AssetDatabase.LoadAllAssetsAtPath(files[i]);
+                var image = all.OfType<VectorImage>().FirstOrDefault();
+                string asset = "null", size = "null";
+                if (image != null)
+                {
+                    asset = J(EditorJsonUtility.ToJson(image).Replace("\"m_Name\":\"" + image.name + "\"", "\"m_Name\":\"\""));
+                    size = "[" + image.width.ToString(System.Globalization.CultureInfo.InvariantCulture) + "," +
+                           image.height.ToString(System.Globalization.CultureInfo.InvariantCulture) + "]";
+                }
+                sb.Append("    {\"file\": ").Append(J(Path.GetFileName(files[i])))
+                  .Append(", \"importer\": ").Append(J(AssetImporter.GetAtPath(files[i])?.GetType().FullName))
+                  .Append(", \"assets\": [").Append(string.Join(", ", all.Where(a => a != null).Select(a => J(a.GetType().Name)))).Append("]")
+                  .Append(", \"size\": ").Append(size)
+                  .Append(", \"messages\": [").Append(string.Join(", ", Messages.Select(J))).Append("]")
+                  .Append(", \"asset\": ").Append(asset).Append("}").Append(i + 1 < files.Length ? ",\n" : "\n");
+            }
+            sb.Append("  ]\n}\n");
+            File.WriteAllText(output, sb.ToString(), new UTF8Encoding(false));
+            Debug.Log("[svg] " + files.Length + " written");
+        }
+
+        static string Arg(string n)
+        {
+            var a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == n) return a[i + 1];
+            return null;
+        }
+
+        static string J(string s)
+        {
+            var sb = new StringBuilder("\"");
+            foreach (char c in s ?? "")
+            {
+                if (c == '"' || c == '\\') sb.Append('\\').Append(c);
+                else if (c < ' ') sb.Append("\\u").Append(((int)c).ToString("x4"));
+                else sb.Append(c);
+            }
+            return sb.Append('"').ToString();
+        }
+    }
+}
+#endif
