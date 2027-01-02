@@ -26,6 +26,8 @@ export interface GuidIndex {
 }
 
 const EXCLUDED_DIRS = new Set(['Library', 'Temp', 'obj', '.git']);
+/** Files open at one time. More gave no gain on 20,000 files and can hit the open-file limit. */
+const READ_LIMIT = 32;
 const GUID_LINE = /^guid:\s*([0-9a-fA-F]+)/m;
 
 /**
@@ -37,7 +39,14 @@ const GUID_LINE = /^guid:\s*([0-9a-fA-F]+)/m;
  */
 export async function buildGuidIndex(projectRoot: string): Promise<GuidIndex> {
   const map = new Map<string, string>();
-  await scan(projectRoot, map);
+  const paths: string[] = [];
+  await collectMetaPaths(projectRoot, paths);
+  const guids = await readGuids(paths);
+  // Two assets can share a GUID after a folder is copied. The last one in directory order wins.
+  paths.forEach((path, index) => {
+    const guid = guids[index] ?? null;
+    if (guid !== null) map.set(guid, path.slice(0, -'.meta'.length));
+  });
   return {
     get(guid: string): string | null {
       return map.get(guid) ?? null;
@@ -48,20 +57,31 @@ export async function buildGuidIndex(projectRoot: string): Promise<GuidIndex> {
   };
 }
 
-async function scan(dir: string, map: Map<string, string>): Promise<void> {
+/** Appends every `.meta` path under `dir`, in directory order. */
+async function collectMetaPaths(dir: string, out: string[]): Promise<void> {
   const entries = await readdir(dir, { withFileTypes: true });
   for (const entry of entries) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (EXCLUDED_DIRS.has(entry.name)) continue;
-      await scan(path, map);
-      continue;
+      if (!EXCLUDED_DIRS.has(entry.name)) await collectMetaPaths(path, out);
+    } else if (entry.name.endsWith('.meta')) {
+      out.push(path);
     }
-    if (!entry.name.endsWith('.meta')) continue;
-    const guid = await readGuid(path);
-    if (guid === null) continue;
-    map.set(guid, path.slice(0, -'.meta'.length));
   }
+}
+
+/** Ensures: `guids[i]` belongs to `paths[i]`, whatever order the reads finish in. */
+async function readGuids(paths: readonly string[]): Promise<Array<string | null>> {
+  const guids = new Array<string | null>(paths.length).fill(null);
+  let next = 0;
+  const reader = async (): Promise<void> => {
+    while (next < paths.length) {
+      const index = next++;
+      guids[index] = await readGuid(paths[index]!);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(READ_LIMIT, paths.length) }, reader));
+  return guids;
 }
 
 async function readGuid(metaPath: string): Promise<string | null> {
