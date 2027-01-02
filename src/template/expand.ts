@@ -115,6 +115,8 @@ interface ExpansionContext {
   readonly resolver: TemplateResolver | undefined;
   readonly warnings: Warning[];
   readonly cache: Map<string, LoadedTemplate | null>;
+  /** Loaded files by the id from the host, so that another spelling does not load one again. */
+  readonly recordsById: Map<string, LoadedTemplate>;
   readonly sheetOffsets: WeakMap<UxmlDocument, readonly number[]>;
   readonly reportedWarnings: WeakSet<UxmlDocument>;
   readonly sheets: StyleSheet[];
@@ -419,6 +421,7 @@ function makeContext(document: UxmlDocument, resolver: TemplateResolver | undefi
     resolver,
     warnings: [],
     cache: new Map(),
+    recordsById: new Map(),
     sheetOffsets: new WeakMap(),
     reportedWarnings: new WeakSet(),
     sourceOffsets: new WeakMap([[document, 0]]),
@@ -469,6 +472,12 @@ function loadTemplate(
     return null;
   }
 
+  const known = loaded.identified ? context.recordsById.get(loaded.id) : undefined;
+  if (known !== undefined) {
+    context.cache.set(key, known);
+    return known;
+  }
+
   // Insert a sentinel before parsing nested declarations. The cache entry is
   // replaced after parse; recursive references are caught by `stack`, while a
   // resolver that returns the same text still only performs one I/O call.
@@ -494,6 +503,7 @@ function loadTemplate(
     pathOnly: pathOnlyDeclarations(parsed),
   };
   context.cache.set(key, record);
+  if (loaded.identified) context.recordsById.set(loaded.id, record);
   return record;
 }
 

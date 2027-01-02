@@ -132,6 +132,45 @@ describe('resolveImport: { text, id } for stylesheets', () => {
     expect(document.sheets.map((sheet) => sheet.source)).toContain('.b {}');
   });
 
+  // Two <Style> sheets, and the first one is in a cycle. The second imports the first in several spellings.
+  it.each(['/A.uss', './A.uss', 'A.uss'])('shares a <Style src> file with an import from another sheet as %s', (again) => {
+    const files: Record<string, string> = {
+      'A.uss': '@import "B.uss"; .t { width: 11px; }',
+      'B.uss': '@import "A.uss";',
+      'C.uss': `@import "M.uss"; @import "${again}";`,
+      'M.uss': '.t { width: 22px; }',
+    };
+    const resolveImport = (url: string): ResolvedImport => {
+      const id = url.replace(/^\.?\//, '');
+      return { text: files[id]!, id };
+    };
+    const t = (name: string): string => `<ui:VisualElement name="${name}" class="t" />`;
+    const both = parse(uxml(`<Style src="A.uss" /><Style src="C.uss" />${t('one')}`), undefined, { resolveImport });
+    expect(both.sheets.map((sheet) => sheet.origin)).toEqual(['A.uss', 'C.uss', 'B.uss', 'M.uss']);
+    expect(both.warnings).toEqual([]);
+    expect(width(both, 'one')).toBe('22px');
+
+    // In its own scope, C still applies A after M.
+    const apart = parse(
+      uxml(
+        `<ui:VisualElement><Style src="A.uss" />${t('one')}</ui:VisualElement>` +
+          `<ui:VisualElement><Style src="C.uss" />${t('two')}</ui:VisualElement>`,
+      ),
+      undefined,
+      { resolveImport },
+    );
+    expect(apart.sheets).toHaveLength(4);
+    expect([width(apart, 'one'), width(apart, 'two')]).toEqual(['11px', '11px']);
+  });
+
+  it('keeps one sheet for each <Style src>, as for a string result', () => {
+    const files: Record<string, string> = { 'x.uss': '.t { width: 1px; }', 'y.uss': '.t { width: 2px; }' };
+    const source = uxml('<Style src="x.uss" /><Style src="y.uss" /><Style src="x.uss" /><ui:VisualElement name="t" class="t" />');
+    const byId = parse(source, undefined, { resolveImport: (url) => ({ text: files[url]!, id: url }) });
+    const byUrl = parse(source, undefined, { resolveImport: (url) => files[url]! });
+    expect([width(byId, 't'), width(byUrl, 't')]).toEqual(['1px', '1px']);
+  });
+
   // The spelling of an import must not change the result. Which of two imports of one file wins
   // in Unity is unmeasured (docs/backlog.md); this pins only that both spellings agree.
   it.each(['x.uss', './x.uss', '../ui/x.uss'])('loads a file once when it is imported again as %s', (again) => {
@@ -259,6 +298,23 @@ describe('resolveImport: { text, id } for templates', () => {
     expect(warnings.map((warning) => warning.kind)).toEqual(['template-cycle']);
     expect(warnings[0]!.message).toContain('Outer@ui/Outer.uxml -> Inner@sub/Inner.uxml -> Again@../Outer.uxml');
     expect(JSON.stringify(document.root).match(/"value":"outer"/g)).toHaveLength(1);
+  });
+
+  it('loads a template once, and warns once, when two spellings lead to it', () => {
+    const { resolveImport } = host({ 'ui/T.uxml': uxml('<Style src="T.uss" /><Style src="Gone.uss" />'), 'ui/T.uss': '.t {}' });
+    const { document, warnings } = expandTemplates(
+      parse(
+        uxml(
+          '<ui:Template name="A" src="ui/T.uxml" /><ui:Template name="B" src="./ui/T.uxml" />' +
+            '<ui:Instance template="A" /><ui:Instance template="B" />',
+        ),
+        undefined,
+        { resolveImport },
+      ),
+    );
+    expect(document.root.children.map((child) => child.name.local)).toEqual(['TemplateContainer', 'TemplateContainer']);
+    expect(document.sheets).toHaveLength(1);
+    expect(warnings.map((warning) => warning.kind)).toEqual(['import-unresolved']);
   });
 
   it('reports the `from` that the host received', () => {

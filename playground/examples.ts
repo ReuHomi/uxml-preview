@@ -32,18 +32,27 @@ export interface Example {
   panel?: { width: number; height: number };
 }
 
+/**
+ * Purpose: the playground's `resolveImport`, and the example of one for other hosts.
+ * Ensures: a reference is relative to the file that contains it, and the id is the normalized file
+ *          key. `/…` and `project://database/…` start at the root. A missing file is null: a file of
+ *          the same name in another folder is never a substitute.
+ */
 export function resolveExampleImport(
   files: Readonly<Record<string, string>>,
   url: string,
   from: string | null,
 ): ResolvedImport | null {
-  if (from !== null && from.includes('/')) {
-    const id = `${from.slice(0, from.lastIndexOf('/') + 1)}${url}`;
-    const relative = files[id];
-    if (relative !== undefined) return { text: relative, id };
+  const rooted = /^(?:project:\/\/database)?\/([^?#]*)/.exec(url)?.[1];
+  const folder = from === null ? '' : from.slice(0, from.lastIndexOf('/') + 1);
+  const parts: string[] = [];
+  for (const part of (rooted ?? folder + url).split('/')) {
+    if (part === '..') {
+      if (parts.pop() === undefined) return null;
+    } else if (part !== '.') parts.push(part);
   }
-  const text = files[url];
-  return text === undefined ? null : { text, id: url };
+  const id = parts.join('/');
+  return Object.hasOwn(files, id) ? { text: files[id]!, id } : null;
 }
 
 /**

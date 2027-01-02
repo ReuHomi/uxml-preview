@@ -388,7 +388,7 @@ On 2026-12-14 we ran these tests again on `main` (`1186dee`) and confirmed that 
 - **Two imports of one file in one scope (unmeasured, 2027-01-02, #24)**: `@import "x.uss"; @import "mid.uss"; @import "x.uss";`, where
   `x.uss` and `mid.uss` set the same property. The preview applies `x.uss` at the first import only, so `mid.uss` wins. With file ids, another
   spelling (`./x.uss`) gives the same result. Without ids, another spelling is a second sheet and `x.uss` wins. Next step: dump both
-  spellings on 6000.7.0f1, and the case where two sheets in one scope import the file. Measure it together with #46 and #47.
+  spellings on 6000.7.0f1, and two more cases: two sheets in one scope import the file, and a `<Style>` names the file that another sheet imports. Measure it together with #46 and #47.
 
 ### Unity LTS support periods and the regression table
 

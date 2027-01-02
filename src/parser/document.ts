@@ -122,27 +122,24 @@ export function parse(uxml: string, uss?: string, options?: ParseOptions): UxmlD
     // Imports are followed breadth-first. Repeating the same resolution request
     // is a cycle; the same relative spelling from a different parent is not.
     const seenImports = new Map<string, number | null>();
-    // One file is one sheet when the host gives ids, in any spelling. Without an id, two URLs
-    // are two sheets. The order this gives equals the order of one URL imported twice; what
-    // Unity does with two imports of one file is unmeasured (docs/backlog.md).
-    const importedIds = new Map<string, number>();
-    // `root` is the `<Style>` sheet whose imports led here: a cycle back to it is not loaded again.
-    interface SheetRoot { id: string | null; sheet: number }
-    const queue: Array<{ text: string; origin: string | null; sheet: number; root: SheetRoot }> = [];
+    // An import of a file that already has a sheet uses that sheet, in any spelling, when the host
+    // gives ids. Without an id, two URLs are two sheets. The order this gives equals the order of
+    // one URL imported twice; what Unity does with one file named twice is unmeasured
+    // (docs/backlog.md). Each `<Style>` keeps its own sheet, as it does without ids.
+    const sheetsById = new Map<string, number>();
+    const queue: Array<{ text: string; origin: string | null; sheet: number }> = [];
     let nextSheet = 0;
     let identifiedImports = 0;
     let limitReported = false;
     for (const reference of referenced) {
       const sheet = nextSheet++;
-      queue.push({
-        text: reference.text, origin: reference.origin, sheet,
-        root: { id: reference.identified ? reference.origin : null, sheet },
-      });
+      queue.push({ text: reference.text, origin: reference.origin, sheet });
+      if (reference.identified && !sheetsById.has(reference.origin)) sheetsById.set(reference.origin, sheet);
       styleRoots.push({ sheet, scope: reference.scope });
     }
     if (uss !== undefined) {
       const sheet = nextSheet++;
-      queue.push({ text: uss, origin: null, sheet, root: { id: null, sheet } });
+      queue.push({ text: uss, origin: null, sheet });
       styleRoots.push({ sheet, scope: tree.root.id });
     }
 
@@ -196,17 +193,16 @@ export function parse(uxml: string, uss?: string, options?: ParseOptions): UxmlD
           });
           continue;
         }
-        const known = !loaded.identified ? undefined
-          : loaded.id === next.root.id ? next.root.sheet : importedIds.get(loaded.id);
+        const known = loaded.identified ? sheetsById.get(loaded.id) : undefined;
         const sheet = known ?? nextSheet++;
         seenImports.set(importKey, sheet);
         item.resolvedSheet = sheet;
         if (known !== undefined) continue;
         if (loaded.identified) {
           identifiedImports++;
-          importedIds.set(loaded.id, sheet);
+          sheetsById.set(loaded.id, sheet);
         }
-        queue.push({ text: loaded.text, origin: loaded.id, sheet, root: next.root });
+        queue.push({ text: loaded.text, origin: loaded.id, sheet });
       }
     }
   }
