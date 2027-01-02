@@ -131,7 +131,7 @@ property exists, inherits, and when it was introduced comes only from the regist
 | `-unity-background-scale-mode` | A | **default verified** | `stretch-to-fill`→`100% 100%`, `scale-and-crop`→`cover`, `scale-to-fit`→`contain`. The default was confirmed by eye ([visual check](visual-check.md)). The other two values are not in the representative screen and are **unconfirmed individually** |
 | translate / scale / rotate | A | written | |
 | background-image | A | written | passes the `url()`/`resource()` form to the resolver. `resource()` is a Resources lookup and editor built-ins cannot be resolved by a disk-only host; draws a placeholder on failure. Unity measurement: [Accuracy](accuracy.en.md) |
-| `var()` custom properties | A | written | covered by cascade tests, not compared with Unity |
+| `var()` custom properties | A | verified | fallbacks (`rgb()`, `rgba()`, `linear-gradient()`, nested `var()`), and `var()` in `gap`, `margin`, `padding`, `border-width`, `border-color`, `border-radius` and `flex` (6000.7.0f1 dumps) |
 | `-unity-slice-*` | A | not implemented | warned `not-rendered` |
 | `-unity-background-image-tint-color` | A | not implemented | no CSS counterpart; warned `not-rendered` |
 | `-unity-text-outline-*`, `text-shadow` | B | not implemented | warned `not-rendered`. Both change pixels only, not the box (measured) |
@@ -234,13 +234,14 @@ so on. Those that change a box in Unity carry `affectsLayout: true` on the warni
 ## Values Unity cannot apply
 
 Put into Unity 6000.0.40f1 and 6000.3.25f1 directly in 0.6.0 (value probes, measured). The
-preview draws what the author meant and warns.
+preview draws what the author meant and warns. A row that names 6.7 was measured on 6000.7.0f1.
 
 | Value | In Unity | Warning |
 |---|---|---|
 | an `hsl()` colour | 6.3: that element and **every element after it** lose their style. 6000.0: drawn black | `invalid-value`, `unityEffect: unstyled-from-here` |
 | `cubic-bezier()` | on both versions, styling stops from that element on | `invalid-value`, `unityEffect: unstyled-from-here` |
 | `filter` | not a property in 6000.0, so styling stops from that element on; fine in 6.3 | `not-rendered`, `unityEffect` (6000.0) |
+| `var(--x, )` in a USS file | 6.7: an import error (`Empty function argument`), and **no rule of that file** applies | `invalid-value`, `unityEffect: sheet-not-imported` |
 | one bad unit in an inline `style` | every inline style in that file is dropped | `unityEffect: file-inline-dropped` |
 | `opacity: 50%` | read as 50, fully opaque | `invalid-value` |
 | `inherit` | read as transparent | `invalid-value` |

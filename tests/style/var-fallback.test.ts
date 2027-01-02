@@ -3,7 +3,7 @@
  *
  * Only the boundary of one var() is tested here. Its closing parenthesis is the one that matches
  * its opening one; that is syntax, and no Unity dump is needed for it. Which fallbacks Unity 6.7
- * accepts, and what an empty fallback does, is unmeasured and stays open in issue #47.
+ * accepts is measured in tests/layout/unity/v0100.test.ts.
  */
 import { describe, expect, it } from 'vitest';
 

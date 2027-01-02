@@ -126,7 +126,7 @@ UXML은 `project://database/Packages/...`로 해석된다(Unity 6000.0.40f1 측�
 | `-unity-background-scale-mode` | A | **기본값 검증됨** | `stretch-to-fill`→`100% 100%`, `scale-and-crop`→`cover`, `scale-to-fit`→`contain`. 기본값은 육안 대조로 확인([육안 대조](visual-check.md)). 나머지 두 값은 대표 화면에 없어 **개별 미확인** |
 | translate / scale / rotate | A | 코드 작성 | |
 | background-image | A | 코드 작성 | `url()`/`resource()` 형식을 리졸버에 구분해 전달. `resource()`는 Resources 검색이며 에디터 내장 리소스는 디스크 호스트가 풀 수 없다; 실패 시 플레이스홀더. Unity 측정은 [정확도](accuracy.md) |
-| `var()` 커스텀 속성 | A | 코드 작성 | 캐스케이드 테스트로 확인, Unity 대조는 안 함 |
+| `var()` 커스텀 속성 | A | 검증됨 | 대체값(`rgb()`·`rgba()`·`linear-gradient()`·중첩 `var()`)과 `gap`·`margin`·`padding`·`border-width`·`border-color`·`border-radius`·`flex` 안의 `var()`(6000.7.0f1 덤프) |
 | `-unity-slice-*` | A | 미구현 | 경고 `not-rendered` |
 | `-unity-background-image-tint-color` | A | 미구현 | CSS 대응이 없어 경고 `not-rendered` |
 | `-unity-text-outline-*`, `text-shadow` | B | 미구현 | 경고 `not-rendered`. 둘 다 그림만 바꾸고 상자는 바꾸지 않는다(측정) |
@@ -212,13 +212,14 @@ USS 속성이지만 이 미리보기가 그리지 않는 것(경고 `not-rendere
 ## Unity가 적용하지 못하는 값
 
 0.6.0에서 Unity 6000.0.40f1·6000.3.25f1에 직접 넣어 본 값들이다(값 프로브, 측정). 미리보기는
-작성자가 뜻한 대로 그리고 경고로 알린다.
+작성자가 뜻한 대로 그리고 경고로 알린다. 6.7이라고 적은 행은 6000.7.0f1에서 쟀다.
 
 | 값 | Unity에서 | 경고 |
 |---|---|---|
 | `hsl()` 색 | 6.3: 그 요소와 **그 뒤의 모든 요소**가 스타일을 잃는다. 6000.0: 검정으로 그린다 | `invalid-value`, `unityEffect: unstyled-from-here` |
 | `cubic-bezier()` | 두 버전 모두 그 요소부터 뒤가 스타일을 잃는다 | `invalid-value`, `unityEffect: unstyled-from-here` |
 | `filter` | 6000.0에는 없는 속성이라 그 요소부터 뒤가 스타일을 잃는다. 6.3에서는 정상 | `not-rendered`, `unityEffect`(6000.0) |
+| USS 파일의 `var(--x, )` | 6.7: 가져오기 오류(`Empty function argument`)가 나고 **그 파일의 규칙이 하나도** 적용되지 않는다 | `invalid-value`, `unityEffect: sheet-not-imported` |
 | 인라인 `style`의 단위 오류 하나 | 그 파일의 인라인 스타일 전부를 버린다 | `unityEffect: file-inline-dropped` |
 | `opacity: 50%` | 50으로 읽어 불투명 | `invalid-value` |
 | `inherit` | 투명으로 읽는다 | `invalid-value` |

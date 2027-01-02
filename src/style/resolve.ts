@@ -34,7 +34,7 @@ import { DEFAULT_THEME, RUNTIME_TEXT_VERSION, THEME_SHEETS, THEME_UNITY_VERSIONS
 import { parseUss } from '../parser/uss';
 import { attributeValueStart, parseDeclarationList } from '../parser/uss';
 import { expandForCascade, expandShorthand, isInherited } from './properties';
-import { isUssState, propertyWarning, USS_STATES } from './registry';
+import { emptyFallbackWarning, isUssState, propertyWarning, USS_STATES } from './registry';
 import {
   buildParentMap,
   matchesSelector,
@@ -545,7 +545,7 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
       });
     }
     for (const decl of flat.rule.declarations) {
-      const found = propertyWarning(decl.property, decl.value);
+      const found = emptyFallbackWarning(decl.property, decl.value) ?? propertyWarning(decl.property, decl.value);
       if (found === null) continue;
       const warning: Warning = {
         kind: 'unsupported-property',
