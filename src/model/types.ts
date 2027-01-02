@@ -1,4 +1,4 @@
-import type { UssVersion } from '../style/registry';
+import type { UnityRelease } from '../unity-version';
 
 /**
  * uxml-preview — in-memory document model.
@@ -326,7 +326,7 @@ export type WarningSubject =
       applied?: 'paint';
       /** On a `font-fallback` warning: the script the editor default font (Inter) has no glyphs for. */
       missingGlyphs?: 'hangul' | 'han' | 'kana';
-      unityEffect?: { kind: 'unstyled-from-here' | 'file-inline-dropped'; versions: readonly UssVersion[] };
+      unityEffect?: { kind: 'unstyled-from-here' | 'file-inline-dropped'; versions: readonly UnityRelease[] };
     }
   | {
       kind: 'selector';

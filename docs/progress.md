@@ -6,10 +6,7 @@
 
 ## 현재 위치
 
-**2027-01-02 · 놀이터 전면 개편 · 문서 0.9.0 최신화 (브랜치 `feat/playground-and-docs-090`, PR 대기, 머지·배포 안 함).**
-- 놀이터(`playground/`): Unity 6.7 플래그십(지원 컨트롤 15종·white-only SVG·`gap`·`linear-gradient`·`box-shadow`)과 템플릿 슬롯 카드 쇼케이스를 `EXAMPLES[0]`·`[1]`로 추가하고, Theme 토글(`runtime`/`editor`), 의사 상태 칩, 멀티파일 탭(`+ File`), 실시간 `round-trip: exact` 배지, Yoga 박스 오버레이 인스펙터(`explainProperty` 재사용), 경고 3분류(`describeWarning` 재사용), `state.ts` URL 코덱(`theme`/`states` 호환)을 구성했다. `tests/playground/overhaul-090.test.ts`와 변이 검사 3건 통과(승인된 고정 목록 제약 2줄만 갱신).
-- 문서: `docs/README.md` 색인 신설, `docs/architecture.md` 0.9.0 파이프라인·3 진입점·28파일 반영, `docs/supported.md`·`supported.en.md`·`docs/uss-reference.md`의 낡은 6.3–6.7/SVG 기술 정정, `CONTRIBUTING.md`·`README*.md` 4개에 `dsh-uxml-preview` 및 전체 URL 문서 링크 추가(새 분수·상대 링크 0건).
-- 생태계 후속 이슈 등록(`#45`–`#51`, `#24` 코멘트, `dsh-uxml-preview#15`–`#16`, `agy-uxml-preview` 비공개 저장소 및 PR `#4`).
+**2026-12-24 · maintenance, no release** — The source was split by responsibility and the attribute, control and release facts have one place each. The public API, the output and the warnings did not change. The reference version stays Unity 6000.7.0f1. `src/unity-version.ts` lists the steps that add a Unity release.
 
 **2026-12-12 · 0.9.0 T** — 6000.7.0f1 런타임의 기본 생성기를 Advanced로 변경했다. 기본 글꼴 높이와 공백 처리, TextCore 1.2.0 판독을 실측으로 확인했다. 런타임 좌표 일치는 1,056개에서 1,121개로 늘었다(전체 1,148개, 오차 0.5px 이내). 6.3 회귀값은 별도로 1,122/1,148이다. 혼합 문자와 여러 줄에서 남은 높이 오차 및 재현 절차는 tests/layout/unity/6000.7.0f1/README.md에 기록했다.
 
@@ -45,6 +42,8 @@
 정확도 세트는 서로 다른 질문을 답하므로 합산하지 않는다. `docs/accuracy.md`.
 
 ## 다음 할 일
+
+(2026-12-24) Unity 7: when a final 7000.0 build is out, follow the steps in `src/unity-version.ts`. Read the property table again first; do not copy the 6.7 values as measured.
 
 (2026-11-18) 0.8.0: PR 리뷰·머지(머지 커밋으로, #21이 머지로 기록되게) → CHANGELOG 날짜 → 배포(사람). 그 전에 Noto Sans JP/SC 글꼴로 `pnpm test:text` 전체를 한 번 돌린다(이번에는 run·paint·measure-real을 못 돌림). states 키 두 경우와 Inter v3.19 동봉은 사람 결정(`docs/backlog.md`).
 
@@ -252,8 +251,18 @@
 | 2026-11-18 | PR #21의 리더를 계약에 맞추되 PR의 테스트 7개는 입력을 그대로 두고 기대값만 계약으로 | 지시. 4개 기대값이 바뀜(C5 셋, C8 하나), "Unity가 지수 표기를 쓴다" 주장은 측정 픽스처에 없어 제목에서 뺐다. PR 커밋 메시지·본문의 주장은 히스토리라 남는다 |
 | 2026-11-18 | T6을 "TextField 끝 공백은 두 생성기 모두 센다"로 정정, 미리보기 동작은 그대로 고정 | 덤프의 상자(49·43)가 근거. 이전 기록의 "Standard는 버린다"는 `measured`(MeasureTextSize) 값이었다 |
 | 2026-11-18 | states 키 두 경우(모르는 `activeStates` 이름, `{`가 든 키)는 코어를 바꾸지 않음 | 둘 다 Unity에 대응이 없어 덤프·측정 규칙이 없다. backlog에 기록, 사람 결정 |
+| 2026-12-24 | Do not add a `7000.0` column to the property table yet | Unity 7.0 is a beta, and nothing was measured in it. Its published property table has the same names and the same inherited properties as 6.7, but a table that was read is not a measurement. An empty extension point costs nothing; a copied column would look like evidence |
+| 2026-12-24 | Keep "Unity 6.7" as text in messages that report a fact | Such a message names the version where the fact was measured or read. If it followed the reference version, it would claim a measurement that nobody made as soon as the reference moves |
 
 ## 세션 로그
+
+### 2026-12-24 (maintenance: structure and Unity 7 preparation)
+- `src/model/attributes.ts` reads attributes. `src/controls/registry.ts` answers questions about control kinds that were string comparisons in several files. `src/unity-version.ts` holds the list of releases; the tables in `src/style/registry.ts` do not compile until a new release has its values.
+- `src/index.ts` only exports. Parsing, serializing and rendering of a document moved to `parser/document.ts`, `serializer/document.ts` and `render/render.ts`. The same 66 names are exported.
+- `src/layout/yoga.ts` and `src/render/paint.ts` were split: style conversion, control passes, text notices, wrap margins and text drawing are separate modules.
+- Checks: `pnpm typecheck`, `pnpm test` (2037 passed, 1 skipped) and `pnpm build` pass. 1,300 renders before and after gave the same HTML, boxes and warnings. 872 renders in Chromium gave the same HTML and the same element positions. `tests/structure/unity-version.test.ts` is new; three mutations made it fail.
+- Not run: `pnpm test:text`, because it needs the measurement fonts.
+- `display: grid` still falls back to flex. `src/layout/style-to-yoga.ts` is the place to extend.
 
 ### 2026-11-18 밤 (0.8.0 — measure-real 잉크만)
 
@@ -1042,3 +1051,25 @@ Use the existing two-argument asset callback for Image sources. A host can retur
 ### S2 · Unity 6000.7.0f1 verification
 
 Unity Hub opened the isolated measurement project. On a real runtime panel, 12 Image boxes matched all 48 coordinates. The new test exposed one incorrect warning for an Image with a child. Only leaves now need intrinsic dimensions. Type check, build, 1,715 tests and 15 Chrome pixel checks passed. One test was skipped. See docs/static-svg.md for the input and scope.
+
+## 2026-12-13 — 0.9.0 릴리스
+
+- 범위: Unity 6.7(6000.7.0f1)을 기준 버전으로 바꿨다. 6.7 속성 25개를 등록하고 `gap`·`linear-gradient()`·`radial-gradient()`·`box-shadow`·정수 `z-index`를 그린다. 정적 SVG 준비(`uxml-preview/svg`)와 Image 배치를 넣고, 템플릿 slot·content-container를 6.7 덤프대로 배치한다. 6.3 값은 별도 회귀 표로 남기고 합산하지 않는다. 항목별 내용은 CHANGELOG 0.9.0.
+- 공개 수치: README 첫 줄은 6000.7.0f1 런타임 패널 1,121/1,148(0.5px 이내). 6.3 회귀와 에디터 수치는 별도 행이다.
+- (배포) PR #36·#37 머지 뒤 사용자 승인으로 배포했다. PC에서 prepublishOnly(self-reference·typecheck·테스트 2,032 통과·1 건너뜀·build·consumer types)가 통과했다. 사용자가 웹 인증으로 `npm publish --auth-type=web`을 실행했다(대화형 창이 필요하다). npm `0.9.0`이 `latest`(2026-12-13T14:38:57Z, 39파일, 123.5 kB). 레지스트리에 새 버전이 보이기까지 약 3분 걸렸다. 클라우드 세션은 태그 푸시와 릴리스 생성 권한이 없어 PC에서 태그 `v0.9.0`과 GitHub 릴리스를 만들었다.
+- 소비자: vscode-uxml-preview 0.6.0이 `^0.9.0`으로 올라가 Open VSX(18:54Z)와 Marketplace(19:01Z)에 게시됐다. uxml-author의 번들 재생성은 그 저장소에서 진행한다.
+- 히스토리 재작성(2026-12-13): 커밋 메시지와 테스트 주석에서 개인 정보를 지우려고 모든 브랜치와 태그를 다시 썼다. `v0.9.0`은 이제 `dad07aa`을 가리킨다. npm 패키지의 `gitHead`는 재작성 전 해시 `ae17ab3`으로 남는다. 두 커밋의 차이는 테스트 주석 두 줄이고, npm 패키지에는 테스트가 들어가지 않으므로 배포된 내용은 같다.
+- 남은 것: 6.3 회귀 표를 언제까지 둘지는 사용자 결정 대기다.
+
+## 2026-12-24 — One rule file and a contributor guide
+
+- Owner decision: keep the rules in `AGENTS.md` only, and drop the division of roles between agents. Give outside contributors a guide to the code quality and the direction of the project.
+- `CLAUDE.md` holds one line, `@AGENTS.md`. Claude Code 2.1.358 did not load `AGENTS.md` at the start when it ran in a parent folder with the repository added. With this line it did.
+- The numbers of the absolute rules and the verification rules did not change, because code and pinned tests cite them (`CLAUDE.md rule 6`).
+- Long explanations moved to `docs/verification.md`, `docs/code-conventions.md` and section 15 of `docs/uss-reference.md`. `CONTRIBUTING.md` now states the direction and the quality bar, and there is a pull request template.
+- Owner decision (same day): documents and records that workers read are in English. New entries in this log are in English. Older entries stay as they are.
+- Translated `docs/uss-reference.md`, `docs/architecture.md` and `docs/backlog.md` into English. Section numbers, code spans and measured values were compared with the Korean originals. No statement was updated, except one pointer in the backlog table that named the wrong section (scroll bars: "Candidates for the next version (0.8)", item 1).
+
+## 2026-12-28 — Sponsor button
+
+- Owner decision: show the GitHub Sponsor button in the three repositories. Added `.github/FUNDING.yml` with `github: ReuHomi`. The README files have no sponsor text.

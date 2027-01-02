@@ -7,7 +7,10 @@
  * their own `measureText`.
  */
 
-import type { MeasureText } from '../layout/yoga';
+import type { MeasureText } from '../layout/types';
+
+/** `-unity-text-generator`: which of Unity's two text engines measures and draws a text. */
+export type TextGenerator = 'standard' | 'advanced';
 
 export interface FaceInfo {
   pointSize: number;
@@ -46,7 +49,7 @@ export function lineAdvance(face: FaceInfo): number {
 export function textHeight(
   lines: number, fontSize: number, face: FaceInfo,
   paragraphBreaks = 0, paragraphSpacing = 0,
-  generator: 'standard' | 'advanced' = 'advanced',
+  generator: TextGenerator = 'advanced',
 ): number {
   const standard = generator === 'standard';
   const height = fontSize * (face.ascentLine - face.descentLine) / face.pointSize

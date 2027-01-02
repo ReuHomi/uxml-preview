@@ -1,130 +1,172 @@
 # Architecture
 
-> **0.9.0 기준 (2027-01-02 갱신).** 공개 API 계약의 정본은 [API](api.md) (`dist/*.d.ts`)다.
+> **Last updated 2026-08-15 (0.5.0).** The data flow and the module boundaries still hold. This document does not cover what came later:
+> `resolveFont` and FaceInfo text height (0.6.0), the template expansion module, and the `uxml-preview/svg` entry (0.9.0). For the
+> public API, [API](api.en.md) is current.
 
-## 패키지 진입점 (`package.json` `exports`)
-
-세 진입점을 분리해 메인 렌더러를 브라우저 안전하게 유지하고 선택 의존성이 번들을 부풀리지 않게 한다.
-
-| 진입점 | 파일 | 의존성 / 환경 | 역할 |
-|---|---|---|---|
-| `uxml-preview` | `src/index.ts` | `yoga-layout/load` (WASM), DOM은 `render`에만 필요 | 파싱·직렬화·템플릿 전개·스타일 해석·레이아웃·페인팅·경고 |
-| `uxml-preview/svg` | `src/svg.ts` | `saxes` (순수 JS, 파일/DOM 불필요) | 정적 SVG 부분집합 검사, `data:` URL 생성, `whiteOnly` 판정 (`prepareSvg`) |
-| `uxml-preview/unity-project` | `src/unity-project/index.ts` | `node:fs/promises`, `node:path` (**Node 전용**) | `.meta` 기반 `buildGuidIndex`, TextCore `.asset`용 `readFontAsset` |
-
-> 참고: `src/unity-project/font-asset.ts`의 `readFontAssetText`와 `KNOWN_FONT_ASSET_FORMATS`는 Node 의존성이 없는 순수 함수지만, 0.9.0 현재 공개 `exports`에는 Node 전용 `./unity-project`만 노출된다(브라우저 안전 재노출은 이슈 #48에서 추적).
-
-## 데이터 흐름
-
-### 1. 파싱·직렬화 (순수, DOM 없음)
-
-`parse(uxml, uss?, { resolveImport })` → `UxmlDocument` → `serialize(doc)`
-
-- 자체 스캐너(`src/parser/uxml.ts`, `src/parser/uss.ts`)를 사용한다. `DOMParser`는 소스 오프셋을 주지 않아 스팬 기반 왕복 보존이 성립하지 않는다.
-- 노드마다 `openTag` / `inner` / `closeTag` 스팬을 나눠 기록해, 손대지 않은 입력은 `serialize(parse(x)) === x`로 바이트 단위 보존한다.
-- `<Style src="…">`와 USS `@import`는 `resolveImport(url, from)` 훅으로만 읽는다. 상대 import는 `(url, from)` 쌍으로, 루트 고정 URL(`project://…`, `/…`)은 URL만으로 중복 제거한다.
-- `<ui:Template src="…">` 선행 수집이 필요한 호스트는 `collectDependencies(source)`로 의존 URL 목록을 얻는다.
-
-### 2. `render(doc, container, options)` — 7단계 파이프라인
+## Data flow
 
 ```
-UxmlDocument (원본 AST, 불변)
-   │
-   ▼  ① expandTemplates(doc)           src/template/expand.ts
-   │     원본과 분리된 파생 트리에 <ui:Instance>, 슬롯(slot / slot-name),
-   │     content-container, AttributeOverrides, 스코프 <Style src> 전개
-   ▼  ② resolveNamespaces(...)         src/controls/namespace.ts
-   │     UXML 네임스페이스/컨트롤 이름 정규화
-   ▼  ③ resolveStyles(renderDoc, ...)  src/style/resolve.ts
-   │     셀렉터 매칭·우선순위·상속·shorthand 전개·테마 기본값·의사 상태
-   ▼  ④ resolveFonts(...)              src/render/fonts.ts
-   │     -unity-font-definition → resolveFont() 훅, FaceInfo 매핑
-   ▼  ⑤ resolveImages(...)             src/render/images.ts
-   │     Image source / --unity-image → resolveAsset() 훅, SvgResult 처리
-   ▼  ⑥ layoutDocument(...)            src/layout/yoga.ts
-   │     Yoga WASM으로 좌표·컨트롤 파트·gap·aspect-ratio·텍스트 크기 계산
-   ▼  ⑦ paint(...)                     src/render/paint.ts
-         중첩 DOM 생성, CSS 매핑(gradient/box-shadow/z-index/tint), 경고 병합
+         UXML text         USS text
+             │                 │
+             ▼                 ▼
+      ┌──────────────────────────────┐
+      │  L1. Scanner (our own)       │
+      │  records source positions    │
+      └──────────────────────────────┘
+                    │
+                    ▼
+      ┌──────────────────────────────┐
+      │  [ Data model ]              │  ← every edit is applied here
+      │  VisualElementNode tree      │
+      │  + StyleValue (value+origin) │
+      │  + list of USS rules         │
+      │  + original formatting       │
+      └──────────────────────────────┘
+             │                 │
+             ▼                 ▼
+   ┌──────────────┐   ┌──────────────────┐
+   │ L2 style     │   │  Serializer      │
+   │    resolver  │   │  → .uxml / .uss  │
+   └──────────────┘   └──────────────────┘
+             │
+             ▼
+   ┌──────────────────────────┐
+   │ L3 Yoga layout (WASM)    │
+   │   coordinates            │
+   └──────────────────────────┘
+             │
+             ▼
+   ┌──────────────────────────┐
+   │ L4 DOM painting          │
+   │   position:absolute div  │
+   └──────────────────────────┘
+             │
+             ▼
+           screen
 ```
 
-- `render()`는 동기 호출이다. 호스트가 사전에 `await loadLayoutEngine()`을 한 번 호출한다.
-- 반환값 `RenderResult`는 `theme`, `warnings`(18종 `WarningKind`, `oncePerDeclaration` 병합), `elements`, `boxes`, `document`(전개된 파생 트리), `styles`, `partStyles`, `dispose()`를 제공한다.
-- `paint()`는 `try/catch`로 감싸 예외 시 이미 할당된 Yoga 트리를 즉시 `dispose()`한다.
+## Main design decisions
 
-## 핵심 설계 결정과 불변식
+### 1. Yoga does the layout
 
-### 1. 레이아웃은 Yoga에 위임 + 명시적 소유권
+Unity UI Toolkit uses Yoga, which implements a subset of Flexbox, as its layout engine.
+A custom implementation would collect small differences and end up wrong.
 
-- `yoga-layout` 기본 엔트리는 top-level await을 쓰므로 항상 `yoga-layout/load`를 경유한다.
-- Yoga 기본값은 USS와 부분적으로만 일치한다(`flex-shrink`는 Yoga 0 / USS 1). 지원 속성은 전부 명시적으로 설정하고, enum은 숫자로 적지 않는다.
-- Yoga 노드는 자동 GC되지 않는다. 호출자가 재렌더 전 `result.dispose()`(`freeRecursive()`)를 불러야 하며 `liveNodeCount()`로 누수를 검사한다.
+The `yoga-layout` npm package ships the official WebAssembly build, so we use it as it is.
 
-### 2. 중첩 DOM 페인팅과 이중 부모 좌표 규칙
+**Notes**
+- **The default entry of `yoga-layout` uses top-level await.** Importing it makes the whole module graph of this library
+  asynchronous, and `render` can no longer be synchronous. So we always go through `yoga-layout/load`, and the host calls
+  `await loadLayoutEngine()` once.
+- **Yoga defaults match USS only in part.** `flex-direction` (column) and `box-sizing` (border-box) match, but `flex-shrink` is
+  0 in Yoga and 1 in USS. We set every supported property explicitly and do not track which ones happen to match.
+- **Do not write enum values as numbers.** `PositionType.Absolute` is 2, and 0 is `Static`.
+  This kind of mistake passes both the type check and the tests.
+- Yoga nodes are not garbage collected. `freeRecursive()` is required.
+  The JS binding has no `getInstanceCount`, so we count the nodes ourselves (`liveNodeCount()`).
+- **The leak happens between layout and painting.** `layoutDocument` allocates the nodes, but `dispose` exists only on the
+  `RenderResult` that is created later. An exception in between leaves the tree allocated for good. This is why `render` wraps `paint`
+  in `try/catch`. The playground takes this path on every key press, so one leak repeats.
 
-- 캔버스가 아니라 `position: absolute` DOM으로 트리를 중첩해 그린다. 문서 순서와 `overflow: hidden` 클리핑을 브라우저에 맡긴다.
-- 모든 요소에 `box-sizing: border-box`를 적용한다.
-- **부모 border 오프셋 함정:** Yoga는 부모의 **border box 원점** 기준으로 자식 좌표를 주지만, CSS `position: absolute`의 containing block은 **padding box**다. 페인팅에서 부모 좌표를 뺄 때 부모 border 폭도 함께 빼야 한다(`tests/render/border-offset.test.ts` 불변식).
-- **쌓임 맥락 (0.9.0):** Unity 6.7의 정수 `z-index`는 CSS `z-index`로 출력하고(6000.7.0f1 실측이 CSS 쌓임 규칙과 일치), 패널 루트에 `isolation: isolate`를 두어 호스트 페이지로 새어 나가지 않게 한다.
-- 클릭 역매핑을 위해 요소에 `NODE_ATTRIBUTE`, 컨트롤 파트에 `PART_ATTRIBUTE`·`PART_OWNER_ATTRIBUTE`를 붙인다.
+### 2. Draw with the DOM, not with a canvas
 
-### 3. 순수 모델 + 단일 캐스케이드 계산기
+We place `position: absolute` divs at the coordinates from Yoga and convert only the visual properties to CSS.
 
-- **모델에는 파일에서 온 것만 넣고, 파생 데이터는 저장하지 않는다.** 계산된 스타일, 줄 번호, 펼친 shorthand, "컨트롤을 지원하는가"가 모두 모델 밖이다.
-- `explainProperty()`는 `render()`가 쓰는 것과 같은 `collectCandidates` 경로를 공유해 인스펙터와 화면이 서로 다른 답을 내놓지 않는다.
-- 템플릿 전개는 항상 원본 `UxmlDocument`와 분리된 파생 트리에서만 일어나므로 왕복 직렬화가 오염되지 않는다.
+**Why**
+- The browser handles text rendering, fonts and anti-aliasing.
+- Hit testing, scrolling and accessibility come with it.
+- The editing layer can use DOM events directly.
 
-### 4. 호스트와 코어의 경계
+**Notes**
+- Every element has `box-sizing: border-box` (USS always behaves as border-box).
+- `z-index` is written as CSS `z-index` only for the integer values of Unity 6.7 (0.9.0; the 6000.7.0f1 measurement matches the CSS stacking rules). The panel root has `isolation: isolate`. Without a value, sibling order decides.
 
-- **코어:** 파싱·왕복 보존·템플릿 전개·스타일·레이아웃·페인팅·Unity 실측값·경고·순수 파일 리더.
-- **호스트(놀이터, VS Code, DSH, AGY, `uxml-author`):** 파일 I/O, 감시, `collectDependencies` 기반 선행 읽기 루프, `resolveImport` / `resolveAsset` / `resolveFont` 구현, 패널 크기와 배경색, 에디터/에이전트 상호작용.
-- `url()`(경로)과 `resource()`(Unity Resources 검색)는 `form: 'url' | 'resource'`로 구분해 전달한다.
-- `render`는 패널 배경을 칠하지 않는다(투명). 기본 테마 `'runtime'` 글자는 어두우므로 밝은 배경은 호스트가 둔다.
+**The DOM is nested like the tree. We do not flatten it.**
+With nesting, document order is paint order, so "a later sibling is on top" holds without extra work, and `overflow: hidden` clips the
+descendants. With a flat list we would have to implement both, and that implementation would bring z-index back in.
 
-### 5. 경고 정책
+**The coordinate conversion has one trap.** Yoga gives coordinates relative to the parent. We add them up into panel coordinates and
+subtract again when we paint. **At that point the border width of the parent must be subtracted too.**
+Yoga places a child relative to the **origin of the border box** of the parent, but in CSS the containing block of a
+`position: absolute` child is the **padding box** (inside the border). If you do not subtract it, the browser adds the border width once more.
 
-- 미지원 컨트롤·속성·셀렉터·값·에셋·템플릿 오류는 예외 대신 18종 `WarningKind`로 반환한다(0.9.0 U2에서 `uss-differs-from-css` 추가).
-- 소비자는 `message` 문자열이 아니라 `reason`과 `subject`로 분기한다.
-- 정적 SVG 거절은 원문 URL을 폴백으로 넘기지 않고 플레이스홀더와 평문 사유로 처리한다.
+The golden tests do not catch this mistake. They compare Yoga coordinates with Unity, and those are correct. The error is in the next layer.
+A separate invariant test checks that the two layers agree: `tests/render/border-offset.test.ts` calculates panel coordinates back from
+the CSS of the painted tree and compares them with the Yoga values. **If you touch the Yoga → DOM conversion, this test is the only safety net.**
 
-## 디렉토리 (`src/` 28파일)
+Each element carries its `NodeId` in `data-uxml-node`. Phase 8 uses it to trace a click back to a node. Adding it later would mean
+rewriting the painting.
+
+**Text measurement can be injected** (`RenderOptions.measureText`).
+The default implementation uses a canvas, and the result depends on the platform and the installed fonts.
+The Phase 5 golden tests must inject their own implementation to stay fixed.
+
+### 3. Computed values carry their origin, and results stay out of the model
+
+The origin exists for editing (Phase 8). When the user changes a color on the screen, the origin tells us whether to write to the
+inline style or which USS rule to change. The type is `StyleOrigin`. See `src/model/types.ts`.
+
+**The computed result itself is not stored in the model.** If it were, then after each change to one line of USS we would have to track
+what became stale, and one mistake in that tracking would show the user a wrong value. It is safer not to create data that can go stale.
+
+We do not store the list of candidates ("which rules competed?") either. We get it by running the calculator that draws the screen
+again for that element. Only one piece of logic picks the winner, so the two answers cannot differ.
+
+This is one case of a principle that covers the whole model:
+**the model holds only what came from the file, and nothing that can be computed.**
+Line numbers, expanded shorthands and "is this control supported?" are all outside the model for the same reason.
+
+### 3-b. We wrote the parser ourselves (no `DOMParser`)
+
+`DOMParser` gives no source positions. The standard DOM has no such API.
+To write spans back, we need the offsets of the opening tag, the content and the closing tag of each element, so `DOMParser` cannot work.
+
+In return, our scanner **only has to find positions, not interpret.** Attribute values stay raw, without decoding entities, and USS
+declaration values stay as strings. This is a much narrower problem than a general XML or CSS parser.
+
+### 4. Round trips
+
+`serialize(parse(x))` must equal `x`.
+If comments, attribute order or indentation are lost, nobody can use the library in real work.
+
+The bar: **when a person opens and saves a file, is the git diff clean?**
+
+### 5. The asset path resolver
+
+`background-image` has the form `url("project://database/Assets/...")` or `resource("...")`, and a browser cannot load either.
+
+```ts
+render(doc, el, {
+  resolveAsset: (path: string, form: 'url' | 'resource') => string | null
+});
+```
+
+`url()` is an asset path that the host resolves, but `resource()` is a Unity Resources search.
+In a measurement with Unity 6000.0.40f1, a Resources folder could be anywhere under `Assets`, and the extension could be left out.
+Built-in editor resources can resolve too, so a host that has only the file system must return `null` in that case.
+If you treat both forms as the same path, you silently use a different file that happens to exist.
+
+The user of the library implements this for their environment.
+If it fails to resolve, we draw a placeholder and add a warning.
+
+`@import` uses a hook for the same reason:
+`parse(uxml, uss, { resolveImport: (url, from) => string | null })`.
+`from` is the exact string that the directly including style sheet passed to the hook as `url`. At a `<Style src>` entry it is `null`.
+So the host can resolve an import relative to its parent. The path can be `project://database/...`, so only the host knows the content of the file.
+If there is no hook, or it returns `null`, the rules of that sheet do not take part and a warning remains.
+
+## Directories
 
 ```
 src/
-├── index.ts                 공개 진입점 (`parse`, `render`, `serialize`, 재노출)
-├── known-divergences.ts     알려진 Unity 차이 목록 (`KNOWN_DIVERGENCES`)
-├── svg.ts                   `uxml-preview/svg` 진입점 (`prepareSvg`)
-├── controls/
-│   ├── namespace.ts         UXML 네임스페이스·태그 정규화
-│   ├── registry.ts          지원 컨트롤 15종 정의 및 폴백
-│   └── theme.ts             runtime / editor 테마 측정값 (`DEFAULT_THEME`)
-├── layout/
-│   └── yoga.ts              Yoga WASM 브리지, 컨트롤 파트 레이아웃, `liveNodeCount`
-├── model/
-│   └── types.ts             AST, `Span`, `StyleOrigin`, `Warning`(18종) 타입
-├── parser/
-│   ├── entities.ts          XML 엔티티 디코딩(모델 외부 사용)
-│   ├── uss.ts               USS 스캐너·파서
-│   └── uxml.ts              UXML 스캐너·파서
-├── render/
-│   ├── css-map.ts           USS → CSS 변환, 이미지/그라디언트/그림자/z-index
-│   ├── fonts.ts             `-unity-font-definition` 해석 및 `resolveFont`
-│   ├── images.ts            `Image` / `--unity-image` 선해석 및 `SvgResult`
-│   ├── measure.ts           `FaceInfo`, 텍스트 측정(`createDefaultMeasureText`, `textHeight`)
-│   ├── paint.ts             중첩 DOM 페인팅, 속성 태깅, `try/catch` 안전망
-│   ├── values.ts            색상·길이·함수 파싱 및 유효성 판정
-│   └── visibility.ts        요소 가시성 분류기
-├── serializer/
-│   ├── uss.ts               스팬 기반 USS 재출력
-│   └── uxml.ts              스팬 기반 UXML 재출력
-├── style/
-│   ├── properties.ts        속성 상속 여부·shorthand 전개
-│   ├── registry.ts          Unity 6.7 기준 USS 속성 127개 등록표(버전·handling·inferred)
-│   ├── resolve.ts           셀렉터 매칭·우선순위·캐스케이드·`explainProperty`
-│   ├── selector.ts          USS 셀렉터 파서
-│   └── specificity.ts       특이도 계산 및 비교
-├── template/
-│   └── expand.ts            `<ui:Template>`/`<ui:Instance>`·슬롯·`collectDependencies`
-└── unity-project/
-    ├── font-asset.ts        순수 TextCore `.asset` 리더(`readFontAssetText`, 포맷 표)
-    └── index.ts             Node 전용 `uxml-preview/unity-project` 진입점
+├── index.ts          public API
+├── unity-version.ts  Unity releases, and the steps to add one
+├── model/            data model definitions
+├── parser/           UXML and USS → model
+├── serializer/       model → UXML and USS
+├── style/            selector matching, priority, cascade
+├── layout/           Yoga bridge, text measurement
+├── render/           DOM painting, CSS mapping
+└── controls/         control type definitions
 ```

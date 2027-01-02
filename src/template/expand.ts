@@ -12,6 +12,7 @@
 import { isNonVisual } from '../controls/registry';
 import { decodeEntities } from '../parser/entities';
 import { parseUxml } from '../parser/uxml';
+import { decodedAttribute, rawAttribute } from '../model/attributes';
 import type {
   Attribute,
   ElementNode,
@@ -53,7 +54,7 @@ export function collectDependencies(source: string): string[] {
   return root.children
     .filter((node) => node.name.local === 'Template')
     .flatMap((node) => {
-      const src = attribute(node, 'src');
+      const src = rawAttribute(node, 'src');
       return src === undefined || src.length === 0 ? [] : [decodeEntities(src)];
     });
 }
@@ -113,15 +114,6 @@ interface ExpansionContext {
   readonly instanceContainers: WeakSet<ElementNode>;
   /** A TemplateContainer's content container, when its template declares one. */
   readonly contentTargets: WeakMap<ElementNode, ElementNode>;
-}
-
-function attribute(node: ElementNode, name: string): string | undefined {
-  return node.attributes.find((item) => item.name === name)?.value;
-}
-
-function decodedAttribute(node: ElementNode, name: string): string | undefined {
-  const value = attribute(node, name);
-  return value === undefined ? undefined : decodeEntities(value);
 }
 
 function templateDeclarations(document: UxmlDocument): Map<string, TemplateDeclaration> {
@@ -311,7 +303,7 @@ function instanceTargets(container: ElementNode, context: ExpansionContext): Ins
     for (const child of node.children) {
       const slot = decodedAttribute(child, 'slot-name');
       if (slot !== undefined && slot.length > 0 && !targets.slots.has(slot)) targets.slots.set(slot, child);
-      if (targets.content === null && attribute(child, 'content-container') !== undefined) targets.content = child;
+      if (targets.content === null && rawAttribute(child, 'content-container') !== undefined) targets.content = child;
       if (!context.instanceContainers.has(child)) visit(child);
     }
   };
