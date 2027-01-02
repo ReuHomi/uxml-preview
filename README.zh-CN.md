@@ -83,8 +83,8 @@ render(doc, container, { size, resolveFont: () => font });
 - [支持范围](https://github.com/ReuHomi/uxml-preview/blob/main/docs/supported.en.md)（英文） — 控件、属性、状态、版本，以及各项的验证程度
 - [精度说明](https://github.com/ReuHomi/uxml-preview/blob/main/docs/accuracy.en.md)（英文） — 所有数据、测量方法及全部已知差异
 - [API](https://github.com/ReuHomi/uxml-preview/blob/main/docs/api.en.md)（英文） — `parse`、`render`、`serialize`、钩子（Hooks）、警告、`classifyVisibility`、读取 Unity 字体资源的 `readFontAsset`、检查静态 SVG 图像的 `prepareSvg`
-- [架构说明](https://github.com/ReuHomi/uxml-preview/blob/main/docs/architecture.md)（韩文） — 模块边界、包入口与渲染管线
-- [文档索引](https://github.com/ReuHomi/uxml-preview/blob/main/docs/README.md)（韩文） — 当前指南、设计说明与历史记录总览
+- [架构说明](https://github.com/ReuHomi/uxml-preview/blob/main/docs/architecture.md)（英文） — 模块边界、包入口与渲染管线
+- [文档索引](https://github.com/ReuHomi/uxml-preview/blob/main/docs/README.md)（英文） — 当前指南、设计说明与历史记录总览
 - [更新日志](https://github.com/ReuHomi/uxml-preview/blob/main/CHANGELOG.md)（英文）
 - [视觉比对](https://github.com/ReuHomi/uxml-preview/blob/main/docs/visual-check.md)（韩文） — 将色彩与质感同 Unity 并排对比的单次记录（2026-08）
 

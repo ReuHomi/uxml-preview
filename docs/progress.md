@@ -6,6 +6,8 @@
 
 ## 현재 위치
 
+**2027-01-02 · playground overhaul and 0.9.0 docs refresh** — Overhauled the browser playground (`playground/`) with Unity 6.7 showcases, theme/state controls, multi-file tabs, live round-trip status, Yoga overlay inspector, and grouped warnings; aligned `docs/README.md`, `docs/architecture.md` (40-file `src/` layout), `docs/uss-reference.md`, `docs/supported*.md`, `CONTRIBUTING.md`, and `README*.md` with `origin/main` (`89b0758`). No `src/` changes, no release.
+
 **2026-12-24 · maintenance, no release** — The source was split by responsibility and the attribute, control and release facts have one place each. The public API, the output and the warnings did not change. The reference version stays Unity 6000.7.0f1. `src/unity-version.ts` lists the steps that add a Unity release.
 
 **2026-12-12 · 0.9.0 T** — 6000.7.0f1 런타임의 기본 생성기를 Advanced로 변경했다. 기본 글꼴 높이와 공백 처리, TextCore 1.2.0 판독을 실측으로 확인했다. 런타임 좌표 일치는 1,056개에서 1,121개로 늘었다(전체 1,148개, 오차 0.5px 이내). 6.3 회귀값은 별도로 1,122/1,148이다. 혼합 문자와 여러 줄에서 남은 높이 오차 및 재현 절차는 tests/layout/unity/6000.7.0f1/README.md에 기록했다.
@@ -1073,3 +1075,11 @@ Unity Hub opened the isolated measurement project. On a real runtime panel, 12 I
 ## 2026-12-28 — Sponsor button
 
 - Owner decision: show the GitHub Sponsor button in the three repositories. Added `.github/FUNDING.yml` with `github: ReuHomi`. The README files have no sponsor text.
+
+## 2027-01-02 — Playground overhaul and 0.9.0 docs refresh
+
+- Playground (`playground/`): added Unity 6.7 flagship (`EXAMPLES[0]`, all 15 supported controls, white-only `prepareSvg` icons, `gap`, `linear-gradient()`, `box-shadow`) and composed template-slot card (`EXAMPLES[1]`) showcases; added `playground/state.ts` (URL hash codec for `theme` and `states` with legacy compatibility) and `playground/inspect.ts` (reusing `explainProperty()` and `describeWarning()`); updated `playground/index.html` and `playground/main.ts` with theme toggle, pseudo-state pills, multi-file tabs, live round-trip pill, Yoga box overlays, and grouped diagnostics.
+- Follow-up merge with `origin/main` (`89b0758`): merged the 23 commits from PRs #39–#44 cleanly (resolved the 4 doc conflicts in favor of the English base, then applied 0.9.0 updates in English). No `src/` files differ from `origin/main`.
+- Docs: added English `docs/README.md`, updated `docs/architecture.md` (package entries, 7-step `render()` flow in `src/render/render.ts`, 40-file `src/` tree), updated the §2 SVG row in `docs/uss-reference.md`, fixed stale 6.3–6.7 statements in `docs/supported.md` and `docs/supported.en.md`, added `dsh-uxml-preview` and doc index links in `CONTRIBUTING.md`, and updated all four `README*.md` files with full GitHub URLs and accurate English language tags (no new fractions, no relative links).
+- Tests: added `tests/playground/overhaul-090.test.ts`; tightened the `/slot/i` guard in `tests/playground/playground.test.ts` so every example naming `slot` must pass `slot="..."`, declare `slot-name="..."` in a template file, and emit zero `template-slot-unsupported` warnings; aligned the header comment in `tests/playground/examples-080.test.ts` with the owner-approved `EXAMPLES[0]` change.
+- Follow-up issue tracking: updated Issue #50 to point to `src/render/paint-text.ts` (lines 71–79) after the PR #42 split.

@@ -83,8 +83,8 @@ render(doc, container, { size, resolveFont: () => font });
 - [Supported](https://github.com/ReuHomi/uxml-preview/blob/main/docs/supported.en.md) — controls, properties, states, versions, and how far each was checked
 - [Accuracy](https://github.com/ReuHomi/uxml-preview/blob/main/docs/accuracy.en.md) — every number, how it was measured, every known difference
 - [API](https://github.com/ReuHomi/uxml-preview/blob/main/docs/api.en.md) — `parse`, `render`, `serialize`, the hooks, warnings, `classifyVisibility`, `readFontAsset` for Unity font assets, and `prepareSvg` for static SVG images
-- [Architecture](https://github.com/ReuHomi/uxml-preview/blob/main/docs/architecture.md) — module boundaries, package entries, and rendering pipeline (Korean)
-- [Documentation index](https://github.com/ReuHomi/uxml-preview/blob/main/docs/README.md) — full list of current guides, specs, and historical records (Korean)
+- [Architecture](https://github.com/ReuHomi/uxml-preview/blob/main/docs/architecture.md) — module boundaries, package entries, and rendering pipeline
+- [Documentation index](https://github.com/ReuHomi/uxml-preview/blob/main/docs/README.md) — full list of current guides, specs, and historical records
 - [Changelog](https://github.com/ReuHomi/uxml-preview/blob/main/CHANGELOG.md)
 - [Visual check](https://github.com/ReuHomi/uxml-preview/blob/main/docs/visual-check.md) — the one side-by-side comparison of colour and texture with Unity (2026-08, Korean)
 

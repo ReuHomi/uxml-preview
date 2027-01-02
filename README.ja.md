@@ -83,8 +83,8 @@ render(doc, container, { size, resolveFont: () => font });
 - [サポート範囲](https://github.com/ReuHomi/uxml-preview/blob/main/docs/supported.en.md)（英語） — コントロール、プロパティ、ステート、バージョン、およびそれぞれの検証範囲
 - [精度](https://github.com/ReuHomi/uxml-preview/blob/main/docs/accuracy.en.md)（英語） — すべての数値、測定方法、既知の差異一覧
 - [API](https://github.com/ReuHomi/uxml-preview/blob/main/docs/api.en.md)（英語） — `parse`、`render`、`serialize`、各種フック、警告、`classifyVisibility`、Unity フォントアセットを読む `readFontAsset`、静的 SVG 画像を検査する `prepareSvg`
-- [アーキテクチャ](https://github.com/ReuHomi/uxml-preview/blob/main/docs/architecture.md)（韓国語） — モジュール境界・エントリポイント・描画パイプライン
-- [ドキュメント索引](https://github.com/ReuHomi/uxml-preview/blob/main/docs/README.md)（韓国語） — 最新ガイド・設計文書・過去記録の一覧
+- [アーキテクチャ](https://github.com/ReuHomi/uxml-preview/blob/main/docs/architecture.md)（英語） — モジュール境界・エントリポイント・描画パイプライン
+- [ドキュメント索引](https://github.com/ReuHomi/uxml-preview/blob/main/docs/README.md)（英語） — 最新ガイド・設計文書・過去記録の一覧
 - [変更履歴](https://github.com/ReuHomi/uxml-preview/blob/main/CHANGELOG.md)（英語）
 - [目視比較](https://github.com/ReuHomi/uxml-preview/blob/main/docs/visual-check.md)（韓国語） — 色や質感を Unity と並べて比較した単発の検証記録（2026-08）
 

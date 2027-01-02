@@ -83,8 +83,8 @@ render(doc, container, { size, resolveFont: () => font });
 - [지원 범위](https://github.com/ReuHomi/uxml-preview/blob/main/docs/supported.md) — 컨트롤·속성·상태·버전, 그리고 각각 어디까지 확인했는지
 - [정확도](https://github.com/ReuHomi/uxml-preview/blob/main/docs/accuracy.md) — 모든 수치, 잰 방법, 알려진 차이 전부
 - [API](https://github.com/ReuHomi/uxml-preview/blob/main/docs/api.md) — `parse`, `render`, `serialize`, 훅, 경고, `classifyVisibility`, Unity 글꼴 에셋을 읽는 `readFontAsset`, 정적 SVG 이미지를 검사하는 `prepareSvg`
-- [아키텍처](https://github.com/ReuHomi/uxml-preview/blob/main/docs/architecture.md) — 모듈 경계, 패키지 진입점, 렌더링 파이프라인
-- [문서 색인](https://github.com/ReuHomi/uxml-preview/blob/main/docs/README.md) — 최신 가이드·설계 문서·동결 기록 전체 목록
+- [아키텍처](https://github.com/ReuHomi/uxml-preview/blob/main/docs/architecture.md) (영문) — 모듈 경계, 패키지 진입점, 렌더링 파이프라인
+- [문서 색인](https://github.com/ReuHomi/uxml-preview/blob/main/docs/README.md) (영문) — 최신 가이드·설계 문서·동결 기록 전체 목록
 - [변경 기록](https://github.com/ReuHomi/uxml-preview/blob/main/CHANGELOG.md) (영문)
 - [육안 대조](https://github.com/ReuHomi/uxml-preview/blob/main/docs/visual-check.md) — 색과 질감을 Unity와 나란히 놓고 본 1회 기록(2026-08)
 
