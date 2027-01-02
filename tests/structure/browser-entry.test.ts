@@ -24,8 +24,8 @@ function reached(entry: string): Map<string, string[]> {
     if (files.has(file)) continue;
     const text = readFileSync(file, 'utf8');
     const specifiers = [
-      ...text.matchAll(/^(?:import|export)\s+(?!type\b)(?:[^'";]*?\sfrom\s+)?'([^']+)'/gm),
-      ...text.matchAll(/\bimport\(\s*'([^']+)'/g),
+      ...text.matchAll(/^(?:import|export)\s+(?!type\b)(?:[^'";]*?\sfrom\s+)?['"]([^'"]+)['"]/gm),
+      ...text.matchAll(/\bimport\(\s*['"]([^'"]+)['"]/g),
     ].map((match) => match[1]!);
     files.set(file, specifiers);
     for (const specifier of specifiers) {

@@ -17,13 +17,23 @@ import type { ElementNode, UxmlDocument } from '../../src/model/types';
 
 const uxml = (body: string): string => `<ui:UXML xmlns:ui="UnityEngine.UIElements">${body}</ui:UXML>`;
 
+/** `a/b/../c.uss` -> `a/c.uss`, so that one file has one id. */
+const normalized = (path: string): string => {
+  const out: string[] = [];
+  for (const part of path.split('/')) {
+    if (part === '..') out.pop();
+    else if (part !== '.') out.push(part);
+  }
+  return out.join('/');
+};
+
 const folder = (path: string | null): string => (path === null ? '' : path.slice(0, path.lastIndexOf('/') + 1));
 
 function host(files: Record<string, string>) {
   const calls: Array<[string, string | null]> = [];
   const resolveImport = (url: string, from: string | null): ResolvedImport | null => {
     calls.push([url, from]);
-    const id = folder(from) + url;
+    const id = url.startsWith('/') ? url : normalized(folder(from) + url);
     const text = files[id];
     return text === undefined ? null : { text, id };
   };
@@ -98,11 +108,79 @@ describe('resolveImport: { text, id } for stylesheets', () => {
     expect(document.sheets[0]!.origin).toBe('Assets/UI/Main.uss');
   });
 
-  it('ends an import cycle', () => {
-    const { calls, resolveImport } = host({ 'x/a.uss': '@import "b.uss";', 'x/b.uss': '@import "a.uss";' });
+  it('ends an import cycle at the file that started it, in any spelling', () => {
+    const { calls, resolveImport } = host({ 'x/a.uss': '@import "y/b.uss";', 'x/y/b.uss': '@import "../a.uss";' });
     const document = parse(uxml('<Style src="x/a.uss" />'), undefined, { resolveImport });
     expect(calls).toHaveLength(3);
+    expect(document.sheets.map((sheet) => sheet.origin)).toEqual(['x/a.uss', 'x/y/b.uss']);
     expect(document.warnings).toEqual([]);
+  });
+
+  it('reports no importer for a <Style src> sheet that a cycle leads back to', () => {
+    const { resolveImport } = host({ 'a.uss': '@import "b.uss"; @import "Gone.uss";', 'b.uss': '@import "a.uss";' });
+    const { warnings } = parse(uxml('<Style src="a.uss" />'), undefined, { resolveImport });
+    expect(warnings.map((warning) => warning.at)).toMatchObject([{ url: 'a.uss', from: null }]);
+  });
+
+  it('does not take a URL for an id when a host returns both shapes', () => {
+    const document = parse(uxml('<Style src="Main.uss" />'), undefined, {
+      resolveImport: (url) => {
+        if (url === 'Main.uss') return '@import "first.uss"; @import "second.uss";';
+        return url === 'first.uss' ? { text: '.a {}', id: 'second.uss' } : '.b {}';
+      },
+    });
+    expect(document.sheets.map((sheet) => sheet.source)).toContain('.b {}');
+  });
+
+  // The spelling of an import must not change the result. Which of two imports of one file wins
+  // in Unity is unmeasured (docs/backlog.md); this pins only that both spellings agree.
+  it.each(['x.uss', './x.uss', '../ui/x.uss'])('loads a file once when it is imported again as %s', (again) => {
+    const { resolveImport } = host({
+      'ui/Main.uss': `@import "x.uss"; @import "mid.uss"; @import "${again}";`,
+      'ui/x.uss': '.t { width: 11px; }',
+      'ui/mid.uss': '.t { width: 22px; }',
+    });
+    const document = parse(
+      uxml('<Style src="ui/Main.uss" /><ui:VisualElement name="t" class="t" />'), undefined, { resolveImport },
+    );
+    expect(document.sheets).toHaveLength(3);
+    expect(width(document, 't')).toBe('22px');
+  });
+
+  it('applies one shared file in each scope that imports it', () => {
+    const { resolveImport } = host({
+      'a/Main.uss': '@import "../Shared.uss";',
+      'b/c/Main.uss': '@import "../../Shared.uss";',
+      'Shared.uss': '@import "Gone.uss"; .t { width: 5px; }',
+    });
+    const scope = (src: string, name: string): string =>
+      `<ui:VisualElement><Style src="${src}" /><ui:VisualElement name="${name}" class="t" /></ui:VisualElement>`;
+    const document = parse(uxml(scope('a/Main.uss', 'one') + scope('b/c/Main.uss', 'two')), undefined, { resolveImport });
+    expect(document.sheets).toHaveLength(3);
+    expect([width(document, 'one'), width(document, 'two')]).toEqual(['5px', '5px']);
+    expect(document.warnings.filter((warning) => warning.kind === 'import-unresolved')).toHaveLength(1);
+  });
+
+  it.each(['id', 'string'])('does not apply a file of the same name from elsewhere when an import fails (%s)', (mode) => {
+    const files: Record<string, string> = {
+      'Main.uss': '@import "Base.uss";',
+      'Base.uss': '.t { width: 88px; }',
+      'sub/Main.uss': '@import "Base.uss";',
+    };
+    const { resolveImport } = host(files);
+    const document = parse(
+      uxml(
+        '<ui:VisualElement><Style src="Main.uss" /><ui:VisualElement name="one" class="t" /></ui:VisualElement>' +
+          '<ui:VisualElement><Style src="sub/Main.uss" /><ui:VisualElement name="two" class="t" /></ui:VisualElement>',
+      ),
+      undefined,
+      { resolveImport: mode === 'id' ? resolveImport : (url, from) => resolveImport(url, from)?.text ?? null },
+    );
+    expect(document.warnings).toHaveLength(1);
+    expect(document.warnings[0]).toMatchObject({
+      kind: 'import-unresolved', subject: { url: 'Base.uss', from: 'sub/Main.uss' },
+    });
+    expect([width(document, 'one'), width(document, 'two')]).toEqual(['88px', undefined]);
   });
 
   it('ends with one warning when the host gives one file a new id each time', () => {
@@ -165,6 +243,40 @@ describe('resolveImport: { text, id } for templates', () => {
       sourceDocument: 'ui/parts/Leaf.uxml',
       sourceDocumentFrom: 'ui/parts/Inner.uxml',
     });
+  });
+
+  it('stops a template cycle before it repeats a file, in any spelling', () => {
+    const { calls, resolveImport } = host({
+      'ui/Outer.uxml': uxml(
+        '<ui:Label name="outer" /><ui:Template name="Inner" src="sub/Inner.uxml" /><ui:Instance template="Inner" />',
+      ),
+      'ui/sub/Inner.uxml': uxml('<ui:Template name="Again" src="../Outer.uxml" /><ui:Instance template="Again" />'),
+    });
+    const { document, warnings } = expandTemplates(
+      parse(uxml('<ui:Template name="Outer" src="ui/Outer.uxml" /><ui:Instance template="Outer" />'), undefined, { resolveImport }),
+    );
+    expect(calls).toHaveLength(3);
+    expect(warnings.map((warning) => warning.kind)).toEqual(['template-cycle']);
+    expect(warnings[0]!.message).toContain('Outer@ui/Outer.uxml -> Inner@sub/Inner.uxml -> Again@../Outer.uxml');
+    expect(JSON.stringify(document.root).match(/"value":"outer"/g)).toHaveLength(1);
+  });
+
+  it('reports the `from` that the host received', () => {
+    const { calls, resolveImport } = host({
+      'ui/T.uxml': uxml('<Style src="Gone.uss" /><Style src="a.uss" /><Style src="b.uss" />'),
+      'ui/a.uss': '@import "/S.uss";',
+      'ui/b.uss': '@import "/S.uss";',
+      '/S.uss': '@import "Lost.uss";',
+    });
+    const { document, warnings } = expandTemplates(
+      parse(uxml('<ui:Template name="T" src="ui/T.uxml" /><ui:Instance template="T" />'), undefined, { resolveImport }),
+    );
+    expect(calls).toContainEqual(['Gone.uss', 'ui/T.uxml']);
+    expect(warnings[0]!.subject).toEqual({ kind: 'import', url: 'Gone.uss', from: 'ui/T.uxml' });
+    // Both sheets import /S.uss, and only the first import reaches the host.
+    expect(calls.filter(([url]) => url === '/S.uss')).toEqual([['/S.uss', 'ui/a.uss']]);
+    expect(warnings[1]!.at).toMatchObject({ url: '/S.uss', from: 'ui/a.uss' });
+    expect(document.sheets.find((sheet) => sheet.origin === '/S.uss')!.sourceDocumentFrom).toBe('ui/a.uss');
   });
 
   it('ends when the host gives one template a new id each time', () => {

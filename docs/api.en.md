@@ -40,8 +40,9 @@ when it cannot be found (a warning is recorded).
   for every reference inside the file. With a plain string, `from` is the `url` this hook received for the file, unchanged
 - Return an `id` when references are relative. From the second level on, a URL does not say which file it came from:
   `@import "Base.uss"` in `a/Common.uss` and in `b/Common.uss` gives `"Base.uss"` for both. Use one spelling for one file
-  (a normalized path). An import cycle ends when an id repeats; if ids never repeat, the core stops after 1,000 imported
-  stylesheets or 10,000 Instances and warns
+  (a normalized path)
+- The core compares ids. A file that several `@import` rules name is one sheet, in any spelling, and a cycle ends when it
+  comes back to a file. If ids never repeat, the core stops after 1,000 imported stylesheets or 10,000 Instances and warns
 - An existing one-argument callback keeps working. If a third argument is ever needed, the hook
   becomes an options object and the major version goes up
 - `collectDependencies(source)` returns template dependency URLs in source order, for prefetching

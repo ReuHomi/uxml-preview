@@ -7,13 +7,17 @@
 - **`resolveImport` may return `{ text, id }`** (#24). The id names the file, and the core passes it back as `from` for
   every reference inside that file, in stylesheets and in templates. Use it when references are relative: from the
   second level on, a URL alone did not say which file it came from, so two `@import "Base.uss"` chains got the same
-  `from` and one of them lost its styles. A host that returns a string gets the same calls, sheets and warnings as
-  before. Code that calls a `TemplateResolver` itself must now accept the object too. New types: `ResolvedImport`, `ImportResult`.
+  `from` and one of them lost its styles. Imports that lead to one id share one sheet, and a template cycle ends when it
+  comes back to a file. A host that returns a string gets the same calls and sheets as before. Code that calls a `TemplateResolver` itself must now accept the object too. New types: `ResolvedImport`, `ImportResult`.
 - **`readFontAsset` and `KNOWN_FONT_ASSET_FORMATS` in the main entry** (#48), with their types. They need no Node API, but
   `uxml-preview/unity-project` does, so a browser bundle could not use them. That entry still exports them.
 
 ### Fixed
 
+- An `@import` that could not be loaded took the rules of any other sheet in the document with the same URL, also from
+  another `<Style>` scope. The warning was there, and the picture was wrong. It now applies nothing (#24).
+- The location in two template warnings. A `<Style src>` that a template could not load reported `from: null`, not the
+  template. A sheet that several sheets import reported the last importer, not the one that `resolveImport` received.
 - `var()` with parentheses in its fallback. `color: var(--c, rgb(1, 2, 3))` with `--c: #ff0000` gave `#ff0000)`, without a
   warning. A fallback with two functions side by side, such as a gradient, also came out broken. The closing parenthesis
   is now the one that matches the opening one (#47).

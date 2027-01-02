@@ -9,7 +9,7 @@ export interface ResolvedImport {
    * Names the file. The core passes it back as `from` for every reference inside the file and
    * reports it as the file's location. It never parses or joins it, so any string works: a path,
    * a URL, a GUID. Give one file the same id every time, in one spelling (`ui/a.uss`, not
-   * `ui/../ui/a.uss`): that is how an import cycle ends.
+   * `ui/../ui/a.uss`): the core compares ids to load an imported file once and to end a cycle.
    */
   id: string;
 }

@@ -9,7 +9,7 @@
  */
 
 import type { FaceInfo } from '../src/render/measure';
-import type { ImageAsset, ResolveAsset, Theme } from '../src/index';
+import type { ImageAsset, ResolveAsset, ResolvedImport, Theme } from '../src/index';
 import type { SvgResult } from '../src/svg';
 import { prepareSvg } from '../src/svg';
 import { readFontAsset } from '../src/index';
@@ -36,12 +36,14 @@ export function resolveExampleImport(
   files: Readonly<Record<string, string>>,
   url: string,
   from: string | null,
-): string | null {
+): ResolvedImport | null {
   if (from !== null && from.includes('/')) {
-    const relative = files[`${from.slice(0, from.lastIndexOf('/') + 1)}${url}`];
-    if (relative !== undefined) return relative;
+    const id = `${from.slice(0, from.lastIndexOf('/') + 1)}${url}`;
+    const relative = files[id];
+    if (relative !== undefined) return { text: relative, id };
   }
-  return files[url] ?? null;
+  const text = files[url];
+  return text === undefined ? null : { text, id: url };
 }
 
 /**

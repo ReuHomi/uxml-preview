@@ -292,10 +292,6 @@ interface Prepared {
  */
 function cascadeOrder(doc: UxmlDocument, theme: Theme): FlatRule[] {
   const out: FlatRule[] = [];
-  const byOrigin = new Map<string, number>();
-  doc.sheets.forEach((sheet, index) => {
-    if (sheet.origin !== null && !byOrigin.has(sheet.origin)) byOrigin.set(sheet.origin, index);
-  });
 
   // Control defaults go first, so an author rule of equal specificity wins on
   // order. That is the whole reason Unity's own theme is overridable.
@@ -313,8 +309,9 @@ function cascadeOrder(doc: UxmlDocument, theme: Theme): FlatRule[] {
       if (item.kind === 'rule') {
         out.push({ rule: item.rule, sheet: index, item: i, scope });
       } else if (item.kind === 'import') {
-        const target = item.resolvedSheet ?? byOrigin.get(item.url);
-        if (target !== undefined) walk(target, scope);
+        // No sheet means that parse() could not load it and said so. A sheet with the same URL
+        // elsewhere in the document can be another file, so it is not a substitute.
+        if (item.resolvedSheet !== undefined) walk(item.resolvedSheet, scope);
       }
     });
   };
@@ -352,7 +349,9 @@ function selectorText(doc: UxmlDocument, flat: FlatRule): string {
 /** Derives the resolver request without adding importer state to the model. */
 export function sheetLocation(doc: UxmlDocument, index: number): { url: string | null; from: string | null } {
   const sheet = doc.sheets[index];
-  const importer = doc.sheets.find((candidate) => candidate.items.some((item) =>
+  // The first importer is the one that loaded the sheet; the others share it. A `<Style>` sheet
+  // that an import cycle leads back to was not loaded by an import.
+  const importer = doc.styleRoots?.some((root) => root.sheet === index) ? undefined : doc.sheets.find((candidate) => candidate.items.some((item) =>
     item.kind === 'import' && item.resolvedSheet === index));
   return { url: sheet?.origin ?? null, from: sheet?.sourceDocumentFrom ?? importer?.origin ?? null };
 }

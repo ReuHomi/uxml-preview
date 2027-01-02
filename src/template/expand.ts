@@ -15,6 +15,7 @@ import { readImportResult } from '../parser/resolved-import';
 import type { ImportResult } from '../parser/resolved-import';
 import { parseUxml } from '../parser/uxml';
 import { decodedAttribute, rawAttribute } from '../model/attributes';
+import { sheetLocation } from '../style/resolve';
 import type {
   Attribute,
   ElementNode,
@@ -126,7 +127,7 @@ interface ExpansionContext {
   limitReported: boolean;
   readonly nextId: () => NodeId;
   /** Resolved declaration identities currently being expanded. */
-  readonly stack: Array<{ key: string; label: string }>;
+  readonly stack: Array<{ key: string; label: string; id: string | null }>;
   /** TemplateContainers made from an Instance; the slot search does not enter them. */
   readonly instanceContainers: WeakSet<ElementNode>;
   /** A TemplateContainer's content container, when its template declares one. */
@@ -260,14 +261,8 @@ function ensureSheets(record: LoadedTemplate, context: ExpansionContext): readon
   if (existing !== undefined) return existing;
   const offset = context.sheets.length;
   const offsets = record.document.sheets.map((_, index) => offset + index);
-  const from = record.document.sheets.map(() => record.url);
-  record.document.sheets.forEach((sheet, index) => {
-    for (const item of sheet.items) {
-      if (item.kind === 'import' && item.resolvedSheet !== undefined) {
-        from[item.resolvedSheet] = sheet.origin ?? record.url;
-      }
-    }
-  });
+  // A `<Style>` sheet (from === null) was named by this UXML.
+  const from = record.document.sheets.map((_, index) => sheetLocation(record.document, index).from ?? record.url);
   context.sheetOffsets.set(record.document, offsets);
   record.document.sheets.forEach((sheet, index) =>
     context.sheets.push(cloneSheet(sheet, offset, from[index]!)),
@@ -519,7 +514,10 @@ function addLoadedWarnings(
         sourceDocument: record.document.sheets[warning.at.sheet]?.origin ?? record.url,
       });
     } else {
-      context.warnings.push({ ...warning, sourceDocument: record.url });
+      // parse() does not know the template's own name, so a `<Style src>` it could not load says null.
+      const subject = warning.subject?.kind === 'import' && warning.subject.from === null
+        ? { subject: { ...warning.subject, from: record.url } } : {};
+      context.warnings.push({ ...warning, ...subject, sourceDocument: record.url });
     }
   }
 }
@@ -678,9 +676,9 @@ function expandInstance(
   const pathEntry = {
     key: JSON.stringify([declaration.name, declaration.src, from]),
     label: `${declaration.name}@${declaration.src}`,
+    id: null as string | null,
   };
-  const cycleAt = context.stack.findIndex((entry) => entry.key === pathEntry.key);
-  if (cycleAt >= 0) {
+  const reportCycle = (cycleAt: number): void => {
     const path = [...context.stack.slice(cycleAt), pathEntry]
       .map((entry) => entry.label)
       .join(' -> ');
@@ -692,6 +690,10 @@ function expandInstance(
       sourceDocument,
       { reason: 'invalid-value' },
     );
+  };
+  const cycleAt = context.stack.findIndex((entry) => entry.key === pathEntry.key);
+  if (cycleAt >= 0) {
+    reportCycle(cycleAt);
     return container;
   }
   if (depth >= TEMPLATE_DEPTH_LIMIT) {
@@ -714,6 +716,15 @@ function expandInstance(
     return container;
   }
 
+  if (record.identified) {
+    // The key above is the spelling; the id is the file.
+    pathEntry.id = record.url;
+    const sameFile = context.stack.findIndex((entry) => entry.id === record.url);
+    if (sameFile >= 0) {
+      reportCycle(sameFile);
+      return container;
+    }
+  }
   if (record.identified && ++context.identifiedInstances > IDENTIFIED_INSTANCE_LIMIT) {
     if (!context.limitReported) {
       context.limitReported = true;

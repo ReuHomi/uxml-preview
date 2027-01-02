@@ -6,6 +6,8 @@
 
 ## 현재 위치
 
+**2027-01-02 · after 0.9.0, no release** — On `main`: the playground overhaul (PR #52) and the `var()` fix (PR #53). In PR #54: file ids for `resolveImport` (#24) and `readFontAsset` in the main entry (#48).
+
 **2027-01-02 · playground overhaul and 0.9.0 docs refresh** — Overhauled the browser playground (`playground/`) with Unity 6.7 showcases, theme/state controls, multi-file tabs, live round-trip status, Yoga overlay inspector, and grouped warnings; aligned `docs/README.md`, `docs/architecture.md` (40-file `src/` layout), `docs/uss-reference.md`, `docs/supported*.md`, `CONTRIBUTING.md`, and `README*.md` with `origin/main` (`89b0758`). No `src/` changes, no release.
 
 **2026-12-24 · maintenance, no release** — The source was split by responsibility and the attribute, control and release facts have one place each. The public API, the output and the warnings did not change. The reference version stays Unity 6000.7.0f1. `src/unity-version.ts` lists the steps that add a Unity release.
@@ -1106,3 +1108,6 @@ Unity Hub opened the isolated measurement project. On a real runtime panel, 12 I
 - Issue #48: the main entry exports `readFontAsset`. Its contract (rules C1-C9) moved to `src/unity-project/font-asset.ts`. The headers of the pinned tests still name `index.ts`, which points to the new place.
 - The README example imports from `uxml-preview/unity-project`, because the main entry of the published 0.9.0 does not have the reader. Change it with the next release.
 - The VS Code extension passes its 222 tests with this build of the core, without a change.
+- Two independent reviews of PR #54 found defects, and each one was reproduced before the fix. An import that failed took the rules of a sheet with the same URL elsewhere (`cascadeOrder` searched by origin). That fallback is older than the PR; it is removed, and no test needed it. Ids were passed on but not compared, so another spelling gave a second sheet and a template cycle ran one more turn. Two template warnings named the wrong `from`.
+- Unmeasured: which of two imports of one file wins in Unity. `docs/backlog.md` has the probe.
+- Not done: a separate entry for the font reader alone (option B of #48). No consumer uses the reader without the renderer now.

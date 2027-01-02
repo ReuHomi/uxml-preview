@@ -95,6 +95,7 @@ Not fixed in 0.5.0. Carried over to the next track with the evidence.
   (2026-08-25).
 - [R1 / MINOR] The identity used to detect cycles is `(name, spelling of src, from)`: `a.uxml` and `./a.uxml` differ,
   so the cycle can run once more. The bounded fail-closed at depth 32 still holds (2026-08-25).
+  A host that returns an id from `resolveImport` does not have this (2027-01-02, #24): the id is compared too.
 - [R1 / NOTE] `collectDependencies` collects only `<Template>` elements directly under the root: a declaration inside a
   nested VisualElement gives `[]`. By Unity convention the declarations are at the root, so the practical effect is
   small, but it needs documentation and a later extension (2026-08-25).
@@ -383,6 +384,11 @@ On 2026-12-14 we ran these tests again on `main` (`1186dee`) and confirmed that 
   Several lines and the row direction are unmeasured. Next step: dump probes for several lines and the row direction on 6000.7.0f1, and then see whether there is something to fix in Yoga.
 - **The section "To re-check when 6.7 LTS is released" above was handled in 0.9.0.** The reference version is now 6.7, and the registry holds 127 names (0.9.0 U).
   The statements in that section stay as a record of that time.
+
+- **Two imports of one file in one scope (unmeasured, 2027-01-02, #24)**: `@import "x.uss"; @import "mid.uss"; @import "x.uss";`, where
+  `x.uss` and `mid.uss` set the same property. The preview applies `x.uss` at the first import only, so `mid.uss` wins. With file ids, another
+  spelling (`./x.uss`) gives the same result. Without ids, another spelling is a second sheet and `x.uss` wins. Next step: dump both
+  spellings on 6000.7.0f1, and the case where two sheets in one scope import the file. Measure it together with #46 and #47.
 
 ### Unity LTS support periods and the regression table
 
