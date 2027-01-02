@@ -1091,3 +1091,9 @@ Unity Hub opened the isolated measurement project. On a real runtime panel, 12 I
 - `tests/playground/page.test.ts` runs the real `index.html` and `main.ts` in jsdom. The helper tests passed when the page gave `render()` no theme. Each new test was confirmed with a mutation.
 - The example group "Measured Unity Behaviour" is now "Unity behaviour", because two of its examples ("Inventory panel", "Layout: flex-grow and alignment") have no comparison with Unity.
 - Correction to the entry above: `src/render/paint-text.ts` came from PR #43, not PR #42.
+
+## 2027-01-02 — var() fallbacks with parentheses
+
+- PR #52 is merged to `main` (`4325a7b`).
+- The review of issue #47 found a larger defect than the issue described: a token that is defined, with a fallback that has parentheses, left a `)` in the value and gave no warning. `findVar` in `src/style/resolve.ts` now reads to the matching parenthesis. Seven new tests failed before the change.
+- Not decided here: which fallbacks Unity 6.7 accepts, an empty fallback, and shorthands other than `gap`. Issue #47 stays open for the probe.

@@ -805,7 +805,41 @@ function pickWinners(candidates: Candidate[]): Map<string, Candidate> {
   return best;
 }
 
-const VAR_PATTERN = /var\(\s*(--[^,)\s]+)\s*(?:,([^)]*))?\)/;
+const VAR_START = /var\(\s*(--[^,)\s]+)\s*([,)])/g;
+
+interface VarReference {
+  start: number;
+  /** After the closing parenthesis. */
+  end: number;
+  name: string;
+  fallback: string | undefined;
+}
+
+/**
+ * Purpose:      the first `var()` in a value, up to the parenthesis that closes it.
+ * Ensures:      a parenthesis in a function or in a quoted string of the fallback does not
+ *               close it. A `var(` that never closes is not a reference, so it stays as written.
+ */
+function findVar(value: string): VarReference | null {
+  for (const match of value.matchAll(VAR_START)) {
+    const start = match.index;
+    const name = match[1]!;
+    const body = start + match[0].length;
+    if (match[2] === ')') return { start, end: body, name, fallback: undefined };
+    let depth = 1;
+    let quote = '';
+    for (let i = body; i < value.length; i++) {
+      const c = value[i]!;
+      if (quote !== '') {
+        if (c === '\\') i++;
+        else if (c === quote) quote = '';
+      } else if (c === '"' || c === "'") quote = c;
+      else if (c === '(') depth++;
+      else if (c === ')' && --depth === 0) return { start, end: i + 1, name, fallback: value.slice(body, i) };
+    }
+  }
+  return null;
+}
 
 /**
  * Purpose:      substitute `var(--x)` against the custom properties in scope.
@@ -820,11 +854,11 @@ function substituteVars(
 ): string | null {
   let out = value;
   for (let guard = 0; guard < 32; guard++) {
-    const match = VAR_PATTERN.exec(out);
-    if (match === null) return out;
+    const found = findVar(out);
+    if (found === null) return out;
 
-    const name = match[1]!;
-    const fallback = match[2]?.trim();
+    const { name } = found;
+    const fallback = found.fallback?.trim();
     if (seen.has(name)) return null;
 
     const nested = new Set([...seen, name]);
@@ -837,7 +871,7 @@ function substituteVars(
           : null;
     if (replacement === null) return null;
 
-    out = out.slice(0, match.index) + replacement + out.slice(match.index + match[0].length);
+    out = out.slice(0, found.start) + replacement + out.slice(found.end);
   }
   return null;
 }
