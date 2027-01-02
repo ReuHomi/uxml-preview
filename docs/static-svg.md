@@ -47,6 +47,12 @@ nested viewports, use elements, filters, text shapes, masks and animation.
 One unsupported feature prevents display of the complete image. This avoids
 exposing content that a missing mask would hide.
 
+Some attributes are dropped and do not refuse the image: `version`, `baseProfile`, `xml:space`, `data-*`, and
+the rendering hints `shape-rendering`, `text-rendering`, `image-rendering` and `color-rendering` with any value.
+Unity 6000.7.0f1 imports the same mesh with and without the hints, also for a value that SVG does not
+define (`tests/layout/unity/6000.7.0f1/v0100/svg-import.json`). Unity also ignores an attribute that it does
+not know, but this function still refuses it: it cannot tell a harmless name from one that changes the picture.
+
 The limits are 1 MiB of UTF-8 input, 4,096 elements, 64 levels including
 the root, 16,384 attributes, and 16,384 pixels per explicit viewport axis.
 These are preview limits. This is a static subset check, not an SVG validator

@@ -163,6 +163,7 @@ interface Frame {
   inClip: boolean;
   inDefs: boolean;
 }
+const renderingHint = /^(?:shape|text|image|color)-rendering$/;
 const white = /^(?:none|white|#fff|#ffffff)$/i;
 
 /** Rebuild only recognized SVG names and values. No original markup is copied. */
@@ -215,8 +216,11 @@ export function prepareSvg(source: string): SvgResult {
       if (attr.uri === 'http://www.w3.org/2000/xmlns/') continue;
       // Editors write these by default. None of them changes painted geometry
       // (SVG 1.1 §5.1.2, §10.15; SVG 2 §4.4), so drop them instead of refusing.
+      // The rendering hints go too, with any value: Unity imports the same mesh with and without them
+      // (6000.7.0f1, v0100/svg-import.json), and a browser would draw crispEdges differently.
       if (attr.uri === 'http://www.w3.org/XML/1998/namespace' && attr.local === 'space') continue;
       if (!attr.uri && !attr.prefix && (/^data-[\w.-]+$/.test(attr.local)
+          || renderingHint.test(attr.local)
           || (!parent && (attr.local === 'version' || attr.local === 'baseProfile')))) continue;
       if (attr.uri || attr.prefix) reject('unsupported', attr.name);
       const name = attr.local;
