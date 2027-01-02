@@ -14,6 +14,14 @@ import type { ResolvedFont } from './fonts';
 import type { FaceInfo } from './measure';
 import { parseLength } from './values';
 
+/**
+ * A leading below this is the rounding residue of two sums that should cancel, not a property of a
+ * font: the editor default font gives 0.00001 px from 18 px up. Chrome places boxes in 1/64 px steps.
+ * At 18 px the two places below rounded to different sides of the old limit (0.00001), so the spans
+ * went into the flex box itself: the text did not wrap and lost its spaces.
+ */
+const MIN_LEADING_PX = 1 / 64;
+
 function isStandard(style: ComputedStyle): boolean {
   return style.get('-unity-text-generator')?.value === 'standard';
 }
@@ -65,16 +73,21 @@ export function createTextPainter(options: TextPaintOptions) {
     const face = faceOf(text, style);
     const leading = isStandard(style)
       ? fontPx * ((face.lineHeight ?? face.ascentLine - face.descentLine) - (face.ascentLine - face.descentLine)) / face.pointSize : 0;
-    if (Math.abs(leading) >= 0.00001) {
-      // Split the run without changing its text or break opportunities. Relative
-      // offsets move glyphs, while the containing line boxes retain the advance.
+    if (Math.abs(leading) >= MIN_LEADING_PX) {
+      // Relative offsets move the glyphs, while the containing line boxes retain the advance.
+      // The last character is apart only when it must lose the letter spacing (see appendSpacedText).
+      const spacing = parseLength(style.get('letter-spacing')?.value ?? '').length;
       const characters = [...text];
-      for (const [index, character] of characters.entries()) {
+      const last = spacing?.kind === 'px' && spacing.value !== 0 ? characters.pop() : undefined;
+      for (const [index, run] of [characters.join(''), last].entries()) {
+        if (!run) continue;
         const span = options.document.createElement('span');
-        span.textContent = character;
+        span.textContent = run;
         span.style.position = 'relative';
         span.style.top = `${-leading / 2}px`;
-        if (index === characters.length - 1) span.style.letterSpacing = '0px';
+        // Standard places single glyphs. Without this, a browser joins "fi" inside one run.
+        span.style.fontVariantLigatures = 'none';
+        if (index === 1) span.style.letterSpacing = '0px';
         host.appendChild(span);
       }
     } else appendSpacedText(host, text, style);
@@ -148,7 +161,7 @@ export function createTextPainter(options: TextPaintOptions) {
     const leading = advance - glyphHeight;
     const ellipsis = style.get('overflow')?.value === 'hidden' && style.get('text-overflow')?.value === 'ellipsis';
     const letterSpacing = parseLength(style.get('letter-spacing')?.value ?? '').length;
-    if (!text.includes('\n') && Math.abs(leading) < 0.00001 && !ellipsis &&
+    if (!text.includes('\n') && Math.abs(leading) < MIN_LEADING_PX && !ellipsis &&
         !(letterSpacing?.kind === 'px' && letterSpacing.value !== 0) &&
         !(options.theme === 'runtime' && CJK_BREAK.test(text))) {
       appendText(el, text, style, fs);
@@ -156,7 +169,7 @@ export function createTextPainter(options: TextPaintOptions) {
     }
     const content = options.document.createElement('div');
     content.style.minWidth = '0';
-    if (Math.abs(leading) >= 0.00001) {
+    if (Math.abs(leading) >= MIN_LEADING_PX) {
       content.style.marginBottom = `${-leading}px`;
     }
     if (ellipsis) {
