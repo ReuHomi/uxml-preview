@@ -47,7 +47,7 @@
 
 ## 다음 할 일
 
-(2027-01-02) 0.10.0: finish #45 (20 Windows runs), then prepare the release. Change the README font example to the main entry. The owner approves npm, the tag and the release.
+(2027-01-02) 0.10.0: prepare the release. Change the README font example to the main entry. The owner approves npm, the tag and the release.
 
 (2026-12-24) Unity 7: when a final 7000.0 build is out, follow the steps in `src/unity-version.ts`. Read the property table again first; do not copy the 6.7 values as measured.
 
@@ -1127,3 +1127,4 @@ Unity Hub opened the isolated measurement project. On a real runtime panel, 12 I
 - #51: one cache. The bucket index stays deferred, because no real screen was measured that needs it.
 - Found with a mutation: no test held the order of two `<Style src>` files with equal specificity. One does now.
 - Written down and not done (`docs/backlog.md`): `style="..."` in an SVG, and the natural size of a VectorImage whose shapes do not fill the viewport.
+- #45: no crash in 60 full runs on Windows, all with exit code 0: 20 in a row on the owner's PC (Windows 11, Node 22.24.0, main plus the probe files) and 40 on GitHub's `windows-latest` (Node 22, the code of this PR). The PC's event log has no crash record either. Without a crash there is nothing to compare, so no setting was changed and the rule in `AGENTS.md` stays. Next time it happens, keep the full output and the faulting module from the Windows event log.
