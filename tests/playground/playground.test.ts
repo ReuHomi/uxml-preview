@@ -111,8 +111,15 @@ describe('examples', () => {
     return e!;
   };
 
-  it('names say what was compared: no "slots" (not supported), coordinates for the representative screen', () => {
-    expect(EXAMPLES.some((e) => /slot/i.test(e.name))).toBe(false);
+  it('names say what was compared: template slots showcase works in 0.9.0 and representative screen names coordinates', () => {
+    const slotShowcase = EXAMPLES.find((e) => /slot/i.test(e.name));
+    expect(slotShowcase).toBeDefined();
+    const r = draw(slotShowcase!.uxml, slotShowcase!.uss, slotShowcase!.files, slotShowcase!.panel);
+    try {
+      expect(r.all.filter((w) => w.kind === 'template-slot-unsupported')).toEqual([]);
+    } finally {
+      r.dispose();
+    }
     expect(find(/^Representative screen/).name).toMatch(/coordinates/);
   });
 

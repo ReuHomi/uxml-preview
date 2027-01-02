@@ -57,8 +57,8 @@ const box = (r: RenderResult, name: string) => {
   return r.boxes.get(id as never)!;
 };
 
-it('the first example a visitor sees is a 0.8.0 one', () => {
-  expect(EXAMPLES[0]!.name).toMatch(/^New in 0\.8\.0/);
+it('the first example a visitor sees is the Unity 6.7 flagship showcase', () => {
+  expect(EXAMPLES[0]!.name).toMatch(/^Showcase: Unity 6\.7/);
 });
 
 describe('New in 0.8.0: spaces follow the text generator', () => {

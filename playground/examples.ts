@@ -9,12 +9,23 @@
  */
 
 import type { FaceInfo } from '../src/render/measure';
+import type { ImageAsset, ResolveAsset, Theme } from '../src/index';
+import type { SvgResult } from '../src/svg';
+import { prepareSvg } from '../src/svg';
 import { KNOWN_FONT_ASSET_FORMATS, readFontAssetText } from '../src/unity-project/font-asset';
 import notoFont from '../tests/unity-project/font-assets/6000.3.25f1/noto-sans-kr/NotoSansKR[wght] SDF.asset?raw';
 import { CASES, PANEL } from '../tests/golden/cases';
 
+export type ExampleCategory =
+  | 'Showcases (Unity 6.7)'
+  | 'Measured Unity Behaviour'
+  | 'USS vs CSS & Diagnostics';
+
 export interface Example {
   name: string;
+  category?: ExampleCategory;
+  defaultTheme?: Theme;
+  defaultStates?: Record<string, string[]>;
   uxml: string;
   uss: string;
   files?: Record<string, string>;
@@ -56,15 +67,31 @@ const ICON =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAQCAIAAAAphe5+AAAAM0lEQVR4nO3P' +
   'QQ0AAAzCwOlD1zRih6nYg6RNDdykvEli6W+t/wYAAAAAAAAAAADQD6juABdmAFJnsc7KAAAAAElFTkSuQmCC';
 
+const svgIcon = (body: string, viewBox = '0 0 24 24', sizeAttrs = ''): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" ${sizeAttrs}><g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+
+const SVG_ICONS: Readonly<Record<string, string>> = {
+  'sliders.svg': svgIcon('<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#ffffff"/><circle cx="15" cy="12" r="2" fill="#ffffff"/><circle cx="7" cy="18" r="2" fill="#ffffff"/>'),
+  'monitor.svg': svgIcon('<rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/>'),
+  'speaker.svg': svgIcon('<polygon points="4,9 8,9 13,5 13,19 8,15 4,15"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>'),
+  'gamepad.svg': svgIcon('<rect x="2" y="7" width="20" height="11" rx="5"/><line x1="7" y1="10.5" x2="7" y2="14.5"/><line x1="5" y1="12.5" x2="9" y2="12.5"/><circle cx="16" cy="11" r="1" fill="#ffffff"/><circle cx="18" cy="14" r="1" fill="#ffffff"/>'),
+  'user.svg': svgIcon('<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+  'shield.svg': svgIcon('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', '0 0 24 24', 'width="36" height="36"'),
+  'spark.svg': svgIcon('<polygon points="12,2 14.8,9.2 22,12 14.8,14.8 12,22 9.2,14.8 2,12 9.2,9.2" fill="#ffffff"/>', '0 0 24 24', 'width="16" height="16"'),
+};
+
 /**
  * Purpose:      stand in for the host application's asset resolution.
  * Ensures:      returns null for anything it does not know, so the placeholder
  *               and its warning stay reachable — that path is the interesting
  *               one for everybody whose project this playground is not.
  */
-export function resolveAsset(path: string): string | null {
-  return path.endsWith('/icon.png') ? ICON : null;
-}
+export const resolveAsset: ResolveAsset = (path: string): string | ImageAsset | SvgResult | null => {
+  if (path.endsWith('/icon.png')) return ICON;
+  const file = path.split('/').pop() ?? '';
+  const svg = SVG_ICONS[file];
+  return svg === undefined ? null : prepareSvg(svg);
+};
 
 /**
  * The representative screen, taken from the golden set rather than retyped.
@@ -78,7 +105,459 @@ const inventory = CASES.find((c) => c.name === 'inventory')!;
 
 export const EXAMPLES: Example[] = [
   {
+    name: 'Showcase: Unity 6.7 game settings (15 controls, SVG icons, gap, gradients)',
+    category: 'Showcases (Unity 6.7)',
+    defaultTheme: 'runtime',
+    panel: { width: 800, height: 600 },
+    uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!--
+    Flagship Unity 6.7 showcase: all 15 supported controls rendered together with
+    gap, linear-gradient(), box-shadow, white-only SVG icons via prepareSvg + tint,
+    ScrollView implicit wrappers, and interactive :hover / :focus / :checked / :disabled
+    styles. Try toggling Theme (Runtime / Editor) or clicking an element + state pills!
+  -->
+  <ui:VisualElement name="screen" class="screen">
+    <ui:VisualElement name="sidebar" class="sidebar">
+      <ui:VisualElement class="brand">
+        <ui:Image name="brand-icon" source="project://database/Assets/Icons/spark.svg" tint-color="#ffffff" class="brand-icon" />
+        <ui:Label name="app-title" text="Settings" class="app-title" />
+      </ui:VisualElement>
+      <ui:Button name="nav-general" class="nav">
+        <ui:Image source="project://database/Assets/Icons/sliders.svg" tint-color="#5F646C" class="nav-icon" />
+        <ui:Label text="General" class="nav-text" />
+      </ui:Button>
+      <ui:Button name="nav-display" class="nav nav--active">
+        <ui:Image source="project://database/Assets/Icons/monitor.svg" tint-color="#3E5C80" class="nav-icon" />
+        <ui:Label text="Display" class="nav-text" />
+      </ui:Button>
+      <ui:Button name="nav-audio" class="nav">
+        <ui:Image source="project://database/Assets/Icons/speaker.svg" tint-color="#5F646C" class="nav-icon" />
+        <ui:Label text="Audio" class="nav-text" />
+      </ui:Button>
+      <ui:Button name="nav-controls" class="nav">
+        <ui:Image source="project://database/Assets/Icons/gamepad.svg" tint-color="#5F646C" class="nav-icon" />
+        <ui:Label text="Controls" class="nav-text" />
+      </ui:Button>
+      <ui:Button name="nav-account" class="nav">
+        <ui:Image source="project://database/Assets/Icons/user.svg" tint-color="#5F646C" class="nav-icon" />
+        <ui:Label text="Account" class="nav-text" />
+      </ui:Button>
+      <ui:VisualElement class="grow" />
+      <ui:Box name="profile" class="profile">
+        <ui:VisualElement class="identity">
+          <ui:VisualElement name="avatar" class="avatar">
+            <ui:Label text="MK" class="avatar-text" />
+          </ui:VisualElement>
+          <ui:VisualElement>
+            <ui:Label name="profile-name" text="Mira Kovac" class="profile-name" />
+            <ui:Label name="profile-plan" text="3.2 of 5 GB used" class="caption" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:ProgressBar name="cloud" value="64" class="cloud" />
+        <ui:TextElement name="cloud-note" text="Synced 2 minutes ago" class="caption" />
+      </ui:Box>
+    </ui:VisualElement>
+    <ui:VisualElement name="main" class="main">
+      <ui:VisualElement class="hero-bar">
+        <ui:VisualElement>
+          <ui:Label name="page-title" text="Display" class="page-title" />
+          <ui:Label name="page-subtitle" text="Resolution, image quality and frame pacing." class="page-subtitle" />
+        </ui:VisualElement>
+        <ui:Label text="UNITY 6.7 LTS" class="pill" />
+      </ui:VisualElement>
+      <ui:ScrollView name="settings-scroll" class="scroll">
+        <ui:GroupBox name="screen-group" class="group">
+          <ui:Label name="screen-heading" text="SCREEN" class="heading" />
+          <ui:VisualElement name="row-fullscreen" class="row">
+            <ui:VisualElement class="row-text">
+              <ui:Label name="fullscreen-label" text="Fullscreen" class="row-label" />
+              <ui:Label name="fullscreen-desc" text="Use the whole display." class="row-desc" />
+            </ui:VisualElement>
+            <ui:Toggle name="fullscreen" value="true" />
+          </ui:VisualElement>
+          <ui:VisualElement name="row-vsync" class="row">
+            <ui:VisualElement class="row-text">
+              <ui:Label name="vsync-label" text="V-Sync" class="row-label" />
+              <ui:Label name="vsync-desc" text="Match the monitor refresh rate." class="row-desc" />
+            </ui:VisualElement>
+            <ui:Toggle name="vsync" />
+          </ui:VisualElement>
+          <ui:VisualElement name="row-quality" class="row">
+            <ui:VisualElement class="row-text">
+              <ui:Label name="quality-label" text="Quality" class="row-label" />
+              <ui:Label name="quality-desc" text="Textures, shadows and effects." class="row-desc" />
+            </ui:VisualElement>
+            <ui:VisualElement name="quality" class="segmented">
+              <ui:RadioButton name="q-low" text="Low" class="seg" />
+              <ui:RadioButton name="q-medium" text="Medium" class="seg" />
+              <ui:RadioButton name="q-high" text="High" value="true" class="seg" />
+              <ui:RadioButton name="q-ultra" text="Ultra" class="seg" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+          <ui:VisualElement name="row-brightness" class="row">
+            <ui:VisualElement class="row-text">
+              <ui:Label name="brightness-label" text="Brightness" class="row-label" />
+              <ui:Label name="brightness-desc" text="Adjust until the logo is barely visible." class="row-desc" />
+            </ui:VisualElement>
+            <ui:Slider name="brightness" low-value="0" high-value="1" value="0.6" class="control-slider" />
+          </ui:VisualElement>
+          <ui:VisualElement name="row-frames" class="row">
+            <ui:VisualElement class="row-text">
+              <ui:Label name="frames-label" text="Frame limit" class="row-label" />
+              <ui:Label name="frames-desc" text="Frames per second." class="row-desc" />
+            </ui:VisualElement>
+            <ui:SliderInt name="frame-limit" low-value="30" high-value="240" value="144" show-input-field="true" class="control-slider" />
+          </ui:VisualElement>
+        </ui:GroupBox>
+        <ui:GroupBox name="interface-group" class="group">
+          <ui:Label name="interface-heading" text="INTERFACE" class="heading" />
+          <ui:VisualElement name="row-scale" class="row">
+            <ui:VisualElement class="row-text">
+              <ui:Label name="scale-label" text="UI scale" class="row-label" />
+              <ui:Label name="scale-desc" text="Size of menus and text." class="row-desc" />
+            </ui:VisualElement>
+            <ui:VisualElement class="stepper">
+              <ui:RepeatButton name="scale-down" text="-" class="step" />
+              <ui:Label name="scale-value" text="100%" class="step-value" />
+              <ui:RepeatButton name="scale-up" text="+" class="step" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+          <ui:VisualElement name="row-name" class="row row--last">
+            <ui:VisualElement class="row-text">
+              <ui:Label name="name-label" text="Display name" class="row-label" />
+              <ui:Label name="name-desc" text="Shown to other players." class="row-desc" />
+            </ui:VisualElement>
+            <ui:TextField name="display-name" value="Mira" class="control-field" />
+          </ui:VisualElement>
+        </ui:GroupBox>
+      </ui:ScrollView>
+      <ui:VisualElement name="footer" class="footer">
+        <ui:TextElement name="restart-note" text="Some changes apply after a restart." class="caption" />
+        <ui:VisualElement class="grow" />
+        <ui:Button name="reset" text="Reset" class="btn btn--ghost" />
+        <ui:Button name="cancel" text="Cancel" class="btn" />
+        <ui:Button name="apply" text="Apply" class="btn btn--primary" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>
+`,
+    uss: `.screen {
+  --accent: #3E5C80;
+  --accent-bright: #5B84B5;
+  width: 800px;
+  height: 600px;
+  flex-direction: row;
+  background-color: #F7F7F5;
+  color: #23262B;
+  font-size: 13px;
+}
+.grow { flex-grow: 1; }
+
+/* sidebar */
+.sidebar {
+  width: 196px;
+  padding: 20px 14px 16px 14px;
+  gap: 2px;
+  background-color: #EFEFEC;
+  border-right-width: 1px;
+  border-color: #E0E0DC;
+}
+.brand {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px 4px;
+}
+.brand-icon {
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border-radius: 6px;
+  background-image: linear-gradient(135deg, #3E5C80, #6B8EC2);
+}
+.app-title { font-size: 17px; -unity-font-style: bold; margin: 0; padding: 0; }
+.nav {
+  height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  gap: 8px;
+  border-width: 0;
+  border-left-width: 2px;
+  border-radius: 6px;
+  border-color: transparent;
+  background-color: transparent;
+  color: #5F646C;
+  -unity-text-align: middle-left;
+  flex-direction: row;
+  align-items: center;
+}
+.nav:hover { background-color: #E8E9E5; color: #1E2125; }
+.nav--active {
+  background-color: #E1E4EA;
+  border-left-color: var(--accent);
+  color: #1E2125;
+  -unity-font-style: bold;
+}
+.nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+.nav-text { margin: 0; padding: 0; }
+
+.profile {
+  padding: 12px;
+  border-width: 1px;
+  border-radius: 8px;
+  border-color: #E0E0DC;
+  background-color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+.identity { flex-direction: row; align-items: center; gap: 9px; margin-bottom: 10px; }
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  background-image: radial-gradient(circle at top left, #6B8EC2, #3E5C80);
+  align-items: center;
+  justify-content: center;
+}
+.avatar-text { font-size: 11px; color: #FFFFFF; padding: 0; -unity-font-style: bold; }
+.profile-name { font-size: 12px; padding: 0; -unity-font-style: bold; }
+.caption { font-size: 11px; color: #7A7F87; padding: 0; white-space: nowrap; }
+.cloud { margin: 0 0 6px 0; }
+.cloud .unity-progress-bar__container { min-height: 6px; max-height: 6px; }
+.cloud .unity-progress-bar__background { border-width: 0; border-radius: 3px; background-color: #E3E3DF; }
+.cloud .unity-progress-bar__progress { margin: 0; border-radius: 3px; background-color: var(--accent); }
+
+/* main */
+.main { flex-grow: 1; padding: 20px 24px 16px 24px; }
+.hero-bar {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background-image: linear-gradient(110deg, #27384D, #3E5C80, #5579A6);
+  box-shadow: 0 4px 14px rgba(39, 56, 77, 0.22);
+}
+.page-title { font-size: 19px; color: #FFFFFF; padding: 0; -unity-font-style: bold; }
+.page-subtitle { font-size: 11px; color: rgba(255, 255, 255, 0.8); padding: 0; margin-top: 2px; }
+.pill {
+  font-size: 10px;
+  color: #FFFFFF;
+  -unity-font-style: bold;
+  padding: 4px 8px;
+  border-radius: 99px;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+.scroll { flex-grow: 1; }
+.group { margin: 0 0 12px 0; padding: 0; }
+.heading { font-size: 10px; color: #7C828C; padding: 0; margin: 0 0 2px 0; -unity-font-style: bold; }
+.row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  border-bottom-width: 1px;
+  border-color: #E6E6E2;
+}
+.row--last { border-bottom-width: 0; }
+.row-label { padding: 0; }
+.row-desc { font-size: 11px; color: #8A8F96; padding: 0; margin-top: 1px; }
+
+.unity-toggle { margin: 0; }
+.unity-toggle__checkmark {
+  width: 16px;
+  height: 16px;
+  border-width: 1px;
+  border-radius: 4px;
+  border-color: #C9CBC6;
+  background-color: #FFFFFF;
+}
+.unity-toggle__input:checked > .unity-toggle__checkmark { background-color: var(--accent); border-color: var(--accent); }
+
+.segmented { flex-direction: row; padding: 2px; border-radius: 7px; background-color: #EAEAE6; }
+.seg { margin: 0; }
+.seg .unity-radio-button__checkmark-background { display: none; }
+.seg .unity-radio-button__input { padding: 3px 10px; border-radius: 5px; border-width: 1px; border-color: transparent; }
+.seg .unity-radio-button__text { margin: 0; font-size: 12px; color: #6B7079; }
+.seg .unity-radio-button__input:checked { background-color: #FFFFFF; border-color: #DADBD6; }
+.seg .unity-radio-button__input:checked > .unity-radio-button__text { color: #1E2125; -unity-font-style: bold; }
+
+.control-slider { width: 210px; margin: 0; }
+.unity-base-slider__tracker { height: 4px; margin-top: -2px; border-width: 0; border-radius: 2px; background-color: #DCDDD8; }
+.unity-base-slider__dragger {
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-width: 2px;
+  border-radius: 7px;
+  border-color: #FFFFFF;
+  background-color: var(--accent);
+}
+.unity-base-slider__text-field { width: 46px; margin-left: 8px; }
+
+.control-field { width: 170px; margin: 0; }
+.unity-base-text-field__input {
+  padding: 4px 8px;
+  border-width: 1px;
+  border-radius: 6px;
+  border-color: #D5D6D2;
+  background-color: #FFFFFF;
+  color: #23262B;
+}
+.unity-base-text-field:focus > .unity-base-text-field__input { border-color: var(--accent); }
+
+.stepper { flex-direction: row; align-items: center; }
+.step {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border-width: 1px;
+  border-radius: 6px;
+  border-color: #D5D6D2;
+  background-color: #FFFFFF;
+  color: #3B3F45;
+  -unity-text-align: middle-center;
+}
+.step-value { width: 52px; padding: 0; -unity-text-align: middle-center; }
+
+.footer {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top-width: 1px;
+  border-color: #E6E6E2;
+}
+.btn {
+  height: 32px;
+  margin: 0;
+  padding: 0 16px;
+  border-width: 1px;
+  border-radius: 6px;
+  border-color: #D5D6D2;
+  background-color: #FFFFFF;
+  color: #23262B;
+}
+.btn:hover { background-color: #F0F1EE; }
+.btn:disabled { opacity: 0.45; }
+.btn--ghost { border-color: transparent; background-color: transparent; color: #6B7079; }
+.btn--primary {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: #FFFFFF;
+  -unity-font-style: bold;
+  box-shadow: 0 2px 6px rgba(62, 92, 128, 0.28);
+}
+.btn--primary:hover { background-color: var(--accent-bright); border-color: var(--accent-bright); }
+`,
+  },
+  {
+    name: 'Showcase: Composed template cards, slots & SVG badges (Unity 6.7)',
+    category: 'Showcases (Unity 6.7)',
+    defaultTheme: 'editor',
+    panel: { width: 720, height: 380 },
+    files: {
+      'Parts/Card.uxml': `<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="Card.uss" />
+  <ui:VisualElement name="card-shell" class="card-shell">
+    <ui:VisualElement name="badge-slot" slot-name="badge" class="badge-slot" />
+    <ui:Image name="emblem" source="project://database/Assets/Icons/shield.svg" tint-color="#8CB4FF" class="emblem" />
+    <ui:Label name="card-title" text="Untitled" class="card-title" />
+    <ui:VisualElement name="card-body" content-container="true" class="card-body" />
+  </ui:VisualElement>
+</ui:UXML>
+`,
+      'Parts/Card.uss': `.card-shell {
+  width: 204px;
+  padding: 16px;
+  gap: 8px;
+  border-radius: 12px;
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.12);
+  background-image: radial-gradient(circle at top right, #31415C, #1C212B);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+.badge-slot {
+  position: absolute;
+  top: -10px;
+  right: 14px;
+  z-index: 2;
+}
+.emblem { width: 36px; height: 36px; }
+.card-title { font-size: 16px; color: #F1F5F9; -unity-font-style: bold; margin: 0; padding: 0; }
+.card-body { gap: 4px; }
+`,
+    },
+    uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!--
+    Unity 6.7 template composition:
+    - Switch to the "Files" tab on the left to inspect or edit Parts/Card.uxml & Parts/Card.uss live.
+    - slot="badge" routes into slot-name="badge" (floating above the card with z-index: 2).
+    - Ordinary children route into content-container="true".
+    - AttributeOverrides changes the title per instance without duplicating markup.
+  -->
+  <ui:Template name="Card" src="Parts/Card.uxml" />
+  <ui:VisualElement name="stage" class="stage">
+    <ui:Label text="Composed Template Cards · Unity 6.7 Slots" class="heading" />
+    <ui:VisualElement class="row">
+      <ui:Instance name="card-a" template="Card">
+        <AttributeOverrides element-name="card-title" text="Vanguard" />
+        <ui:Label slot="badge" text="NEW" class="ribbon ribbon--new" />
+        <ui:Label text="Frontline defense unit" class="desc" />
+        <ui:Button text="Deploy" class="action" />
+      </ui:Instance>
+      <ui:Instance name="card-b" template="Card">
+        <AttributeOverrides element-name="card-title" text="Ranger" />
+        <ui:Label slot="badge" text="RARE" class="ribbon ribbon--rare" />
+        <ui:Label text="Long-range scout" class="desc" />
+        <ui:Button text="Equip" class="action" />
+      </ui:Instance>
+      <ui:Instance name="card-c" template="Card">
+        <AttributeOverrides element-name="card-title" text="Medic" />
+        <ui:Label text="Field support kit" class="desc" />
+        <ui:Button text="Select" class="action" />
+      </ui:Instance>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>
+`,
+    uss: `.stage {
+  flex-grow: 1;
+  padding: 28px 24px;
+  gap: 24px;
+  background-image: linear-gradient(135deg, #14171F, #1F2430);
+}
+.heading { font-size: 18px; color: #E2E8F0; -unity-font-style: bold; margin: 0; padding: 0; }
+.row { flex-direction: row; gap: 20px; align-items: flex-start; }
+.ribbon {
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 10px;
+  color: #FFFFFF;
+  -unity-font-style: bold;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.ribbon--new { background-color: #2563EB; }
+.ribbon--rare { background-color: #D97706; }
+.desc { font-size: 12px; color: #94A3B8; padding: 0; margin: 0 0 8px 0; white-space: normal; }
+.action {
+  height: 30px;
+  margin: 0;
+  border-radius: 6px;
+  border-width: 1px;
+  border-color: rgba(140, 180, 255, 0.35);
+  background-color: rgba(140, 180, 255, 0.14);
+  color: #DBEAFE;
+  -unity-font-style: bold;
+}
+.action:hover { background-color: rgba(140, 180, 255, 0.28); }
+`,
+  },
+  {
     name: 'New in 0.8.0: spaces follow the text generator',
+    category: 'Measured Unity Behaviour',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
@@ -109,6 +588,7 @@ Label { color: rgb(232, 235, 242); font-size: 14px; }
   },
   {
     name: 'New in 0.8.0: line height from a Unity font asset',
+    category: 'Measured Unity Behaviour',
     panel: { width: 640, height: 360 },
     files: { 'Assets/Fonts/NotoSansKR SDF.asset': notoFont },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
@@ -143,6 +623,7 @@ Label { color: rgb(232, 235, 242); font-size: 20px; }
 
   {
     name: 'New in 0.9.0: gap, gradients, box-shadow, z-index (Unity 6.7)',
+    category: 'Measured Unity Behaviour',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
@@ -181,6 +662,7 @@ Label { color: rgb(232, 235, 242); font-size: 20px; }
   },
   {
     name: 'Templates: reusable parts and a caught override typo',
+    category: 'USS vs CSS & Diagnostics',
     panel: { width: 640, height: 360 },
     files: {
       'ItemSlot.uxml': `<ui:UXML xmlns:ui="UnityEngine.UIElements">
@@ -234,12 +716,14 @@ Label { color: rgb(232, 235, 242); font-size: 20px; }
   },
   {
     name: 'Representative screen (coordinates compared with Unity)',
+    category: 'Measured Unity Behaviour',
     panel: PANEL,
     uxml: inventory.uxml,
     uss: inventory.uss,
   },
   {
     name: 'Text: Unity line height, letter spacing, fallback fonts',
+    category: 'Measured Unity Behaviour',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
@@ -276,6 +760,7 @@ Label { color: rgb(232, 235, 242); font-size: 20px; }
   },
   {
     name: 'Layout: aspect-ratio (Unity 6.3+)',
+    category: 'Measured Unity Behaviour',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
@@ -300,6 +785,7 @@ Label { color: rgb(224, 228, 238); margin-bottom: 12px; }
   },
   {
     name: 'Values Unity cannot apply',
+    category: 'USS vs CSS & Diagnostics',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
@@ -333,6 +819,7 @@ Label { color: rgb(240, 242, 248); }
   },
   {
     name: 'Inventory panel',
+    category: 'Measured Unity Behaviour',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!-- USS flex-direction defaults to column, unlike CSS. -->
@@ -387,6 +874,7 @@ Label { color: rgb(240, 242, 248); }
 
   {
     name: 'Traps: column by default, sibling order without z-index',
+    category: 'USS vs CSS & Diagnostics',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
@@ -443,6 +931,7 @@ Label { color: rgb(240, 242, 248); }
 
   {
     name: 'Design tokens with var()',
+    category: 'USS vs CSS & Diagnostics',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!-- Custom properties inherit, so :root is where tokens live. -->
@@ -483,6 +972,7 @@ Label { color: rgb(240, 242, 248); }
 
   {
     name: 'Layout: flex-grow and alignment',
+    category: 'Measured Unity Behaviour',
     panel: { width: 800, height: 450 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:VisualElement class="app">
@@ -560,6 +1050,7 @@ Label { color: rgb(240, 242, 248); }
 
   {
     name: 'Unsupported controls: warned, not lost',
+    category: 'USS vs CSS & Diagnostics',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:custom="MyGame.UI">
   <!--
