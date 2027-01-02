@@ -193,7 +193,8 @@ USS 위치의 `url`은 그 시트에 `resolveImport`가 돌려준 `id`이고, �
 
 ## `uxml-preview/unity-project` (Node 전용)
 
-`node:fs`를 쓰므로 주 엔트리와 따로 둔다(`import { readFontAsset } from 'uxml-preview/unity-project'`).
+`buildGuidIndex`가 `node:fs`를 쓰므로 주 엔트리와 따로 둔다. `readFontAsset`·`KNOWN_FONT_ASSET_FORMATS`와 그 타입은 Node API가 필요 없어,
+0.9.0 다음 릴리스부터 주 엔트리에서도 내보낸다(`import { readFontAsset } from 'uxml-preview'`). 브라우저 호스트는 이것을 쓴다.
 
 - `readFontAsset(text)` — Unity Text Core 글꼴 에셋(`.asset` YAML 글)에서 `faceInfo`를 읽어, Unity 없이 `resolveFont`에 답하게 한다.
   순수 함수이고 파일을 읽지 않는다. 결과는 둘 중 하나다.

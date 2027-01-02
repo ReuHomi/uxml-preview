@@ -207,7 +207,8 @@ main entry does not load its XML parser (`saxes`).
 
 ## `uxml-preview/unity-project` (Node only)
 
-It uses `node:fs`, so it is a subpath of its own (`import { readFontAsset } from 'uxml-preview/unity-project'`).
+`buildGuidIndex` uses `node:fs`, so this is a subpath of its own. `readFontAsset`, `KNOWN_FONT_ASSET_FORMATS` and their types need no
+Node API: since the release after 0.9.0 the main entry exports them too (`import { readFontAsset } from 'uxml-preview'`), for browser hosts.
 
 - `readFontAsset(text)` — reads the `faceInfo` of a Unity Text Core font asset (the `.asset` YAML text), so a host can answer
   `resolveFont` without Unity. Pure: it reads no files. The result is one of two shapes.

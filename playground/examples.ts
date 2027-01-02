@@ -12,7 +12,7 @@ import type { FaceInfo } from '../src/render/measure';
 import type { ImageAsset, ResolveAsset, Theme } from '../src/index';
 import type { SvgResult } from '../src/svg';
 import { prepareSvg } from '../src/svg';
-import { KNOWN_FONT_ASSET_FORMATS, readFontAssetText } from '../src/unity-project/font-asset';
+import { readFontAsset } from '../src/index';
 import notoFont from '../tests/unity-project/font-assets/6000.3.25f1/noto-sans-kr/NotoSansKR[wght] SDF.asset?raw';
 import { CASES, PANEL } from '../tests/golden/cases';
 
@@ -51,7 +51,7 @@ export function resolveExampleImport(
 export function resolveExampleFont(files: Readonly<Record<string, string>> | undefined, path: string): { family: string; faceInfo: FaceInfo } | null {
   const entry = Object.entries(files ?? {}).find(([key]) => key.endsWith('.asset') && path.endsWith(key));
   if (entry === undefined) return null;
-  const result = readFontAssetText(entry[1], KNOWN_FONT_ASSET_FORMATS);
+  const result = readFontAsset(entry[1]);
   return 'faceInfo' in result ? { family: 'sans-serif', faceInfo: result.faceInfo } : null;
 }
 

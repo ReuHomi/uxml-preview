@@ -1097,3 +1097,12 @@ Unity Hub opened the isolated measurement project. On a real runtime panel, 12 I
 - PR #52 is merged to `main` (`4325a7b`).
 - The review of issue #47 found a larger defect than the issue described: a token that is defined, with a fallback that has parentheses, left a `)` in the value and gave no warning. `findVar` in `src/style/resolve.ts` now reads to the matching parenthesis. Seven new tests failed before the change.
 - Not decided here: which fallbacks Unity 6.7 accepts, an empty fallback, and shorthands other than `gap`. Issue #47 stays open for the probe.
+
+## 2027-01-02 — File ids for resolveImport, and the font asset reader in the main entry
+
+- PR #53 is merged to `main` (`6df3cd1`).
+- Issue #24: `resolveImport` may return `{ text, id }`, for stylesheets and for templates. Before the change, the six-file case of the issue made five calls, loaded four sheets and lost `Leaf.uss`. Now it makes six calls and loads six sheets. String results keep their contract: `from` is exactly the received `url`. The third point of the issue's proposal (the core composes a path for a string result) is not done, because it breaks that contract, which `tests/structure/import-from.test.ts` checks.
+- New ids for the same file hide a cycle. The first version had no limit for templates, and a template with two Instances of itself did not end within 100 seconds. The limits are 1,000 imported stylesheets with an id and 10,000 Instances of files with an id. They are not Unity limits.
+- Issue #48: the main entry exports `readFontAsset`. Its contract (rules C1-C9) moved to `src/unity-project/font-asset.ts`. The headers of the pinned tests still name `index.ts`, which points to the new place.
+- The README example imports from `uxml-preview/unity-project`, because the main entry of the published 0.9.0 does not have the reader. Change it with the next release.
+- The VS Code extension passes its 222 tests with this build of the core, without a change.

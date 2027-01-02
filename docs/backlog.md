@@ -314,7 +314,7 @@ An external contributor implements it. This section is what we hand over (2026-1
 record from the time of preparation. We ran the 14 inputs of the adversarial review (`font-asset-2026-11-11/*-input.yaml`): 12 are the same, `k` is replaced by C3 (seen comes from the candidate
 document), and `h` differs. The review expected a missing `m_LineHeight` to be allowed, and C5 (a later owner decision) made it `malformed`.
 
-- **Contract**: `src/unity-project/index.ts` (the `uxml-preview/unity-project` entry).
+- **Contract**: the JSDoc of `readFontAsset` in `src/unity-project/font-asset.ts` (in `src/unity-project/index.ts` until 2027-01-02).
   `readFontAsset(text: string): FontAssetResult` is a pure function and reads no files. It is a stub now and throws `not implemented`.
   - Read: `{ format: { scriptFileId, scriptGuid, version }, sourceFontGuid: string | null, faceInfo: { pointSize, ascentLine, descentLine, lineHeight? } }`.
     `faceInfo` has the same type as the `FaceInfo` that `resolveFont` returns, and the values are float32 (`Math.fround`). In 1.1.0 `lineHeight` is always present (C5).

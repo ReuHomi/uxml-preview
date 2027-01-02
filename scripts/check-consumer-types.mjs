@@ -15,11 +15,13 @@ try {
   symlinkSync(root, join(dir, 'node_modules', 'uxml-preview'), 'junction');
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }));
   writeFileSync(join(dir, 'a.ts'), [
-    "import { parse, render, type ImageAsset } from 'uxml-preview';",
+    "import { parse, readFontAsset, render, type ImageAsset, type ResolvedImport } from 'uxml-preview';",
     "import { prepareSvg } from 'uxml-preview/svg';",
-    "import { buildGuidIndex } from 'uxml-preview/unity-project';",
-    'export const used: unknown[] = [parse, render, prepareSvg, buildGuidIndex];',
-    'export type Used = ImageAsset;',
+    "import { buildGuidIndex, readFontAsset as nodeReadFontAsset } from 'uxml-preview/unity-project';",
+    'export const used: unknown[] = [parse, render, prepareSvg, buildGuidIndex, readFontAsset, nodeReadFontAsset];',
+    'export type Used = ImageAsset | ResolvedImport;',
+    "parse('', undefined, { resolveImport: (url: string): string | null => url });",
+    "parse('', undefined, { resolveImport: (url, from) => ({ text: '', id: `${from}/${url}` }) });",
   ].join('\n'));
   let failed = false;
   for (const resolution of ['NodeNext', 'Bundler']) {

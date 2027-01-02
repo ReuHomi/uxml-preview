@@ -9,6 +9,8 @@
   second level on, a URL alone did not say which file it came from, so two `@import "Base.uss"` chains got the same
   `from` and one of them lost its styles. A host that returns a string gets the same calls, sheets and warnings as
   before. Code that calls a `TemplateResolver` itself must now accept the object too. New types: `ResolvedImport`, `ImportResult`.
+- **`readFontAsset` and `KNOWN_FONT_ASSET_FORMATS` in the main entry** (#48), with their types. They need no Node API, but
+  `uxml-preview/unity-project` does, so a browser bundle could not use them. That entry still exports them.
 
 ### Fixed
 
