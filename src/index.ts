@@ -45,6 +45,7 @@ export type {
 // Parsing, templates, serialization
 export { parse };
 export type { ParseOptions } from './parser/document';
+export type { ImportResult, ResolvedImport } from './parser/resolved-import';
 export { serialize } from './serializer/document';
 export { collectDependencies, expandTemplates, TEMPLATE_DEPTH_LIMIT } from './template/expand';
 export type { TemplateExpansion, TemplateResolver } from './template/expand';
@@ -72,6 +73,14 @@ export type { RenderOptions, RenderResult } from './render/render';
 export type { ImageAsset, ResolveAsset } from './render/css-map';
 export { createDefaultMeasureText, textHeight, EDITOR_DEFAULT_FACE_INFO } from './render/measure';
 export type { FaceInfo } from './render/measure';
+export { KNOWN_FONT_ASSET_FORMATS, readFontAsset } from './unity-project/font-asset';
+export type {
+  FontAssetFormat,
+  FontAssetNotRead,
+  FontAssetRead,
+  FontAssetResult,
+  KnownFontAssetFormat,
+} from './unity-project/font-asset';
 export { NODE_ATTRIBUTE, PART_ATTRIBUTE, PART_OWNER_ATTRIBUTE } from './render/paint';
 export { classifyVisibility } from './render/visibility';
 export type { Visibility } from './render/visibility';

@@ -9,10 +9,10 @@
  */
 
 import type { FaceInfo } from '../src/render/measure';
-import type { ImageAsset, ResolveAsset, Theme } from '../src/index';
+import type { ImageAsset, ResolveAsset, ResolvedImport, Theme } from '../src/index';
 import type { SvgResult } from '../src/svg';
 import { prepareSvg } from '../src/svg';
-import { KNOWN_FONT_ASSET_FORMATS, readFontAssetText } from '../src/unity-project/font-asset';
+import { readFontAsset } from '../src/index';
 import notoFont from '../tests/unity-project/font-assets/6000.3.25f1/noto-sans-kr/NotoSansKR[wght] SDF.asset?raw';
 import { CASES, PANEL } from '../tests/golden/cases';
 
@@ -32,16 +32,27 @@ export interface Example {
   panel?: { width: number; height: number };
 }
 
+/**
+ * Purpose: the playground's `resolveImport`, and the example of one for other hosts.
+ * Ensures: a reference is relative to the file that contains it, and the id is the normalized file
+ *          key. `/…` and `project://database/…` start at the root. A missing file is null: a file of
+ *          the same name in another folder is never a substitute.
+ */
 export function resolveExampleImport(
   files: Readonly<Record<string, string>>,
   url: string,
   from: string | null,
-): string | null {
-  if (from !== null && from.includes('/')) {
-    const relative = files[`${from.slice(0, from.lastIndexOf('/') + 1)}${url}`];
-    if (relative !== undefined) return relative;
+): ResolvedImport | null {
+  const rooted = /^(?:project:\/\/database)?\/([^?#]*)/.exec(url)?.[1];
+  const folder = from === null ? '' : from.slice(0, from.lastIndexOf('/') + 1);
+  const parts: string[] = [];
+  for (const part of (rooted ?? folder + url).split('/')) {
+    if (part === '..') {
+      if (parts.pop() === undefined) return null;
+    } else if (part !== '.') parts.push(part);
   }
-  return files[url] ?? null;
+  const id = parts.join('/');
+  return Object.hasOwn(files, id) ? { text: files[id]!, id } : null;
 }
 
 /**
@@ -51,7 +62,7 @@ export function resolveExampleImport(
 export function resolveExampleFont(files: Readonly<Record<string, string>> | undefined, path: string): { family: string; faceInfo: FaceInfo } | null {
   const entry = Object.entries(files ?? {}).find(([key]) => key.endsWith('.asset') && path.endsWith(key));
   if (entry === undefined) return null;
-  const result = readFontAssetText(entry[1], KNOWN_FONT_ASSET_FORMATS);
+  const result = readFontAsset(entry[1]);
   return 'faceInfo' in result ? { family: 'sans-serif', faceInfo: result.faceInfo } : null;
 }
 

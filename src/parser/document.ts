@@ -8,6 +8,8 @@ import type { ElementNode, NodeId, StyleSheet, UxmlDocument, Warning } from '../
 import { sheetLocation } from '../style/resolve';
 import { rememberTemplateResolver } from '../template/expand';
 import { decodeEntities } from './entities';
+import { IDENTIFIED_IMPORT_LIMIT, readImportResult } from './resolved-import';
+import type { ImportResult } from './resolved-import';
 import { parseUss } from './uss';
 import { parseUxml } from './uxml';
 
@@ -23,13 +25,18 @@ export interface ParseOptions {
    * knows how to turn into file contents, and there is no reason for a host to
    * implement that lookup twice.
    *
-   * `from` is the URL of the stylesheet containing this import — exactly the
-   * string this hook received as `url` when that containing sheet was itself
-   * resolved, unmodified. `null` for a `<Style src="…">` reference, which is
+   * Return the text, or `{ text, id }` when the same relative URL can mean two
+   * files. `@import "Base.uss"` in `a/Common.uss` and in `b/Common.uss` is that
+   * case: a URL alone does not say which `Base.uss` a third sheet belongs to,
+   * and the id does. See `ResolvedImport`.
+   *
+   * `from` names the file containing this import: the `id` this hook returned
+   * for that file, or, when it returned a plain string, exactly the string it
+   * received as `url` then, unmodified. `null` for a `<Style src="…">` reference, which is
    * not contained in any stylesheet. A relative `@import` cannot be resolved
    * without this: `a.uss` importing `"b.uss"` means a path relative to `a.uss`,
    * not to the UXML document, and there is no other way for the host to learn
-   * `a.uss`'s own URL at the point it resolves `b.uss`.
+   * `a.uss`'s own location at the point it resolves `b.uss`.
    *
    * Non-breaking: this is an added argument, not a replacement one, so an
    * existing one-argument callback keeps working unchanged.
@@ -38,7 +45,7 @@ export interface ParseOptions {
    * may resolve the same spelling to different files. Root-fixed URLs —
    * `project://…` or a path beginning with `/` — are deduplicated by URL alone.
    */
-  resolveImport?: (url: string, from: string | null) => string | null;
+  resolveImport?: (url: string, from: string | null) => ImportResult;
 }
 
 /**
@@ -90,12 +97,12 @@ export function parse(uxml: string, uss?: string, options?: ParseOptions): UxmlD
 
   // The document's own `<Style src="…">` sheets come first, then anything the
   // caller passed directly — so a host that supplies both keeps the last word.
-  const referenced: Array<{ text: string; origin: string; scope: NodeId }> = [];
+  const referenced: Array<{ text: string; origin: string; identified: boolean; scope: NodeId }> = [];
   for (const { url, scope } of styleReferences(tree.root)) {
     // Not contained in any stylesheet — this is the document naming its own
     // stylesheet directly, not an @import.
-    const text = options?.resolveImport?.(url, null) ?? null;
-    if (text === null) {
+    const loaded = readImportResult(options?.resolveImport?.(url, null), url);
+    if (loaded === null) {
       warnings.push({
         kind: 'import-unresolved',
         message:
@@ -108,18 +115,26 @@ export function parse(uxml: string, uss?: string, options?: ParseOptions): UxmlD
       });
       continue;
     }
-    referenced.push({ text, origin: url, scope });
+    referenced.push({ text: loaded.text, origin: loaded.id, identified: loaded.identified, scope });
   }
 
   if (uss !== undefined || referenced.length > 0) {
     // Imports are followed breadth-first. Repeating the same resolution request
     // is a cycle; the same relative spelling from a different parent is not.
     const seenImports = new Map<string, number | null>();
+    // An import of a file that already has a sheet uses that sheet, in any spelling, when the host
+    // gives ids. Without an id, two URLs are two sheets. The order this gives equals the order of
+    // one URL imported twice; what Unity does with one file named twice is unmeasured
+    // (docs/backlog.md). Each `<Style>` keeps its own sheet, as it does without ids.
+    const sheetsById = new Map<string, number>();
     const queue: Array<{ text: string; origin: string | null; sheet: number }> = [];
     let nextSheet = 0;
+    let identifiedImports = 0;
+    let limitReported = false;
     for (const reference of referenced) {
       const sheet = nextSheet++;
       queue.push({ text: reference.text, origin: reference.origin, sheet });
+      if (reference.identified && !sheetsById.has(reference.origin)) sheetsById.set(reference.origin, sheet);
       styleRoots.push({ sheet, scope: reference.scope });
     }
     if (uss !== undefined) {
@@ -146,12 +161,27 @@ export function parse(uxml: string, uss?: string, options?: ParseOptions): UxmlD
           continue;
         }
         seenImports.set(importKey, null);
-        // `next.origin` is the exact string this sheet was itself resolved
-        // with as `url` (or null if it was the top-level `uss` argument, or
-        // came from `<Style src>` — neither is contained in a stylesheet) —
-        // never reconstructed, so it stays byte-identical for the host.
-        const text = options?.resolveImport?.(item.url, next.origin) ?? null;
-        if (text === null) {
+        if (identifiedImports >= IDENTIFIED_IMPORT_LIMIT) {
+          if (!limitReported) {
+            limitReported = true;
+            warnings.push({
+              kind: 'import-unresolved',
+              message:
+                `@import "${item.url}" and the imports after it were not loaded: this document already ` +
+                `has ${IDENTIFIED_IMPORT_LIMIT} imported stylesheets. Check that resolveImport returns ` +
+                'the same id for the same file',
+              at: { in: 'uss', sheet: index, span: item.span },
+              subject: { kind: 'import', url: item.url, from: next.origin },
+            });
+          }
+          continue;
+        }
+        // `next.origin` is the id the host gave this sheet, else the exact
+        // string it was itself resolved with as `url` (null for the top-level
+        // `uss` argument) — never reconstructed, so it stays byte-identical
+        // for the host.
+        const loaded = readImportResult(options?.resolveImport?.(item.url, next.origin), item.url);
+        if (loaded === null) {
           warnings.push({
             kind: 'import-unresolved',
             message:
@@ -163,10 +193,16 @@ export function parse(uxml: string, uss?: string, options?: ParseOptions): UxmlD
           });
           continue;
         }
-        const sheet = nextSheet++;
+        const known = loaded.identified ? sheetsById.get(loaded.id) : undefined;
+        const sheet = known ?? nextSheet++;
         seenImports.set(importKey, sheet);
         item.resolvedSheet = sheet;
-        queue.push({ text, origin: item.url, sheet });
+        if (known !== undefined) continue;
+        if (loaded.identified) {
+          identifiedImports++;
+          sheetsById.set(loaded.id, sheet);
+        }
+        queue.push({ text: loaded.text, origin: loaded.id, sheet });
       }
     }
   }

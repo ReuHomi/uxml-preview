@@ -11,8 +11,11 @@
 
 import { isNonVisual } from '../controls/registry';
 import { decodeEntities } from '../parser/entities';
+import { readImportResult } from '../parser/resolved-import';
+import type { ImportResult } from '../parser/resolved-import';
 import { parseUxml } from '../parser/uxml';
 import { decodedAttribute, rawAttribute } from '../model/attributes';
+import { sheetLocation } from '../style/resolve';
 import type {
   Attribute,
   ElementNode,
@@ -24,7 +27,7 @@ import type {
   Warning,
 } from '../model/types';
 
-export type TemplateResolver = (url: string, from: string | null) => string | null;
+export type TemplateResolver = (url: string, from: string | null) => ImportResult;
 type TemplateDocumentParser = (source: string, resolver: TemplateResolver | undefined) => UxmlDocument;
 
 let parseTemplateDocument: TemplateDocumentParser | undefined;
@@ -76,6 +79,15 @@ export interface TemplateExpansion {
  */
 export const TEMPLATE_DEPTH_LIMIT = 32;
 
+/**
+ * How many Instances of files with a host id one expansion clones.
+ *
+ * A template that contains itself is found by its id. A host that gives that file a new id each
+ * time hides the cycle, and a template with two Instances of itself then grows as 2^depth before
+ * the depth limit ends it. Not a Unity limit.
+ */
+const IDENTIFIED_INSTANCE_LIMIT = 10_000;
+
 interface TemplateDeclaration {
   name: string;
   src: string;
@@ -83,7 +95,10 @@ interface TemplateDeclaration {
 }
 
 interface LoadedTemplate {
+  /** The id the host gave the file, else the URL that named it. */
   url: string;
+  /** Whether `url` is an id from the host. */
+  identified: boolean;
   from: string | null;
   document: UxmlDocument;
   declarations: Map<string, TemplateDeclaration>;
@@ -100,6 +115,8 @@ interface ExpansionContext {
   readonly resolver: TemplateResolver | undefined;
   readonly warnings: Warning[];
   readonly cache: Map<string, LoadedTemplate | null>;
+  /** Loaded files by the id from the host, so that another spelling does not load one again. */
+  readonly recordsById: Map<string, LoadedTemplate>;
   readonly sheetOffsets: WeakMap<UxmlDocument, readonly number[]>;
   readonly reportedWarnings: WeakSet<UxmlDocument>;
   readonly sheets: StyleSheet[];
@@ -107,9 +124,12 @@ interface ExpansionContext {
   readonly sourceOffsets: WeakMap<UxmlDocument, number>;
   readonly sources: string[];
   sourceLength: number;
+  /** Instances expanded from a file that the host gave an id; see IDENTIFIED_INSTANCE_LIMIT. */
+  identifiedInstances: number;
+  limitReported: boolean;
   readonly nextId: () => NodeId;
   /** Resolved declaration identities currently being expanded. */
-  readonly stack: Array<{ key: string; label: string }>;
+  readonly stack: Array<{ key: string; label: string; id: string | null }>;
   /** TemplateContainers made from an Instance; the slot search does not enter them. */
   readonly instanceContainers: WeakSet<ElementNode>;
   /** A TemplateContainer's content container, when its template declares one. */
@@ -243,14 +263,8 @@ function ensureSheets(record: LoadedTemplate, context: ExpansionContext): readon
   if (existing !== undefined) return existing;
   const offset = context.sheets.length;
   const offsets = record.document.sheets.map((_, index) => offset + index);
-  const from = record.document.sheets.map(() => record.url);
-  record.document.sheets.forEach((sheet, index) => {
-    for (const item of sheet.items) {
-      if (item.kind === 'import' && item.resolvedSheet !== undefined) {
-        from[item.resolvedSheet] = sheet.origin ?? record.url;
-      }
-    }
-  });
+  // A `<Style>` sheet (from === null) was named by this UXML.
+  const from = record.document.sheets.map((_, index) => sheetLocation(record.document, index).from ?? record.url);
   context.sheetOffsets.set(record.document, offsets);
   record.document.sheets.forEach((sheet, index) =>
     context.sheets.push(cloneSheet(sheet, offset, from[index]!)),
@@ -407,11 +421,14 @@ function makeContext(document: UxmlDocument, resolver: TemplateResolver | undefi
     resolver,
     warnings: [],
     cache: new Map(),
+    recordsById: new Map(),
     sheetOffsets: new WeakMap(),
     reportedWarnings: new WeakSet(),
     sourceOffsets: new WeakMap([[document, 0]]),
     sources: [document.source],
     sourceLength: document.source.length,
+    identifiedInstances: 0,
+    limitReported: false,
     sheets: [...document.sheets],
     styleRoots: [...(document.styleRoots ?? [])],
     nextId: () => next++ as NodeId,
@@ -429,8 +446,8 @@ function loadTemplate(
   const key = cacheKey(declaration.src, from);
   if (context.cache.has(key)) return context.cache.get(key) ?? null;
 
-  const text = context.resolver?.(declaration.src, from) ?? null;
-  if (text === null) {
+  const loaded = readImportResult(context.resolver?.(declaration.src, from), declaration.src);
+  if (loaded === null) {
     context.cache.set(key, null);
     addWarning(
       context.warnings,
@@ -455,6 +472,12 @@ function loadTemplate(
     return null;
   }
 
+  const known = loaded.identified ? context.recordsById.get(loaded.id) : undefined;
+  if (known !== undefined) {
+    context.cache.set(key, known);
+    return known;
+  }
+
   // Insert a sentinel before parsing nested declarations. The cache entry is
   // replaced after parse; recursive references are caught by `stack`, while a
   // resolver that returns the same text still only performs one I/O call.
@@ -464,21 +487,23 @@ function loadTemplate(
   }
   // A <Style src> written in this UXML is relative to this UXML, while an
   // @import is relative to the stylesheet that contains it. parse() signals
-  // the former with `from === null`, so supply the template URL there only.
+  // the former with `from === null`, so supply the template's own name there only.
   const parsed = parser(
-    text,
+    loaded.text,
     context.resolver === undefined
       ? undefined
-      : (url, nestedFrom) => context.resolver!(url, nestedFrom ?? declaration.src),
+      : (url, nestedFrom) => context.resolver!(url, nestedFrom ?? loaded.id),
   );
   const record: LoadedTemplate = {
-    url: declaration.src,
+    url: loaded.id,
+    identified: loaded.identified,
     from,
     document: parsed,
     declarations: templateDeclarations(parsed),
     pathOnly: pathOnlyDeclarations(parsed),
   };
   context.cache.set(key, record);
+  if (loaded.identified) context.recordsById.set(loaded.id, record);
   return record;
 }
 
@@ -499,7 +524,10 @@ function addLoadedWarnings(
         sourceDocument: record.document.sheets[warning.at.sheet]?.origin ?? record.url,
       });
     } else {
-      context.warnings.push({ ...warning, sourceDocument: record.url });
+      // parse() does not know the template's own name, so a `<Style src>` it could not load says null.
+      const subject = warning.subject?.kind === 'import' && warning.subject.from === null
+        ? { subject: { ...warning.subject, from: record.url } } : {};
+      context.warnings.push({ ...warning, ...subject, sourceDocument: record.url });
     }
   }
 }
@@ -658,9 +686,9 @@ function expandInstance(
   const pathEntry = {
     key: JSON.stringify([declaration.name, declaration.src, from]),
     label: `${declaration.name}@${declaration.src}`,
+    id: null as string | null,
   };
-  const cycleAt = context.stack.findIndex((entry) => entry.key === pathEntry.key);
-  if (cycleAt >= 0) {
+  const reportCycle = (cycleAt: number): void => {
     const path = [...context.stack.slice(cycleAt), pathEntry]
       .map((entry) => entry.label)
       .join(' -> ');
@@ -672,6 +700,10 @@ function expandInstance(
       sourceDocument,
       { reason: 'invalid-value' },
     );
+  };
+  const cycleAt = context.stack.findIndex((entry) => entry.key === pathEntry.key);
+  if (cycleAt >= 0) {
+    reportCycle(cycleAt);
     return container;
   }
   if (depth >= TEMPLATE_DEPTH_LIMIT) {
@@ -691,6 +723,31 @@ function expandInstance(
 
   const record = loadTemplate(declaration, from, context);
   if (record === null) {
+    return container;
+  }
+
+  if (record.identified) {
+    // The key above is the spelling; the id is the file.
+    pathEntry.id = record.url;
+    const sameFile = context.stack.findIndex((entry) => entry.id === record.url);
+    if (sameFile >= 0) {
+      reportCycle(sameFile);
+      return container;
+    }
+  }
+  if (record.identified && ++context.identifiedInstances > IDENTIFIED_INSTANCE_LIMIT) {
+    if (!context.limitReported) {
+      context.limitReported = true;
+      addWarning(
+        context.warnings,
+        'template-depth-exceeded',
+        `Template "${declaration.name}" and the Instances after it were not expanded: this document already ` +
+          `has ${IDENTIFIED_INSTANCE_LIMIT} of them. Check that resolveImport returns the same id for the same file`,
+        instance,
+        sourceDocument,
+        { reason: 'not-rendered' },
+      );
+    }
     return container;
   }
 
@@ -799,6 +856,7 @@ export function expandTemplates(document: UxmlDocument): TemplateExpansion {
   const entryStyleRootCount = context.styleRoots.length;
   const entry: LoadedTemplate = {
     url: '',
+    identified: false,
     from: null,
     document,
     declarations: templateDeclarations(document),

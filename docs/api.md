@@ -32,8 +32,14 @@ UXML과 USS 텍스트를 모델(`UxmlDocument`)로 읽는다. 실패하지 않�
 `options.resolveImport(url, from)` — `<Style src="…">`와 `@import`가 가리키는 스타일시트, 그리고
 `<ui:Template src="…">`의 문서 텍스트를 호스트가 돌려준다. 못 찾으면 `null`(경고가 남는다).
 
-- `from`은 그 참조를 담은 파일의 URL로, 이 훅이 그 파일을 풀 때 받았던 `url` 그대로다. 진입 UXML의
-  참조는 `null`. 상대 `@import`는 이것 없이 풀 수 없다
+- `from`은 그 참조를 담은 파일을 가리킨다. 진입 UXML의 참조는 `null`. 상대 `@import`는 이것 없이 풀 수 없다
+- 텍스트를 돌려주거나 `{ text, id }`(`ResolvedImport`, 0.9.0 다음 릴리스부터)를 돌려준다. `id`를 주면 그 파일 안의 모든 참조에서
+  `from`이 그 `id`다. 문자열만 주면 `from`은 이 훅이 그 파일을 풀 때 받았던 `url` 그대로다
+- 상대 경로를 쓰면 `id`를 준다. 두 번째 단계부터는 URL만으로 어느 파일인지 알 수 없다. `a/Common.uss`와 `b/Common.uss`의
+  `@import "Base.uss"`는 둘 다 `"Base.uss"`다. 한 파일에는 한 가지 표기(정규화한 경로)를 쓴다
+- 코어는 `id`를 비교한다. 이미 시트가 있는 파일을 `@import`하면 표기가 달라도 그 시트를 쓰고, 순환은 이미 연 파일로 돌아오면
+  끝난다. `<Style>` 요소는 저마다 자기 시트를 갖는다.
+  `id`가 반복되지 않으면 코어는 스타일시트 1,000개 또는 Instance 10,000개에서 멈추고 경고한다
 - 인자 하나짜리 기존 콜백도 그대로 동작한다. 세 번째 인자가 필요해지면 옵션 객체로 바꾸고 메이저를
   올린다
 - `collectDependencies(source)`는 템플릿 의존 URL을 소스 순서대로 돌려준다(미리 불러오기용)
@@ -142,7 +148,7 @@ interface Warning {
 
 `{ in: 'uxml', span }` 또는 `{ in: 'uss', sheet, span, url, from }`. `span`은 원문의 `start`/`end`
 오프셋이다. 줄 번호는 없다 — 오프셋에서 셀 수 있고, 저장된 줄 번호는 편집 뒤 엉뚱한 곳을 가리킨다.
-USS 위치의 `url`·`from`은 그 시트를 위해 `resolveImport`가 받은 인자다 — 전개된 문서 없이도
+USS 위치의 `url`은 그 시트에 `resolveImport`가 돌려준 `id`이고, 없으면 받은 `url`이다. `from`은 받은 인자다 — 전개된 문서 없이도
 `sheet`를 파일로 되짚을 수 있다.
 
 ## `classifyVisibility(result)`
@@ -189,7 +195,8 @@ USS 위치의 `url`·`from`은 그 시트를 위해 `resolveImport`가 받은 �
 
 ## `uxml-preview/unity-project` (Node 전용)
 
-`node:fs`를 쓰므로 주 엔트리와 따로 둔다(`import { readFontAsset } from 'uxml-preview/unity-project'`).
+`buildGuidIndex`가 `node:fs`를 쓰므로 주 엔트리와 따로 둔다. `readFontAsset`·`KNOWN_FONT_ASSET_FORMATS`와 그 타입은 Node API가 필요 없어,
+0.9.0 다음 릴리스부터 주 엔트리에서도 내보낸다(`import { readFontAsset } from 'uxml-preview'`). 브라우저 호스트는 이것을 쓴다.
 
 - `readFontAsset(text)` — Unity Text Core 글꼴 에셋(`.asset` YAML 글)에서 `faceInfo`를 읽어, Unity 없이 `resolveFont`에 답하게 한다.
   순수 함수이고 파일을 읽지 않는다. 결과는 둘 중 하나다.

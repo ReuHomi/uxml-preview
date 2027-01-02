@@ -182,6 +182,7 @@ src/
 ├── parser/
 │   ├── document.ts          parse() entry combining UXML, USS, and imports
 │   ├── entities.ts          XML entity decoding (used outside the model)
+│   ├── resolved-import.ts   what resolveImport may return (text, or text and id)
 │   ├── uss.ts               USS scanner and parser
 │   └── uxml.ts              UXML scanner and parser
 ├── serializer/
@@ -219,6 +220,6 @@ src/
 │   ├── registry.ts          15 supported controls and fallback definitions
 │   └── theme.ts             runtime / editor theme measurements (DEFAULT_THEME)
 └── unity-project/
-    ├── font-asset.ts        pure TextCore .asset reader (readFontAssetText)
+    ├── font-asset.ts        pure TextCore .asset reader (readFontAsset), also in the main entry
     └── index.ts             Node-only uxml-preview/unity-project entry
 ```
