@@ -48,9 +48,9 @@ Format:
   the record of one visual comparison in Step 6. `pixelmatch` and `pngjs` are still in devDeps but unused (2026-08-02)
 - [Undecided] Match text measurement to Unity: the line height `font-size * 1.2` is a guess.
   It needs the metrics of Unity's font asset, which is a different kind of work from the case set (2026-08-02)
-- [Phase 7] Replace `VAR_PATTERN` with a scanner that matches parentheses: the fallback group is `[^)]*`, so it cannot read
-  `var(--a, var(--b))` in one pass. The substitution loop runs twice, the result is right and a test pins it,
-  but **it is not right because the pattern is right** (2026-08-03)
+- ~~[Phase 7] Replace `VAR_PATTERN` with a scanner that matches parentheses~~ **Done 2027-01-02** (`findVar` in `src/style/resolve.ts`,
+  `tests/style/var-fallback.test.ts`). Still unmeasured on Unity 6.7: which fallbacks it accepts, an empty fallback, and shorthands
+  other than `gap` with `var()`. Issue #47 has the probe.
 - [Phase 8] An inherited `StyleOrigin` nests as deep as the inheritance (`inherited → inherited → …`).
   The behavior is fine, but it is awkward when the editing UI walks back along the origin chain.
   It would be better to carry the final origin flattened as well (2026-08-03)

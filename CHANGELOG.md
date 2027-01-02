@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `var()` with parentheses in its fallback. `color: var(--c, rgb(1, 2, 3))` with `--c: #ff0000` gave `#ff0000)`, without a
+  warning. A fallback with two functions side by side, such as a gradient, also came out broken. The closing parenthesis
+  is now the one that matches the opening one (#47).
+
 ## 0.9.0 — 2026-12-13
 
 ### Breaking
