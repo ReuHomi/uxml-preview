@@ -11,6 +11,21 @@
   comes back to a file. A host that returns a string gets the same calls and sheets as before. Code that calls a `TemplateResolver` itself must now accept the object too. New types: `ResolvedImport`, `ImportResult`.
 - **`readFontAsset` and `KNOWN_FONT_ASSET_FORMATS` in the main entry** (#48), with their types. They need no Node API, but
   `uxml-preview/unity-project` does, so a browser bundle could not use them. That entry still exports them.
+- **`unityEffect: sheet-not-imported`** (#47). `var(--x, )` in a rule gets an `invalid-value` warning at the value, because Unity
+  6000.7.0f1 refuses the whole USS file for it. The preview still draws the rest of the file. The kinds of `unityEffect` are a
+  closed set, so a consumer that switches over them must add this one.
+- **`prepareSvg` accepts `shape-rendering`, `text-rendering`, `image-rendering` and `color-rendering`** and drops them (#46).
+  They refused the whole image before. Unity 6000.7.0f1 imports the same mesh with and without them.
+
+### Changed
+
+- **A stylesheet that is named twice in one scope counts at its last place**, as on Unity 6000.7.0f1. With
+  `@import "x.uss"; @import "mid.uss"; @import "x.uss";` the preview used `mid.uss`, and now uses `x.uss`. The same holds when two
+  sheets import one file, and when a `<Style>` names it too.
+- `buildGuidIndex` reads the `.meta` files in parallel: 2.7 s to 1.6 s for 20,000 files on Linux. Two assets with one GUID give the
+  same answer as before (#49).
+- `resolveStyles` builds the class list of an element once, not once per rule: 94 ms to 38 ms for 500 rules on 500 elements (#51).
+- A Standard text with leading is painted as one element per paragraph, not one per character (#50).
 
 ### Fixed
 
@@ -21,6 +36,12 @@
 - `var()` with parentheses in its fallback. `color: var(--c, rgb(1, 2, 3))` with `--c: #ff0000` gave `#ff0000)`, without a
   warning. A fallback with two functions side by side, such as a gradient, also came out broken. The closing parenthesis
   is now the one that matches the opening one (#47).
+- `margin`, `padding`, `border-width`, `border-color`, `border-radius` and `flex` with `var()` are split after the substitution, as
+  `gap` was. `margin: var(--m)` with `--m: 4px 16px` set no margin, and `flex: var(--f)` with `--f: 2` became a basis of 2
+  px. Measured on Unity 6000.7.0f1 (`v0100/var-shorthand.json`, #47).
+- In the editor theme, a wrapping Standard text of exactly 18 px lost its spaces and did not wrap (#50).
+- Combining marks in a Standard text with leading were painted apart from their letters (#50).
+- A property name that JavaScript objects also have, such as `constructor: 5px`, threw an error. It now warns as `not-uss`.
 
 ## 0.9.0 — 2026-12-13
 

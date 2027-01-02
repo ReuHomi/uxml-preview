@@ -15,9 +15,12 @@ export function describeWarning(w: Warning): WarningView {
   if (subject?.kind === 'property') {
     if (subject.unityEffect !== undefined) {
       const { kind, versions } = subject.unityEffect;
-      details.push(`Unity ${versions.join(', ')}: ${kind === 'unstyled-from-here'
-        ? 'this element and every element after it lose their style.'
-        : 'every inline style in this file is dropped.'}`);
+      const effects = {
+        'unstyled-from-here': 'this element and every element after it lose their style.',
+        'file-inline-dropped': 'every inline style in this file is dropped.',
+        'sheet-not-imported': 'the USS file is not imported, so none of its rules apply.',
+      };
+      details.push(`Unity ${versions.join(', ')}: ${effects[kind]}`);
     }
     if (subject.missingGlyphs !== undefined) {
       const scripts = { hangul: 'Hangul', han: 'Han (CJK ideographs)', kana: 'Kana' };

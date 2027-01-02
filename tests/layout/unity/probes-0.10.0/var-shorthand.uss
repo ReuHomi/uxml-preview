@@ -1,0 +1,47 @@
+/* #47 question 2: does a shorthand split after the var() substitution?
+   Each -var rule must give the longhands of its -plain rule. */
+:root {
+  --m: 3px 5px 7px 9px;
+  --m2: 4px 16px;
+  --m1: 6px;
+  --p: 2px 4px 6px 8px;
+  --bw: 1px 2px 3px 4px;
+  --br: 5px 6px 7px 8px;
+  --bc: rgb(255, 0, 0) rgb(0, 255, 0) rgb(0, 0, 255) rgb(255, 255, 0);
+  --f1: 2;
+  --fl: 30px;
+  --f3: 1 0 40px;
+  --pair: 11px 13px;
+}
+.row { width: 300px; height: 30px; flex-direction: row; flex-shrink: 0; align-items: flex-start; }
+.item { width: 20px; height: 20px; flex-shrink: 0; }
+.flexed { height: 20px; }
+.margin-plain { margin: 3px 5px 7px 9px; }
+.margin-var { margin: var(--m); }
+.margin-two-plain { margin: 4px 16px; }
+.margin-two-var { margin: var(--m2); }
+.margin-one-plain { margin: 6px; }
+.margin-one-var { margin: var(--m1); }
+.padding-plain { padding: 2px 4px 6px 8px; }
+.padding-var { padding: var(--p); }
+.bw-plain { border-width: 1px 2px 3px 4px; }
+.bw-var { border-width: var(--bw); }
+.br-plain { border-radius: 5px 6px 7px 8px; }
+.br-var { border-radius: var(--br); }
+.bc-plain { border-color: rgb(255, 0, 0) rgb(0, 255, 0) rgb(0, 0, 255) rgb(255, 255, 0); }
+.bc-var { border-color: var(--bc); }
+.flex-one-plain { flex: 2; }
+.flex-one-var { flex: var(--f1); }
+.flex-length-plain { flex: 30px; }
+.flex-length-var { flex: var(--fl); }
+.flex-three-plain { flex: 1 0 40px; }
+.flex-three-var { flex: var(--f3); }
+/* Order: a later longhand wins over the shorthand; an earlier one loses. */
+.late { margin: var(--m); margin-left: 21px; }
+.early { margin-left: 21px; margin: var(--m); }
+/* Two values from one variable, one value written by hand: 11px 13px 8px. */
+.mixed { margin: var(--pair) 8px; }
+/* A variable that does not exist: does the earlier margin stay? */
+.missing { margin: 12px; margin: var(--not-there); }
+.missing-fallback { margin: 12px; margin: var(--not-there, 14px 15px); }
+.canary { width: 33px; height: 3px; flex-shrink: 0; }

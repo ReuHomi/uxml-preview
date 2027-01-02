@@ -309,7 +309,22 @@ export interface PropertyWarning {
     replacements?: readonly string[];
     affectsLayout?: boolean;
     applied?: 'paint';
-    unityEffect?: { kind: 'unstyled-from-here'; versions: readonly UnityRelease[] };
+    unityEffect?: { kind: 'unstyled-from-here' | 'sheet-not-imported'; versions: readonly UnityRelease[] };
+  };
+}
+
+/**
+ * Purpose:      `var(--x, )` in a rule: Unity's importer refuses the whole sheet.
+ * Requires:     a declaration of a sheet. An inline value and a custom property are unmeasured.
+ * Measured (6000.7.0f1, v0100/var-fallback-empty.json): "error: Empty function argument", and no
+ * rule of that sheet applied, not even the rules before it.
+ */
+export function emptyFallbackWarning(property: string, value: string): PropertyWarning | null {
+  if (property.startsWith('--') || !/var\(\s*--[\w-]+\s*,\s*\)/.test(value)) return null;
+  return {
+    message: `${property}: var() has a comma and no fallback; Unity ${releaseLabel('6000.7')} does not import this stylesheet, so none of its rules apply there`,
+    reason: 'invalid-value',
+    subject: { kind: 'property', property, value, unityEffect: { kind: 'sheet-not-imported', versions: ['6000.7'] } },
   };
 }
 
@@ -326,7 +341,7 @@ export function propertyWarning(property: string, value: string): PropertyWarnin
   if (property.startsWith('--')) return null;
   const known = ussProperty(property);
   if (known === undefined) {
-    const replacements = CSS_REPLACEMENTS[property];
+    const replacements = Object.hasOwn(CSS_REPLACEMENTS, property) ? CSS_REPLACEMENTS[property] : undefined;
     return {
       message:
         `${property}: not in the USS property reference up to Unity ${releaseLabel(REFERENCE_RELEASE)}; ignored` +

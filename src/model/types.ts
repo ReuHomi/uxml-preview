@@ -327,7 +327,7 @@ export type WarningSubject =
       applied?: 'paint';
       /** On a `font-fallback` warning: the script the editor default font (Inter) has no glyphs for. */
       missingGlyphs?: 'hangul' | 'han' | 'kana';
-      unityEffect?: { kind: 'unstyled-from-here' | 'file-inline-dropped'; versions: readonly UnityRelease[] };
+      unityEffect?: { kind: 'unstyled-from-here' | 'file-inline-dropped' | 'sheet-not-imported'; versions: readonly UnityRelease[] };
     }
   | {
       kind: 'selector';

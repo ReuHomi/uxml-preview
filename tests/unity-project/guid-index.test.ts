@@ -5,7 +5,7 @@
  * of twice.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -85,5 +85,45 @@ describe('buildGuidIndex', () => {
   it('reports size equal to the number of indexed entries', async () => {
     const index = await buildGuidIndex(root);
     expect(index.size).toBe(1);
+  });
+});
+
+/**
+ * A copied folder gives two assets one GUID. Unity reports that as an error; this index has to
+ * give one answer. It keeps the last asset in directory order, whichever file is read first.
+ */
+describe('buildGuidIndex with a GUID that two assets share', () => {
+  it('keeps the last asset in directory order, also when that file is the smallest to read', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'uxml-preview-guid-dup-'));
+    try {
+      const guid = 'f'.repeat(32);
+      for (let i = 0; i < 300; i++) await writeFile(join(dir, `a${i}.png.meta`), `guid: ${guid}\n`);
+      const metas = (await readdir(dir)).filter((name) => name.endsWith('.meta'));
+      // Every file but the last is slow to read, so the last one also finishes early.
+      for (const name of metas.slice(0, -1)) {
+        await writeFile(join(dir, name), `guid: ${guid}\n${'#'.repeat(200_000)}`);
+      }
+      const index = await buildGuidIndex(dir);
+      expect(index.size).toBe(1);
+      expect(index.get(guid)).toBe(join(dir, metas.at(-1)!.slice(0, -'.meta'.length)));
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('follows directory order across folders', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'uxml-preview-guid-dup-'));
+    try {
+      const guid = 'f'.repeat(32);
+      for (const name of ['A', 'B', 'C']) {
+        await mkdir(join(dir, name));
+        await writeFile(join(dir, name, 'icon.png.meta'), `guid: ${guid}\n`);
+      }
+      const last = (await readdir(dir)).at(-1)!;
+      const index = await buildGuidIndex(dir);
+      expect(index.get(guid)).toBe(join(dir, last, 'icon.png'));
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

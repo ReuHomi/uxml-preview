@@ -1,0 +1,9 @@
+/* #47 question 1: rgb() as the fallback. */
+.cal-rows { width: 20px; height: 20px; flex-shrink: 0; }
+.top { height: 10px; background-color: rgb(255, 0, 0); }
+.bottom { height: 10px; background-color: rgb(0, 0, 255); }
+.box { width: 60px; height: 20px; flex-shrink: 0; }
+.plain { background-color: rgb(10, 200, 30); }
+.test { background-color: var(--missing, rgb(10, 200, 30)); }
+/* After the rule under test: if it loses its width, the whole sheet stopped. */
+.canary { width: 33px; height: 3px; flex-shrink: 0; }

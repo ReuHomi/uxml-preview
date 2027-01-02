@@ -34,7 +34,7 @@ import { DEFAULT_THEME, RUNTIME_TEXT_VERSION, THEME_SHEETS, THEME_UNITY_VERSIONS
 import { parseUss } from '../parser/uss';
 import { attributeValueStart, parseDeclarationList } from '../parser/uss';
 import { expandForCascade, expandShorthand, isInherited } from './properties';
-import { isUssState, propertyWarning, USS_STATES } from './registry';
+import { emptyFallbackWarning, isUssState, propertyWarning, USS_STATES } from './registry';
 import {
   buildParentMap,
   matchesSelector,
@@ -297,6 +297,11 @@ function cascadeOrder(doc: UxmlDocument, theme: Theme): FlatRule[] {
   // order. That is the whole reason Unity's own theme is overridable.
   out.push(...THEME_RULES[theme]);
 
+  // A sheet that is named more than once in a scope counts where it is named last. Measured on
+  // 6000.7.0f1 (v0100/dup-import.json) for a repeated @import, two importing sheets, and a <Style>
+  // with an importing sheet. So the walk runs backwards and keeps the first meeting, which also
+  // ends import cycles and visits each sheet once per scope.
+  const author: FlatRule[] = [];
   const visited = new Map<NodeId, Set<number>>();
   const walk = (index: number, scope: NodeId): void => {
     const inScope = visited.get(scope) ?? new Set<number>();
@@ -305,15 +310,16 @@ function cascadeOrder(doc: UxmlDocument, theme: Theme): FlatRule[] {
     visited.set(scope, inScope);
     const sheet = doc.sheets[index];
     if (sheet === undefined) return;
-    sheet.items.forEach((item, i) => {
+    for (let i = sheet.items.length - 1; i >= 0; i--) {
+      const item = sheet.items[i]!;
       if (item.kind === 'rule') {
-        out.push({ rule: item.rule, sheet: index, item: i, scope });
+        author.push({ rule: item.rule, sheet: index, item: i, scope });
       } else if (item.kind === 'import') {
         // No sheet means that parse() could not load it and said so. A sheet with the same URL
         // elsewhere in the document can be another file, so it is not a substitute.
         if (item.resolvedSheet !== undefined) walk(item.resolvedSheet, scope);
       }
-    });
+    }
   };
   const roots =
     doc.styleRoots ??
@@ -321,8 +327,9 @@ function cascadeOrder(doc: UxmlDocument, theme: Theme): FlatRule[] {
   // Template sheets are intentionally appended after parent roots. G3-6
   // matches Unity; equal-specificity parent-vs-template precedence is still
   // unmeasured (C7). Reordering can flip color or padding without a geometry regression.
-  for (const root of roots) walk(root.sheet, root.scope);
-  return out;
+  for (const root of [...roots].reverse()) walk(root.sheet, root.scope);
+  // Not push(...author): a large sheet can exceed the argument limit.
+  return out.concat(author.reverse());
 }
 
 function isWithinScope(target: Target, scope: NodeId, ctx: MatchContext<Target>): boolean {
@@ -379,6 +386,18 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
     return raw === undefined ? [] : raw.split(/\s+/).filter((c) => c.length > 0);
   };
 
+  // Every rule asks every element for its classes, so the list is built once per element. Nothing
+  // edits the document while one resolution runs, and the cache ends with it.
+  const elementClasses = new Map<ElementNode, readonly string[]>();
+  const classesOfElement = (node: ElementNode): readonly string[] => {
+    let classes = elementClasses.get(node);
+    if (classes === undefined) {
+      classes = [...writtenClasses(node), ...implicitClassesOf(node)];
+      elementClasses.set(node, classes);
+    }
+    return classes;
+  };
+
   const shared = {
     /**
      * The rule the measurement forced.
@@ -416,7 +435,7 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
     // hits a plain `<ui:Button />`. Leading Label classes are measured in c07-GroupBox.
     classesOf: (target: Target): readonly string[] =>
       target.kind === 'element'
-        ? [...writtenClasses(target.node), ...implicitClassesOf(target.node)]
+        ? classesOfElement(target.node)
         : resolveControl(target.owner).spec.parts[target.depth]?.classes ?? [],
   };
 
@@ -533,7 +552,7 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
       });
     }
     for (const decl of flat.rule.declarations) {
-      const found = propertyWarning(decl.property, decl.value);
+      const found = emptyFallbackWarning(decl.property, decl.value) ?? propertyWarning(decl.property, decl.value);
       if (found === null) continue;
       const warning: Warning = {
         kind: 'unsupported-property',

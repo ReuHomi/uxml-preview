@@ -123,9 +123,8 @@ export function parse(uxml: string, uss?: string, options?: ParseOptions): UxmlD
     // is a cycle; the same relative spelling from a different parent is not.
     const seenImports = new Map<string, number | null>();
     // An import of a file that already has a sheet uses that sheet, in any spelling, when the host
-    // gives ids. Without an id, two URLs are two sheets. The order this gives equals the order of
-    // one URL imported twice; what Unity does with one file named twice is unmeasured
-    // (docs/backlog.md). Each `<Style>` keeps its own sheet, as it does without ids.
+    // gives ids. Without an id, two URLs are two sheets. cascadeOrder decides
+    // where a sheet that is named twice counts. Each `<Style>` keeps its own sheet, as it does without ids.
     const sheetsById = new Map<string, number>();
     const queue: Array<{ text: string; origin: string | null; sheet: number }> = [];
     let nextSheet = 0;

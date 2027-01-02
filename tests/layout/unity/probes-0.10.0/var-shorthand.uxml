@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<!-- #47 question 2. Read the longhands from "style". No text. -->
+<ui:VisualElement name="row-margin-plain" class="row"><ui:VisualElement name="margin-plain" class="item margin-plain" /></ui:VisualElement>
+<ui:VisualElement name="row-margin-var" class="row"><ui:VisualElement name="margin-var" class="item margin-var" /></ui:VisualElement>
+<ui:VisualElement name="row-margin-two-plain" class="row"><ui:VisualElement name="margin-two-plain" class="item margin-two-plain" /></ui:VisualElement>
+<ui:VisualElement name="row-margin-two-var" class="row"><ui:VisualElement name="margin-two-var" class="item margin-two-var" /></ui:VisualElement>
+<ui:VisualElement name="row-margin-one-plain" class="row"><ui:VisualElement name="margin-one-plain" class="item margin-one-plain" /></ui:VisualElement>
+<ui:VisualElement name="row-margin-one-var" class="row"><ui:VisualElement name="margin-one-var" class="item margin-one-var" /></ui:VisualElement>
+<ui:VisualElement name="row-padding-plain" class="row"><ui:VisualElement name="padding-plain" class="item padding-plain" /></ui:VisualElement>
+<ui:VisualElement name="row-padding-var" class="row"><ui:VisualElement name="padding-var" class="item padding-var" /></ui:VisualElement>
+<ui:VisualElement name="row-bw-plain" class="row"><ui:VisualElement name="bw-plain" class="item bw-plain" /></ui:VisualElement>
+<ui:VisualElement name="row-bw-var" class="row"><ui:VisualElement name="bw-var" class="item bw-var" /></ui:VisualElement>
+<ui:VisualElement name="row-br-plain" class="row"><ui:VisualElement name="br-plain" class="item br-plain" /></ui:VisualElement>
+<ui:VisualElement name="row-br-var" class="row"><ui:VisualElement name="br-var" class="item br-var" /></ui:VisualElement>
+<ui:VisualElement name="row-bc-plain" class="row"><ui:VisualElement name="bc-plain" class="item bc-plain" /></ui:VisualElement>
+<ui:VisualElement name="row-bc-var" class="row"><ui:VisualElement name="bc-var" class="item bc-var" /></ui:VisualElement>
+<ui:VisualElement name="row-flex-one-plain" class="row"><ui:VisualElement name="flex-one-plain" class="flexed flex-one-plain" /></ui:VisualElement>
+<ui:VisualElement name="row-flex-one-var" class="row"><ui:VisualElement name="flex-one-var" class="flexed flex-one-var" /></ui:VisualElement>
+<ui:VisualElement name="row-flex-length-plain" class="row"><ui:VisualElement name="flex-length-plain" class="flexed flex-length-plain" /></ui:VisualElement>
+<ui:VisualElement name="row-flex-length-var" class="row"><ui:VisualElement name="flex-length-var" class="flexed flex-length-var" /></ui:VisualElement>
+<ui:VisualElement name="row-flex-three-plain" class="row"><ui:VisualElement name="flex-three-plain" class="flexed flex-three-plain" /></ui:VisualElement>
+<ui:VisualElement name="row-flex-three-var" class="row"><ui:VisualElement name="flex-three-var" class="flexed flex-three-var" /></ui:VisualElement>
+<ui:VisualElement name="row-late" class="row"><ui:VisualElement name="late" class="item late" /></ui:VisualElement>
+<ui:VisualElement name="row-early" class="row"><ui:VisualElement name="early" class="item early" /></ui:VisualElement>
+<ui:VisualElement name="row-mixed" class="row"><ui:VisualElement name="mixed" class="item mixed" /></ui:VisualElement>
+<ui:VisualElement name="row-missing" class="row"><ui:VisualElement name="missing" class="item missing" /></ui:VisualElement>
+<ui:VisualElement name="row-missing-fallback" class="row"><ui:VisualElement name="missing-fallback" class="item missing-fallback" /></ui:VisualElement>
+<ui:VisualElement name="canary" class="canary" />
+</ui:UXML>
