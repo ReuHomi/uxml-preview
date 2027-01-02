@@ -1083,3 +1083,11 @@ Unity Hub opened the isolated measurement project. On a real runtime panel, 12 I
 - Docs: added English `docs/README.md`, updated `docs/architecture.md` (package entries, 7-step `render()` flow in `src/render/render.ts`, 40-file `src/` tree), updated the §2 SVG row in `docs/uss-reference.md`, fixed stale 6.3–6.7 statements in `docs/supported.md` and `docs/supported.en.md`, added `dsh-uxml-preview` and doc index links in `CONTRIBUTING.md`, and updated all four `README*.md` files with full GitHub URLs and accurate English language tags (no new fractions, no relative links).
 - Tests: added `tests/playground/overhaul-090.test.ts`; tightened the `/slot/i` guard in `tests/playground/playground.test.ts` so every example naming `slot` must pass `slot="..."`, declare `slot-name="..."` in a template file, and emit zero `template-slot-unsupported` warnings; aligned the header comment in `tests/playground/examples-080.test.ts` with the owner-approved `EXAMPLES[0]` change.
 - Follow-up issue tracking: updated Issue #50 to point to `src/render/paint-text.ts` (lines 71–79) after the PR #42 split.
+
+### Review fixes before the merge
+
+- A review reproduced five playground defects in a browser. They are fixed: the editor theme stayed after the template showcase, so the representative screen opened in the wrong theme; a state set for all elements was not in the shared link; the selection moved to another element after an edit, because node ids are numbered again on every parse; a state on an unnamed element reached other elements without saying so; the zoom text did not change with the zoom.
+- USS has no selector for one unnamed element, so a state on such an element can still reach others. The page now uses the type with all classes and shows the number of elements.
+- `tests/playground/page.test.ts` runs the real `index.html` and `main.ts` in jsdom. The helper tests passed when the page gave `render()` no theme. Each new test was confirmed with a mutation.
+- The example group "Measured Unity Behaviour" is now "Unity behaviour", because two of its examples ("Inventory panel", "Layout: flex-grow and alignment") have no comparison with Unity.
+- Correction to the entry above: `src/render/paint-text.ts` came from PR #43, not PR #42.

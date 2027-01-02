@@ -18,7 +18,7 @@ import { CASES, PANEL } from '../tests/golden/cases';
 
 export type ExampleCategory =
   | 'Showcases (Unity 6.7)'
-  | 'Measured Unity Behaviour'
+  | 'Unity behaviour'
   | 'USS vs CSS & Diagnostics';
 
 export interface Example {
@@ -557,7 +557,7 @@ export const EXAMPLES: Example[] = [
   },
   {
     name: 'New in 0.8.0: spaces follow the text generator',
-    category: 'Measured Unity Behaviour',
+    category: 'Unity behaviour',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
@@ -588,7 +588,7 @@ Label { color: rgb(232, 235, 242); font-size: 14px; }
   },
   {
     name: 'New in 0.8.0: line height from a Unity font asset',
-    category: 'Measured Unity Behaviour',
+    category: 'Unity behaviour',
     panel: { width: 640, height: 360 },
     files: { 'Assets/Fonts/NotoSansKR SDF.asset': notoFont },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
@@ -623,7 +623,7 @@ Label { color: rgb(232, 235, 242); font-size: 20px; }
 
   {
     name: 'New in 0.9.0: gap, gradients, box-shadow, z-index (Unity 6.7)',
-    category: 'Measured Unity Behaviour',
+    category: 'Unity behaviour',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
@@ -716,14 +716,14 @@ Label { color: rgb(232, 235, 242); font-size: 20px; }
   },
   {
     name: 'Representative screen (coordinates compared with Unity)',
-    category: 'Measured Unity Behaviour',
+    category: 'Unity behaviour',
     panel: PANEL,
     uxml: inventory.uxml,
     uss: inventory.uss,
   },
   {
     name: 'Text: Unity line height, letter spacing, fallback fonts',
-    category: 'Measured Unity Behaviour',
+    category: 'Unity behaviour',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
@@ -760,7 +760,7 @@ Label { color: rgb(232, 235, 242); font-size: 20px; }
   },
   {
     name: 'Layout: aspect-ratio (Unity 6.3+)',
-    category: 'Measured Unity Behaviour',
+    category: 'Unity behaviour',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!--
@@ -819,7 +819,7 @@ Label { color: rgb(240, 242, 248); }
   },
   {
     name: 'Inventory panel',
-    category: 'Measured Unity Behaviour',
+    category: 'Unity behaviour',
     panel: { width: 640, height: 360 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!-- USS flex-direction defaults to column, unlike CSS. -->
@@ -972,7 +972,7 @@ Label { color: rgb(240, 242, 248); }
 
   {
     name: 'Layout: flex-grow and alignment',
-    category: 'Measured Unity Behaviour',
+    category: 'Unity behaviour',
     panel: { width: 800, height: 450 },
     uxml: `<ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:VisualElement class="app">

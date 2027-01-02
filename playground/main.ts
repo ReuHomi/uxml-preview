@@ -19,7 +19,7 @@ import type { NodeId, RenderResult, Theme, UxmlDocument, Warning } from '../src/
 import { EXAMPLES, resolveAsset, resolveExampleFont, resolveExampleImport } from './examples';
 import type { ExampleCategory } from './examples';
 import { fitPanel } from './fit';
-import { groupWarnings, indexRenderedTree, inspectElement } from './inspect';
+import { countReached, followItem, groupWarnings, indexRenderedTree, inspectElement, selectorFor } from './inspect';
 import type { TreeItem } from './inspect';
 import { decodeState, encodeState } from './state';
 import { describeWarning } from './warnings';
@@ -96,6 +96,8 @@ let warningFilter: 'all' | 'issues' | 'differences' | 'notes' = 'all';
 let lastDoc: UxmlDocument | null = null;
 let result: RenderResult | null = null;
 let treeItems: TreeItem[] = [];
+/** The text that the spans of `treeItems` point into: the entry, then each template in use. */
+let treeSource = '';
 let hoverId: NodeId | null = null;
 let selectedId: NodeId | null = null;
 let currentScale = 1;
@@ -104,13 +106,6 @@ let lastWarnings: Warning[] = [];
 function fmt(n: number): string {
   const r = Math.round(n * 10) / 10;
   return Number.isInteger(r) ? String(r) : r.toFixed(1);
-}
-
-function selectorFor(item: TreeItem | undefined): string | null {
-  if (!item) return null;
-  if (item.name) return `#${item.name}`;
-  if (item.classes.length > 0) return `.${item.classes[0]}`;
-  return item.type;
 }
 
 function findItem(id: NodeId | null): TreeItem | undefined {
@@ -141,8 +136,11 @@ function syncThemeButtons(): void {
 
 function syncStateControls(): void {
   const selected = findItem(selectedId);
-  const selKey = selectorFor(selected);
-  stateTargetEl.textContent = selKey ? `target: ${selKey}` : 'target: all elements';
+  const selKey = selected ? selectorFor(selected) : null;
+  const reached = selected ? countReached(treeItems, selected) : 0;
+  stateTargetEl.textContent = selKey
+    ? `target: ${selKey}${reached > 1 ? ` (${reached} elements)` : ''}`
+    : 'target: all elements';
   const active = selKey ? new Set(forcedStates[selKey] ?? []) : globalStates;
   for (const chip of stateChipEls) {
     const s = chip.dataset.state ?? '';
@@ -268,7 +266,7 @@ function showWarnings(warnings: readonly Warning[]): void {
     line.append(badge, content);
     line.addEventListener('click', () => {
       const node = warning.node ?? warning.nodes?.[0];
-      if (node !== undefined && findItem(node)) {
+      if (node !== undefined && node !== selectedId && findItem(node)) {
         selectNode(node, false);
       }
       if (warning.at?.in === 'uxml' && !warning.sourceDocument) {
@@ -410,7 +408,7 @@ function hitNode(event: PointerEvent): NodeId | null {
  * at the real panel size — reading coordinates off the DOM still gives the
  * numbers Unity would produce.
  */
-function applyScale(): number {
+function applyScale(): void {
   const choice = zoomEl.value;
   const fitted = fitPanel(
     panel,
@@ -424,7 +422,10 @@ function applyScale(): number {
   panelEl.style.transform = `scale(${fitted.scale})`;
   renderOverlay(hoverBoxEl, hoverTagEl, hoverId);
   renderOverlay(selectBoxEl, selectTagEl, selectedId);
-  return fitted.scale;
+  const drawn = result?.boxes.size ?? 0;
+  metaEl.textContent =
+    `${panel.width}×${panel.height} @ ${Math.round(fitted.scale * 100)}% · ${theme} · ` +
+    `${drawn} element${drawn === 1 ? '' : 's'}`;
 }
 
 function update(): void {
@@ -456,9 +457,13 @@ function update(): void {
       ...(Object.keys(forcedStates).length === 0 ? {} : { states: forcedStates }),
     });
     panelEl.dataset.theme = result.theme;
+    const selected = findItem(selectedId);
+    const before = { items: treeItems, text: treeSource };
     treeItems = indexRenderedTree(doc, result);
-    if (selectedId !== null && !findItem(selectedId)) selectedId = null;
-    if (hoverId !== null && !findItem(hoverId)) hoverId = null;
+    treeSource = (result.document ?? doc).source;
+    const after = { items: treeItems, text: treeSource };
+    selectedId = selected ? followItem(selected, before, after)?.id ?? null : null;
+    hoverId = null;
 
     showWarnings([...doc.warnings, ...result.warnings]);
 
@@ -475,11 +480,7 @@ function update(): void {
     ]);
   }
 
-  const scale = applyScale();
-  const drawn = result?.boxes.size ?? 0;
-  metaEl.textContent =
-    `${panel.width}×${panel.height} @ ${Math.round(scale * 100)}% · ${theme} · ` +
-    `${drawn} element${drawn === 1 ? '' : 's'}`;
+  applyScale();
   rtBadgeEl.textContent = roundTrip || 'round-trip: error';
   rtBadgeEl.classList.toggle('bad', roundTrip !== 'round-trip: exact');
   syncStateControls();
@@ -542,7 +543,7 @@ presetEl.addEventListener('change', () => {
   globalStates = new Set();
   selectedId = null;
   hoverId = null;
-  if (example.defaultTheme) theme = example.defaultTheme;
+  theme = example.defaultTheme ?? 'runtime';
   syncThemeButtons();
   activeFileKey = ENTRY_UXML;
   renderFileTabs();
@@ -565,7 +566,8 @@ themeEditorBtn.addEventListener('click', () => {
 for (const chip of stateChipEls) {
   chip.addEventListener('click', () => {
     const state = chip.dataset.state ?? '';
-    const selKey = selectorFor(findItem(selectedId));
+    const selected = findItem(selectedId);
+    const selKey = selected ? selectorFor(selected) : null;
     if (selKey) {
       const next = new Set(forcedStates[selKey] ?? []);
       if (next.has(state)) next.delete(state);
@@ -619,7 +621,7 @@ addFileBtn.addEventListener('click', () => {
   }
   activeFiles ??= {};
   if (!(name in activeFiles)) {
-    activeFiles[name] = name.endsWith('.uss')
+    activeFiles[name] = /\.uss$/i.test(name)
       ? '/* virtual stylesheet */\n'
       : '<ui:UXML xmlns:ui="UnityEngine.UIElements">\n  <ui:Label text="Virtual template" />\n</ui:UXML>\n';
   }
@@ -668,7 +670,8 @@ shareEl.addEventListener('click', () => {
     w: panel.width,
     h: panel.height,
     theme,
-    ...(Object.keys(forcedStates).length === 0 ? {} : { states: forcedStates }),
+    states: forcedStates,
+    activeStates: [...globalStates],
   });
   history.replaceState(null, '', url.toString());
   void navigator.clipboard?.writeText(url.toString());
@@ -689,6 +692,7 @@ if (shared !== null) {
   panel = { width: shared.w, height: shared.h };
   theme = shared.theme ?? 'runtime';
   forcedStates = shared.states ? { ...shared.states } : {};
+  globalStates = new Set(shared.activeStates);
   presetEl.value = '';
 } else {
   const first = EXAMPLES[0]!;

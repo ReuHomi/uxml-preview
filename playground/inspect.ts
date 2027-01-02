@@ -59,6 +59,58 @@ export interface GroupedWarning {
   group: 'issues' | 'differences' | 'notes';
 }
 
+/**
+ * Purpose: the `states` key for one tree item. Uses all classes, so it reaches as few other elements as it can.
+ */
+export function selectorFor(item: TreeItem): string {
+  return item.name ? `#${item.name}` : [item.type, ...item.classes].join('.');
+}
+
+/**
+ * Purpose: how many elements `selectorFor(item)` reaches. An unnamed element has no selector
+ *          of its own in USS, so the page has to say when a state is not for one element only.
+ */
+export function countReached(items: readonly TreeItem[], item: TreeItem): number {
+  return items.filter((other) => (item.name
+    ? other.name === item.name
+    : other.type === item.type && item.classes.every((c) => other.classes.includes(c)))).length;
+}
+
+/**
+ * Purpose: where a tag starts after one edit of the text around it. Node ids are numbered
+ *          again on every parse, so an id cannot follow an element through an edit.
+ * Ensures: null when the edit removed the tag or reached past its end.
+ */
+export function relocateStart(before: string, after: string, tag: Span): number | null {
+  const shorter = Math.min(before.length, after.length);
+  let prefix = 0;
+  while (prefix < shorter && before[prefix] === after[prefix]) prefix++;
+  let suffix = 0;
+  while (suffix < shorter && before[before.length - 1 - suffix] === after[after.length - 1 - suffix]) suffix++;
+
+  if (tag.end <= prefix) return tag.start;
+  if (tag.start >= before.length - suffix) return tag.start + after.length - before.length;
+  const editEnd = before.length - Math.min(suffix, shorter - prefix);
+  return tag.start < prefix && editEnd < tag.end ? tag.start : null;
+}
+
+/**
+ * Purpose: the item in a new tree that is the same element as `old`.
+ * Ensures: null when that is not certain, for example when a template now has more instances.
+ */
+export function followItem(
+  old: TreeItem,
+  before: { items: readonly TreeItem[]; text: string },
+  after: { items: readonly TreeItem[]; text: string },
+): TreeItem | null {
+  const start = relocateStart(before.text, after.text, old.span);
+  const copies = (items: readonly TreeItem[], at: number | null): TreeItem[] => items.filter((item) =>
+    item.sourceDocument === old.sourceDocument && item.derived === old.derived && item.span.start === at);
+  const was = copies(before.items, old.span.start);
+  const now = copies(after.items, start);
+  return was.length === now.length ? now[was.indexOf(old)] ?? null : null;
+}
+
 export interface WarningGroups {
   issues: GroupedWarning[];
   differences: GroupedWarning[];

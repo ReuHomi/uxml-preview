@@ -14,6 +14,8 @@ export interface SharedState {
   h: number;
   theme?: Theme;
   states?: Record<string, string[]>;
+  /** States set for all elements. */
+  activeStates?: string[];
 }
 
 /**
@@ -29,6 +31,7 @@ export function encodeState(state: SharedState): string {
     ...(state.files !== undefined && Object.keys(state.files).length > 0 ? { files: state.files } : {}),
     ...(state.theme !== undefined && state.theme !== 'runtime' ? { theme: state.theme } : {}),
     ...(state.states !== undefined && Object.keys(state.states).length > 0 ? { states: state.states } : {}),
+    ...(state.activeStates !== undefined && state.activeStates.length > 0 ? { activeStates: state.activeStates } : {}),
   };
   const bytes = new TextEncoder().encode(JSON.stringify(payload));
   let binary = '';
@@ -67,6 +70,7 @@ export function decodeState(text: string): SharedState | null {
     const theme: Theme | undefined =
       parsed.theme === 'editor' || parsed.theme === 'runtime' ? parsed.theme : undefined;
     const states = parseStates(parsed.states);
+    const activeStates: unknown = parsed.activeStates;
 
     return {
       uxml: parsed.uxml,
@@ -76,6 +80,9 @@ export function decodeState(text: string): SharedState | null {
       h: Number(parsed.h) || 720,
       ...(theme === undefined ? {} : { theme }),
       ...(states === undefined ? {} : { states }),
+      ...(Array.isArray(activeStates) && activeStates.length > 0 && activeStates.every((s) => typeof s === 'string')
+        ? { activeStates }
+        : {}),
     };
   } catch {
     return null;
