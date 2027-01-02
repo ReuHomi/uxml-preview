@@ -6,7 +6,7 @@
 
 ## 현재 위치
 
-**2027-01-02 · after 0.9.0, no release** — On `main`: the playground overhaul (PR #52) and the `var()` fix (PR #53). In PR #54: file ids for `resolveImport` (#24) and `readFontAsset` in the main entry (#48).
+**2027-01-02 · after 0.9.0, no release** — On `main`: the playground overhaul (PR #52) and the `var()` fix (PR #53). PR #54: file ids for `resolveImport` (#24) and `readFontAsset` in the main entry (#48). In the next PR: the other open issues, #46, #47, #49, #50 and #51. Then 0.10.0.
 
 **2027-01-02 · playground overhaul and 0.9.0 docs refresh** — Overhauled the browser playground (`playground/`) with Unity 6.7 showcases, theme/state controls, multi-file tabs, live round-trip status, Yoga overlay inspector, and grouped warnings; aligned `docs/README.md`, `docs/architecture.md` (40-file `src/` layout), `docs/uss-reference.md`, `docs/supported*.md`, `CONTRIBUTING.md`, and `README*.md` with `origin/main` (`89b0758`). No `src/` changes, no release.
 
@@ -46,6 +46,8 @@
 정확도 세트는 서로 다른 질문을 답하므로 합산하지 않는다. `docs/accuracy.md`.
 
 ## 다음 할 일
+
+(2027-01-02) 0.10.0: finish #45 (20 Windows runs), then prepare the release. Change the README font example to the main entry. The owner approves npm, the tag and the release.
 
 (2026-12-24) Unity 7: when a final 7000.0 build is out, follow the steps in `src/unity-version.ts`. Read the property table again first; do not copy the 6.7 values as measured.
 
@@ -1112,3 +1114,16 @@ Unity Hub opened the isolated measurement project. On a real runtime panel, 12 I
 - Unmeasured: which of two imports of one file wins in Unity. `docs/backlog.md` has the probe.
 - Not done: a separate entry for the font reader alone (option B of #48). No consumer uses the reader without the renderer now.
 - The second review found two more, both reproduced. With two `<Style>` sheets, an import of a `<Style>` file could make a second sheet; every `<Style>` id is now known to the imports. The playground's own `resolveImport` did not normalize `.` and `..` and fell back to a file of the same name at the root; `tests/playground/example-import.test.ts` now holds its rules.
+
+## 2027-01-02 — The open issues before 0.10.0, with a Unity 6000.7.0f1 probe
+
+- PR #54 is merged to `main` (`63ae883`).
+- Probe: `tests/layout/unity/probes-0.10.0`. The expectations were committed before the dumps existed. Nine panel probes, each alone in its own Unity process, and 17 SVG imports. Each probe was measured once.
+- #47: the four kinds of fallback behave as in CSS, and seven shorthands split after the substitution. `var(--x, )` is an import error that removes the whole sheet; the preview draws the rest and says so, as decided for the other values that stop Unity (D4).
+- Two imports of one file: the last place counts. Six expectations in `tests/structure/import-identity.test.ts` changed. They held the preview's old answer, and the test said that Unity was unmeasured.
+- #46: Unity ignores the four rendering hints, invalid values and unknown attributes. The preview drops the hints and still refuses unknown attributes.
+- #49: a test for a shared GUID came first, then the parallel reads.
+- #50: the cause in the editor theme was a rounding residue of 0.00001 px. Two places in `paint-text.ts` rounded it to different sides of one limit at 18 px, which was a visible defect in 0.9.0 (no spaces, no line breaks). Compared in Chromium: 4,032 texts, each character's box. The text cohort passes and fails the same rows as 0.9.0 on the same machine.
+- #51: one cache. The bucket index stays deferred, because no real screen was measured that needs it.
+- Found with a mutation: no test held the order of two `<Style src>` files with equal specificity. One does now.
+- Written down and not done (`docs/backlog.md`): `style="..."` in an SVG, and the natural size of a VectorImage whose shapes do not fill the viewport.

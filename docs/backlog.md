@@ -49,8 +49,7 @@ Format:
 - [Undecided] Match text measurement to Unity: the line height `font-size * 1.2` is a guess.
   It needs the metrics of Unity's font asset, which is a different kind of work from the case set (2026-08-02)
 - ~~[Phase 7] Replace `VAR_PATTERN` with a scanner that matches parentheses~~ **Done 2027-01-02** (`findVar` in `src/style/resolve.ts`,
-  `tests/style/var-fallback.test.ts`). Still unmeasured on Unity 6.7: which fallbacks it accepts, an empty fallback, and shorthands
-  other than `gap` with `var()`. Issue #47 has the probe.
+  `tests/style/var-fallback.test.ts`). The fallbacks and the shorthands with `var()` were measured the same day (`v0100/`, #47).
 - [Phase 8] An inherited `StyleOrigin` nests as deep as the inheritance (`inherited → inherited → …`).
   The behavior is fine, but it is awkward when the editing UI walks back along the origin chain.
   It would be better to carry the final origin flattened as well (2026-08-03)
@@ -385,10 +384,16 @@ On 2026-12-14 we ran these tests again on `main` (`1186dee`) and confirmed that 
 - **The section "To re-check when 6.7 LTS is released" above was handled in 0.9.0.** The reference version is now 6.7, and the registry holds 127 names (0.9.0 U).
   The statements in that section stay as a record of that time.
 
-- **Two imports of one file in one scope (unmeasured, 2027-01-02, #24)**: `@import "x.uss"; @import "mid.uss"; @import "x.uss";`, where
-  `x.uss` and `mid.uss` set the same property. The preview applies `x.uss` at the first import only, so `mid.uss` wins. With file ids, another
-  spelling (`./x.uss`) gives the same result. Without ids, another spelling is a second sheet and `x.uss` wins. Next step: dump both
-  spellings on 6000.7.0f1, and two more cases: two sheets in one scope import the file, and a `<Style>` names the file that another sheet imports. Measure it together with #46 and #47.
+- ~~**Two imports of one file in one scope**~~ **Measured and done, 2027-01-02** (6000.7.0f1, `v0100/dup-import.json`): the last
+  place where the file is named counts, in every spelling, and also when two sheets import it or a `<Style>` names it too.
+- **`style="..."` in an SVG (2027-01-02, from the #46 probe)**: Unity 6000.7.0f1 reads `fill` from it, and it wins over the `fill`
+  attribute (`v0100/svg-import.json`, `31-*` and `32-*`). `prepareSvg` refuses the whole image. Inkscape writes its shapes this
+  way. To support it, parse the declarations into the attributes that the function already checks. Only `fill` is measured.
+- **The natural size of a VectorImage (2027-01-02, from the #46 probe)**: a 48 x 32 SVG whose shapes do not fill the viewport
+  imports as 40.12 x 27.55 with `preserveViewport: 0`, the setting of the capture's `.meta` files. The preview uses the viewport
+  size. Measure an `<ui:Image>` with both values of the setting before you change anything; `prepareSvg` does not read the `.meta` file.
+- **An empty fallback outside a rule value (2027-01-02, from the #47 probe)**: `var(--x, )` in a rule makes Unity refuse the sheet.
+  Inline styles and custom properties are unmeasured, so they get only the "could not be resolved" warning.
 
 ### Unity LTS support periods and the regression table
 

@@ -43,6 +43,17 @@ whole sheet. `canary` comes from the last rule of the sheet and must stay 33 px 
 | `31-style-fill`, `32-style-fill-wins` | `asset` equals `00-base` if the importer reads `style` |
 | `90-control-other-fill` | `asset` differs from `00-base`; if not, the comparison is not valid |
 
+## Result (2027-01-02)
+
+The dumps are in `../6000.7.0f1/v0100/` and the pinned tests in `../v0100.test.ts`. Every prediction held, except
+that `var-fallback-empty` and `-none` do not give the same result:
+
+- `-empty`: `Assets/_Solo/var-fallback-empty.uss (line 8, column 40): error: Empty function argument`. No rule
+  of the sheet applied, and `canary` is 800 px wide. This was the only message about a probe file.
+- `-none`, and `missing` in `var-shorthand`: the declaration has no value, and the earlier one does not return.
+- `20-*`, `21-*`, `30-*`: no message, and `asset` equals `00-base`.
+- `31-*`, `32-*`: `asset` equals `00-base`. The importer reads `fill` from `style`.
+
 ## How to run (Windows)
 
 1. Use the capture project and the Play mode procedure of `../6000.7.0f1/README.md`. Copy
