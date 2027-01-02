@@ -379,6 +379,18 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
     return raw === undefined ? [] : raw.split(/\s+/).filter((c) => c.length > 0);
   };
 
+  // Every rule asks every element for its classes, so the list is built once per element. Nothing
+  // edits the document while one resolution runs, and the cache ends with it.
+  const elementClasses = new Map<ElementNode, readonly string[]>();
+  const classesOfElement = (node: ElementNode): readonly string[] => {
+    let classes = elementClasses.get(node);
+    if (classes === undefined) {
+      classes = [...writtenClasses(node), ...implicitClassesOf(node)];
+      elementClasses.set(node, classes);
+    }
+    return classes;
+  };
+
   const shared = {
     /**
      * The rule the measurement forced.
@@ -416,7 +428,7 @@ function prepare(doc: UxmlDocument, options?: ResolveOptions): Prepared {
     // hits a plain `<ui:Button />`. Leading Label classes are measured in c07-GroupBox.
     classesOf: (target: Target): readonly string[] =>
       target.kind === 'element'
-        ? [...writtenClasses(target.node), ...implicitClassesOf(target.node)]
+        ? classesOfElement(target.node)
         : resolveControl(target.owner).spec.parts[target.depth]?.classes ?? [],
   };
 
