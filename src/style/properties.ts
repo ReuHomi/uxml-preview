@@ -122,7 +122,7 @@ function expandFlex(values: string[]): Array<[string, string]> {
  * Measured (6000.7.0f1): m2/gap-var.json for `gap`, v0100/var-shorthand.json for the others.
  */
 export function expandForCascade(property: string, value: string): Array<[string, string, string?]> {
-  const longhands = LONGHANDS[property];
+  const longhands = Object.hasOwn(LONGHANDS, property) ? LONGHANDS[property] : undefined;
   return longhands !== undefined && value.includes('var(')
     ? longhands.map((name) => [name, value, property])
     : expandShorthand(property, value);
@@ -147,7 +147,7 @@ export function expandShorthand(property: string, value: string): Array<[string,
     return [['row-gap', row], ['column-gap', column ?? row]];
   }
 
-  const targets = BOX_SHORTHANDS[property];
+  const targets = Object.hasOwn(BOX_SHORTHANDS, property) ? BOX_SHORTHANDS[property] : undefined;
   if (targets === undefined) return [[property, value]];
 
   const values = box(splitValue(value));

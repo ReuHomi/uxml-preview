@@ -341,7 +341,7 @@ export function propertyWarning(property: string, value: string): PropertyWarnin
   if (property.startsWith('--')) return null;
   const known = ussProperty(property);
   if (known === undefined) {
-    const replacements = CSS_REPLACEMENTS[property];
+    const replacements = Object.hasOwn(CSS_REPLACEMENTS, property) ? CSS_REPLACEMENTS[property] : undefined;
     return {
       message:
         `${property}: not in the USS property reference up to Unity ${releaseLabel(REFERENCE_RELEASE)}; ignored` +
