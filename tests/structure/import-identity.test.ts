@@ -148,9 +148,10 @@ describe('resolveImport: { text, id } for stylesheets', () => {
     const both = parse(uxml(`<Style src="A.uss" /><Style src="C.uss" />${t('one')}`), undefined, { resolveImport });
     expect(both.sheets.map((sheet) => sheet.origin)).toEqual(['A.uss', 'C.uss', 'B.uss', 'M.uss']);
     expect(both.warnings).toEqual([]);
-    expect(width(both, 'one')).toBe('22px');
+    // C names A after M, and the last place counts (v0100/dup-import.json, t-style).
+    expect(width(both, 'one')).toBe('11px');
 
-    // In its own scope, C still applies A after M.
+    // The same in a scope of its own.
     const apart = parse(
       uxml(
         `<ui:VisualElement><Style src="A.uss" />${t('one')}</ui:VisualElement>` +
@@ -171,8 +172,17 @@ describe('resolveImport: { text, id } for stylesheets', () => {
     expect([width(byId, 't'), width(byUrl, 't')]).toEqual(['1px', '1px']);
   });
 
-  // The spelling of an import must not change the result. Which of two imports of one file wins
-  // in Unity is unmeasured (docs/backlog.md); this pins only that both spellings agree.
+  it('applies two <Style src> files in the order they are written', () => {
+    const files: Record<string, string> = { 'x.uss': '.t { width: 1px; }', 'y.uss': '.t { width: 2px; }' };
+    const of = (first: string, second: string): string | undefined => width(parse(
+      uxml(`<Style src="${first}" /><Style src="${second}" /><ui:VisualElement name="t" class="t" />`),
+      undefined, { resolveImport: (url) => files[url]! },
+    ), 't');
+    expect([of('x.uss', 'y.uss'), of('y.uss', 'x.uss')]).toEqual(['2px', '1px']);
+  });
+
+  // The spelling of an import must not change the result. The later import counts
+  // (v0100/dup-import.json, t-same and t-dot).
   it.each(['x.uss', './x.uss', '../ui/x.uss'])('loads a file once when it is imported again as %s', (again) => {
     const { resolveImport } = host({
       'ui/Main.uss': `@import "x.uss"; @import "mid.uss"; @import "${again}";`,
@@ -183,7 +193,7 @@ describe('resolveImport: { text, id } for stylesheets', () => {
       uxml('<Style src="ui/Main.uss" /><ui:VisualElement name="t" class="t" />'), undefined, { resolveImport },
     );
     expect(document.sheets).toHaveLength(3);
-    expect(width(document, 't')).toBe('22px');
+    expect(width(document, 't')).toBe('11px');
   });
 
   it('applies one shared file in each scope that imports it', () => {

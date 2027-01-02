@@ -297,6 +297,11 @@ function cascadeOrder(doc: UxmlDocument, theme: Theme): FlatRule[] {
   // order. That is the whole reason Unity's own theme is overridable.
   out.push(...THEME_RULES[theme]);
 
+  // A sheet that is named more than once in a scope counts where it is named last. Measured on
+  // 6000.7.0f1 (v0100/dup-import.json) for a repeated @import, two importing sheets, and a <Style>
+  // with an importing sheet. So the walk runs backwards and keeps the first meeting, which also
+  // ends import cycles and visits each sheet once per scope.
+  const author: FlatRule[] = [];
   const visited = new Map<NodeId, Set<number>>();
   const walk = (index: number, scope: NodeId): void => {
     const inScope = visited.get(scope) ?? new Set<number>();
@@ -305,15 +310,16 @@ function cascadeOrder(doc: UxmlDocument, theme: Theme): FlatRule[] {
     visited.set(scope, inScope);
     const sheet = doc.sheets[index];
     if (sheet === undefined) return;
-    sheet.items.forEach((item, i) => {
+    for (let i = sheet.items.length - 1; i >= 0; i--) {
+      const item = sheet.items[i]!;
       if (item.kind === 'rule') {
-        out.push({ rule: item.rule, sheet: index, item: i, scope });
+        author.push({ rule: item.rule, sheet: index, item: i, scope });
       } else if (item.kind === 'import') {
         // No sheet means that parse() could not load it and said so. A sheet with the same URL
         // elsewhere in the document can be another file, so it is not a substitute.
         if (item.resolvedSheet !== undefined) walk(item.resolvedSheet, scope);
       }
-    });
+    }
   };
   const roots =
     doc.styleRoots ??
@@ -321,8 +327,9 @@ function cascadeOrder(doc: UxmlDocument, theme: Theme): FlatRule[] {
   // Template sheets are intentionally appended after parent roots. G3-6
   // matches Unity; equal-specificity parent-vs-template precedence is still
   // unmeasured (C7). Reordering can flip color or padding without a geometry regression.
-  for (const root of roots) walk(root.sheet, root.scope);
-  return out;
+  for (const root of [...roots].reverse()) walk(root.sheet, root.scope);
+  // Not push(...author): a large sheet can exceed the argument limit.
+  return out.concat(author.reverse());
 }
 
 function isWithinScope(target: Target, scope: NodeId, ctx: MatchContext<Target>): boolean {
